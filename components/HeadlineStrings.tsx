@@ -113,7 +113,7 @@ export default function HeadlineStrings() {
           <span key={l.text} className={`string-line${l.machine ? ' machine' : ''}${ringing === i ? ' ringing' : ''}`} onPointerEnter={() => pluck(i)} aria-hidden="true">
             {l.text}
             <i className="string-wire" />
-            <small className="swara">{l.swara}</small>
+            <small className="swara" data-swara={l.swara} />
           </span>
         ))}
       </h1>

@@ -3,10 +3,16 @@ import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import type { ReactNode } from 'react';
 import DemoRenderer from './demos/DemoRenderer';
+import { getPost } from '@/lib/content';
 
 const showDrafts = process.env.SHOW_DRAFTS === '1' || process.env.NODE_ENV === 'development';
 
-function BeforeAfter({ label, before, after, unit = 'min' }: { label?: string; before: number; after: number; unit?: string }) {
+// MDX content passes these as strings (before="218"): next-mdx-remote strips JS expressions
+// such as before={218} by default, which left the chart blank and printed "NaN% less".
+function BeforeAfter({ label, before: b, after: a, unit = 'min' }: { label?: string; before: number | string; after: number | string; unit?: string }) {
+  const before = Number(b);
+  const after = Number(a);
+  if (!Number.isFinite(before) || !Number.isFinite(after) || before <= 0) return null;
   const pct = Math.round((1 - after / before) * 100);
   return (
     <div className="before-after" role="img" aria-label={`${label ?? 'Measured'}: ${before} ${unit} before, ${after} ${unit} after, ${pct}% less.`}>
@@ -20,7 +26,18 @@ function BeforeAfter({ label, before, after, unit = 'min' }: { label?: string; b
   );
 }
 
+// A link to an article that isn't published yet would 404 in production. Show the title as
+// plain text instead; it becomes a link again automatically once the post is published.
+function A({ href = '', children, ...rest }: { href?: string; children?: ReactNode }) {
+  const m = href.match(/^\/writing\/([^/?#]+)\/?(?:[?#].*)?$/);
+  if (m && m[1] !== 'tag' && !getPost(m[1])) {
+    return <span className="soon">{children} <small>(article coming soon)</small></span>;
+  }
+  return <a href={href} {...rest}>{children}</a>;
+}
+
 const components = {
+  a: A,
   Demo: ({ name, caption }: { name: string; caption?: string }) => <DemoRenderer name={name} caption={caption} />,
   Embed: ({ src, title, height = 480 }: { src: string; title: string; height?: number }) => (
     <figure>

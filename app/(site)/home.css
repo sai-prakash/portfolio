@@ -64,7 +64,7 @@
 .proof-side { display: grid; gap: 2.5rem; }
 .proof-side > div { border-top: 2px solid #fff; padding-top: 1rem; }
 .proof-side .stat { font-family: var(--f-display); font-weight: 700; font-size: clamp(2.4rem, 4.6vw, 3.6rem); line-height: 1; margin: 0 0 0.6rem; color: #fff; }
-.proof-side .stat span[aria-hidden] { font: 500 0.4em var(--f-text); color: var(--ink-2); vertical-align: middle; margin: 0 0.15em; }
+.proof-side .stat .stat-to { font: 500 0.4em var(--f-text); color: var(--ink-2); vertical-align: middle; margin: 0 0.15em; }
 .proof-side p { margin: 0; color: var(--ink-2); }
 @media (max-width: 900px) { .proof-grid { grid-template-columns: 1fr; } }
 

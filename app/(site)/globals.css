@@ -287,6 +287,8 @@ figcaption { font-size: var(--fs-s); color: var(--ink-2); margin-top: 0.5rem; }
 
 /* Footer */
 .site-footer { background: #12163A; color: #D7DAF2; padding: 4rem 0 2.5rem; margin-top: 2rem; }
+/* Leave room so the fixed contact dock never covers the last row of footer links. */
+.site-footer { padding-bottom: calc(2.5rem + 64px); }
 .site-footer h2 { color: #fff; font-size: var(--fs-2xl); max-width: 18ch; }
 .site-footer a { color: #fff; }
 .site-footer .btn { background: #fff; color: #12163A; border-color: #fff; }
@@ -309,6 +311,7 @@ html[data-theme='dark'] { color-scheme: dark; }
 .string-line { position: relative; display: block; padding-right: 3rem; }
 .string-line.machine { color: var(--indigo); }
 .string-wire { position: absolute; left: 0; right: 0; bottom: 0.08em; height: 1.5px; background: var(--haldi); opacity: 0.8; transform-origin: center; }
+.swara::after { content: attr(data-swara); }
 .swara { position: absolute; right: 0; bottom: 0.3em; font: 600 0.8rem var(--f-text); letter-spacing: 0; color: var(--ink-2); }
 .string-line.ringing .string-wire { animation: wobble 0.9s ease-out; }
 @keyframes wobble { 0% { transform: scaleY(1); } 10% { transform: translateY(-3px) scaleY(2); } 25% { transform: translateY(3px) scaleY(2); } 45% { transform: translateY(-2px); } 65% { transform: translateY(1px); } 100% { transform: none; } }

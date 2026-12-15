@@ -5,7 +5,7 @@ import PrintButton from '@/components/PrintButton';
 
 export const metadata: Metadata = {
   title: 'CV: Sai Prakash, Staff Design Engineer and Applied AI Engineer',
-  description: 'One-page CV for Sai Prakash: shipped LLM products, agent-readable design systems, twelve years across design and engineering at SAP and JPMorgan Chase.',
+  description: 'One-page CV for Sai Prakash: shipped LLM products, agent-readable design systems, fourteen years across design and engineering at SAP and JPMorgan Chase.',
   alternates: { canonical: '/cv' },
 };
 
@@ -29,7 +29,7 @@ export default function CV() {
 
       <section aria-labelledby="cv-summary">
         <h2 id="cv-summary">Summary</h2>
-        <p>Twelve years between design and production code. I ship LLM products that a bank uses every day, build the tooling that lets coding agents use a design system properly, and measure whether it works. Open to Staff Design Engineer, UX Engineer, Design Technologist and Applied AI Engineer roles in Europe and beyond.</p>
+        <p>Fourteen years between design and production code. I ship LLM products that a bank uses every day, build the tooling that lets coding agents use a design system properly, and measure whether it works. Open to Staff Design Engineer, UX Engineer, Design Technologist and Applied AI Engineer roles in Europe and beyond.</p>
       </section>
 
       <section aria-labelledby="cv-exp">

@@ -12,7 +12,7 @@ import WorkIndex from '@/components/WorkIndex';
 import EmailBig from '@/components/EmailBig';
 import { site } from '@/lib/site';
 
-const lede = "I'm Sai Prakash. I ship LLM products, build the tooling that lets coding agents use a design system properly, and measure whether it works. Twelve years between design and code, eleven of them at SAP, now at JPMorgan Chase.";
+const lede = "I'm Sai Prakash. I ship LLM products, build the tooling that lets coding agents use a design system properly, and measure whether it works. Fourteen years between design and code, eleven of them at SAP, now at JPMorgan Chase.";
 
 export default function Home() {
   const work = getWork();
@@ -54,7 +54,7 @@ export default function Home() {
           </div>
           <div className="proof-side">
             <div data-track="applied-ai">
-              <p className="stat">90 <span aria-hidden="true">to</span><span className="visually-hidden">to</span> 20</p>
+              <p className="stat">90 <span className="stat-to">to</span> 20</p>
               <p>minutes per document. PromptForge is now the commercial bank&apos;s tool for golden data. <Link href="/work/promptforge">How</Link></p>
             </div>
             <div data-track="design-engineering">

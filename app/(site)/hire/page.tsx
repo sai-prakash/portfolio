@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const fits = [
-  { role: 'Staff Design Engineer / UX Engineer', why: 'Owns the seam between design and production code. Twelve years across both, from UI developer at SAP to Staff at JPMorgan Chase.' },
+  { role: 'Staff Design Engineer / UX Engineer', why: 'Owns the seam between design and production code. Fourteen years across both, from UI developer at SAP to Staff at JPMorgan Chase.' },
   { role: 'Applied AI Engineer', why: 'Has shipped two LLM products that a bank uses every day, and builds the evaluation that shows whether they work.' },
   { role: 'Design systems lead for AI', why: 'Builds agent-readable design systems: tiered specs, an MCP server, and checks that grade what coding agents produce.' },
 ];
