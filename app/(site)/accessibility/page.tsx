@@ -30,7 +30,7 @@ export default function AccessibilityPage() {
       <div className="hero-grid" style={{ marginTop: '2.5rem' }}>
         <ul className="post-list">
           {items.map(([t, d, w]) => (
-            <li key={t}><span className="small muted">WCAG {w}</span><div><h2 style={{ fontSize: '1.3rem' }}>{t}</h2><p>{d}</p></div></li>
+            <li key={t}><span className="small muted">WCAG {w}</span><div><h2 style={{ fontSize: 'var(--fs-h)' }}>{t}</h2><p>{d}</p></div></li>
           ))}
         </ul>
         <div className="aside-sticky">

@@ -7,7 +7,7 @@ import { PRESETS, SYSTEM_PROMPT, parseUI, runChecks, taskChecks, type Check, typ
 const badgeTone: Record<string, [string, string]> = {
   info: ['var(--indigo-wash)', 'var(--indigo)'],
   success: ['var(--pass-wash)', 'var(--pass)'],
-  warning: ['var(--haldi-wash)', '#7A5200'],
+  warning: ['var(--haldi-wash)', 'var(--building)'],
   danger: ['var(--kumkum-wash)', 'var(--kumkum)'],
 };
 
@@ -22,7 +22,7 @@ function Render({ node }: { node: UINode }): ReactNode {
     case 'Card': return <div className="ds-card">{kids}</div>;
     case 'Heading': {
       const level = Math.min(3, Math.max(1, Number(p.level) || 1));
-      const size = { 1: '1.7rem', 2: '1.35rem', 3: '1.1rem' }[level];
+      const size = { 1: 'var(--fs-xl)', 2: 'var(--fs-h)', 3: 'var(--fs-l)' }[level];
       return <p className="ds-heading" style={{ fontSize: size }}>{kids}</p>;
     }
     case 'Text': return <p className="ds-text" style={{ color: p.tone === 'muted' ? 'var(--ink-2)' : undefined }}>{kids}</p>;
@@ -30,7 +30,7 @@ function Render({ node }: { node: UINode }): ReactNode {
     case 'TextField': return <label className="ds-field"><span>{p.label || <em style={{ color: 'var(--kumkum)' }}>(no label)</em>}</span><input type={['email', 'number'].includes(p.type) ? p.type : 'text'} placeholder={p.placeholder} /></label>;
     case 'Stat': return <div className="ds-stat"><span className="small muted">{p.label}</span><b>{p.value}</b></div>;
     case 'Badge': {
-      const [bg, fg] = (Object.hasOwn(badgeTone, p.tone) ? badgeTone[p.tone] : undefined) ?? ['#fff', 'var(--kumkum)'];
+      const [bg, fg] = (Object.hasOwn(badgeTone, p.tone) ? badgeTone[p.tone] : undefined) ?? ['var(--card)', 'var(--kumkum)'];
       return <span className="ds-badge" style={{ background: bg, color: fg, border: badgeTone[p.tone] ? 0 : '2px dashed var(--kumkum)' }}>{kids}</span>;
     }
     default: return <div className="unknown">Not a system component: &lt;{node.type}&gt; {typeof node.children === 'string' ? node.children : ''}</div>;
@@ -141,7 +141,7 @@ export default function Playground() {
         {current && (
           <details style={{ marginTop: '1rem' }}>
             <summary>Inspect the UI JSON</summary>
-            <pre className="code" style={{ borderRadius: 10, border: '1px solid var(--line)', maxHeight: 360 }}>{current.raw}</pre>
+            <pre className="code" style={{ borderRadius: 'var(--r-inset)', border: '1px solid var(--line)', maxHeight: 360 }}>{current.raw}</pre>
           </details>
         )}
       </div>

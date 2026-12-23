@@ -23,7 +23,7 @@ export default function TieredSpec() {
     <>
       <div className="demo-head">
         <p>What is the agent doing?</p>
-        <div className="seg" role="group" aria-label="Agent task" style={{ flexWrap: 'wrap', borderRadius: 18 }}>
+        <div className="seg" role="group" aria-label="Agent task" style={{ flexWrap: 'wrap', borderRadius: 'var(--r-card)' }}>
           {Object.entries(tasks).map(([k, t]) => (
             <button key={k} type="button" aria-pressed={task === k} onClick={() => setTask(k)}>{t.label}</button>
           ))}

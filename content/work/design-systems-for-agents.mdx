@@ -35,6 +35,20 @@ I used a filter pattern as the reference implementation. An MCP server lets the 
 
 The trade-off is that the agent has to recognise when it needs more. A small first helping only works if it says clearly what has been left out.
 
+## Then the component changes
+
+Documentation for agents has to survive a release. If a component changes and the text an agent reads doesn’t, the agent keeps writing the old version with full confidence.
+
+This example isn’t from the bank. I built it for this site to work through the problem: one badge, two invented apps and one breaking change.
+
+<Demo name="badge-release" caption="Try it. Release version 2, run the migration, then answer what it can’t. The badge, checker and migration are real code. The two apps are invented." />
+
+The badge used one value, `danger`, for two situations: something failed, and something is waiting on somebody else. Splitting them is right for the person reading the screen. It also breaks every app.
+
+I could have made the migration turn every `danger` into `failed`. Nothing would have broken, and one of the two labels would now be wrong with nobody told. So it changes only what it can prove and asks about the rest. That costs the owner a minute and leaves a decision somebody made.
+
+The line an agent reads comes from the same specification as the checker, so they change in one commit. [Read the migration](https://github.com/sai-prakash/portfolio/blob/main/lib/badge-release.ts) or [its tests](https://github.com/sai-prakash/portfolio/blob/main/tests/badge-release.test.mjs).
+
 ## Build only with real parts
 
 A general code generator will happily invent a component. I work on an in-browser agent that can only use the design system’s real React components, with checks before anything is shown. It generates single screens and flows of several screens today.

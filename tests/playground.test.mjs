@@ -48,3 +48,21 @@ test('Each omission produces precisely the expected failures without changing th
   }
   assert.equal(JSON.stringify(PRESETS), original);
 });
+
+import { SPEC, COMPONENTS, SYSTEM_PROMPT } from '../lib/playground.ts';
+const system = (node) => runChecks({ type: 'Stack', children: [{ type: 'Heading', props: { level: 1 }, children: 'Title' }, node] }).find((c) => c.id === 'tokens');
+
+test('Every component is graded on its whole spec, not only Button and Badge', () => {
+  assert.equal(system({ type: 'Text', props: { tone: 'purple' }, children: 'Hello' }).ok, false);
+  assert.equal(system({ type: 'TextField', props: { label: 'Date', type: 'date' } }).ok, false);
+  assert.equal(system({ type: 'Heading', props: { level: 7 }, children: 'Too deep' }).ok, false);
+  assert.match(system({ type: 'Card', props: { shadow: 'large' }, children: [] }).detail, /Card has no “shadow” prop/);
+  assert.equal(system({ type: 'Badge', props: { constructor: 'x' }, children: 'Hi' }).ok, false);
+});
+test('Every value the prompt offers passes the check', () => {
+  for (const [type, { props }] of Object.entries(SPEC)) for (const [name, p] of Object.entries(props)) for (const value of p.oneOf ?? ['Some text']) {
+    assert.ok(system({ type, props: { [name]: value } }).ok, `${type} ${name}=${value}`);
+    if (p.oneOf) assert.ok(COMPONENTS[type].includes(JSON.stringify(value)));
+  }
+  for (const [type, text] of Object.entries(COMPONENTS)) assert.ok(SYSTEM_PROMPT.includes(`- ${type}: ${text}`));
+});

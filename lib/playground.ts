@@ -3,19 +3,37 @@
 
 export type UINode = { type: string; props?: Record<string, unknown>; children?: UINode[] | string };
 
-export const COMPONENTS = {
-  Stack: 'Vertical layout. props: none. children: nodes.',
-  Row: 'Horizontal layout. props: none. children: nodes.',
-  Card: 'A surface that groups content. props: none. children: nodes.',
-  Heading: 'props: level (1, 2 or 3). children: text.',
-  Text: 'props: tone ("default" | "muted"). children: text.',
-  Button: 'props: variant ("primary" | "secondary"). children: text, a short verb phrase.',
-  TextField: 'props: label (required text), type ("text" | "email" | "number").',
-  Stat: 'props: label (text), value (text).',
-  Badge: 'props: tone ("info" | "success" | "warning" | "danger"). children: text.',
-} as const;
+// One description of every component. The prompt, the published JSON and the checks below all read it,
+// so what an agent is told and what it is graded on cannot drift apart.
+type Prop = { oneOf?: readonly (string | number)[]; required?: boolean };
+export const SPEC: Record<string, { use: string; props: Record<string, Prop>; children: string | null }> = {
+  Stack: { use: 'Vertical layout.', props: {}, children: 'nodes' },
+  Row: { use: 'Horizontal layout.', props: {}, children: 'nodes' },
+  Card: { use: 'A surface that groups content.', props: {}, children: 'nodes' },
+  Heading: { use: '', props: { level: { oneOf: [1, 2, 3] } }, children: 'text' },
+  Text: { use: '', props: { tone: { oneOf: ['default', 'muted'] } }, children: 'text' },
+  Button: { use: '', props: { variant: { oneOf: ['primary', 'secondary'] } }, children: 'text, a short verb phrase' },
+  TextField: { use: '', props: { label: { required: true }, type: { oneOf: ['text', 'email', 'number'] }, placeholder: {} }, children: null },
+  Stat: { use: '', props: { label: { required: true }, value: { required: true } }, children: null },
+  Badge: { use: '', props: { tone: { oneOf: ['info', 'success', 'warning', 'danger'] } }, children: 'text' },
+};
 
-export const TOKENS = ['info', 'success', 'warning', 'danger', 'default', 'muted', 'primary', 'secondary'];
+const describe = ({ use, props, children }: (typeof SPEC)[string]) => {
+  const list = Object.entries(props).map(([name, p]) => `${name} (${p.oneOf ? p.oneOf.map((v) => JSON.stringify(v)).join(' | ') : p.required ? 'required text' : 'text'})`);
+  return [use, `props: ${list.join(', ') || 'none'}.`, children && `children: ${children}.`].filter(Boolean).join(' ');
+};
+export const COMPONENTS: Record<string, string> = Object.fromEntries(Object.entries(SPEC).map(([name, spec]) => [name, describe(spec)]));
+
+/** Props the component doesn't have, and values it doesn't accept. Missing labels have their own check. */
+export function propProblems(node: UINode): string[] {
+  const spec = Object.hasOwn(SPEC, node.type) ? SPEC[node.type] : null;
+  if (!spec) return [];
+  return Object.entries(node.props ?? {}).flatMap(([name, value]) => {
+    const prop = Object.hasOwn(spec.props, name) ? spec.props[name] : null;
+    if (!prop) return [`${node.type} has no “${name}” prop`];
+    return prop.oneOf && !prop.oneOf.some((v) => String(v) === String(value)) ? [`${node.type} ${name} can’t be “${value}”`] : [];
+  });
+}
 
 export const SYSTEM_PROMPT = `You build user interfaces as JSON using ONLY this design system.
 Components:
@@ -37,12 +55,7 @@ export function runChecks(root: UINode): Check[] {
   walk(root, (n) => nodes.push(n));
   const unknown = nodes.filter((n) => !Object.hasOwn(COMPONENTS, n.type)).map((n) => n.type);
   const raw = nodes.flatMap((n) => Object.values(n.props ?? {}).map(String)).filter((v) => /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i.test(v));
-  const badProp = nodes.filter((n) => {
-    const p = n.props ?? {};
-    if (n.type === 'Button' && p.variant && !['primary', 'secondary'].includes(String(p.variant))) return true;
-    if (n.type === 'Badge' && p.tone && !['info', 'success', 'warning', 'danger'].includes(String(p.tone))) return true;
-    return false;
-  });
+  const badProp = nodes.flatMap(propProblems);
   const fields = nodes.filter((n) => n.type === 'TextField');
   const unlabelled = fields.filter((n) => !String(n.props?.label ?? '').trim());
   const primaries = nodes.filter((n) => n.type === 'Button' && (n.props?.variant ?? 'primary') === 'primary');
@@ -52,7 +65,7 @@ export function runChecks(root: UINode): Check[] {
 
   return [
     { id: 'components', name: 'Uses system components', ok: unknown.length === 0, detail: unknown.length ? `Not in the system: ${[...new Set(unknown)].join(', ')}` : 'Every node is a system component.' },
-    { id: 'tokens', name: 'Uses design tokens', ok: raw.length === 0 && badProp.length === 0, detail: raw.length ? `Raw values: ${raw.slice(0, 3).join(', ')}` : badProp.length ? `Unknown prop value on ${badProp[0].type}` : 'No hard-coded colours or sizes.' },
+    { id: 'tokens', name: 'Uses system values', ok: raw.length === 0 && badProp.length === 0, detail: raw.length ? `Raw values: ${raw.slice(0, 3).join(', ')}` : badProp.length ? `${badProp.slice(0, 2).join('. ')}.` : 'No hard-coded values, and every prop exists.' },
     { id: 'labels', name: 'Every field has a label', ok: unlabelled.length === 0, detail: fields.length ? (unlabelled.length ? `${unlabelled.length} field(s) without a label` : `${fields.length} field(s), all labelled`) : 'No fields to check.' },
     { id: 'primary', name: 'At most one primary action', ok: primaries.length <= 1, detail: `${primaries.length} primary button(s)` },
     { id: 'headings', name: 'Headings start at 1 and don’t skip', ok: headings.length > 0 && headings[0] === 1 && !skips, detail: headings.length ? `Levels: ${headings.join(', ')}` : 'No heading' },

@@ -27,11 +27,11 @@ export default function ContrastChecker() {
         <div className="field"><label htmlFor="cc-bg">Background token</label>
           <select id="cc-bg" value={bg} onChange={(e) => setBg(e.target.value)}>{Object.keys(tokens).map((t) => <option key={t}>{t}</option>)}</select></div>
       </div>
-      <div style={{ marginTop: '1rem', background: tokens[bg], color: tokens[fg], padding: '1.1rem', borderRadius: 10, border: '1px solid var(--line)' }}>
-        <strong style={{ fontSize: '1.3rem' }}>Approve payment</strong>
+      <div style={{ marginTop: '1rem', background: tokens[bg], color: tokens[fg], padding: '1.1rem', borderRadius: 'var(--r-inset)', border: '1px solid var(--line)' }}>
+        <strong style={{ fontSize: 'var(--fs-h)' }}>Approve payment</strong>
         <p style={{ margin: '0.3rem 0 0' }}>The quick check every token pair should pass.</p>
       </div>
-      <p aria-live="polite" style={{ margin: '1rem 0 0.4rem' }}><strong style={{ fontFamily: 'var(--f-display)', fontSize: '1.8rem' }}>{ratio.toFixed(2)} : 1</strong></p>
+      <p aria-live="polite" style={{ margin: '1rem 0 0.4rem' }}><strong style={{ fontFamily: 'var(--f-display)', fontSize: 'var(--fs-xl)' }}>{ratio.toFixed(2)} : 1</strong></p>
       <ul className="checks">
         {rows.map(([name, min]) => (
           <li key={name} className={ratio >= min ? 'ok' : 'fail'}>

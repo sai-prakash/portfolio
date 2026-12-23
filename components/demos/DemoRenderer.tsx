@@ -5,18 +5,15 @@ import { DEMOS, type DemoName } from './registry';
 const map = {
   'workbench': dynamic(() => import('../case/Workbench')),
   'clause-trail': dynamic(() => import('../case/ClauseTrail')),
+  'badge-release': dynamic(() => import('../case/BadgeRelease')),
   'screen-check': dynamic(() => import('../case/ScreenCheck')),
   'evidence-choices': dynamic(() => import('./EvidenceChoices')),
-  'time-saved': dynamic(() => import('../TimeSaved')),
-  'review-sample': dynamic(() => import('./ReviewSample')),
   'payment-lab': dynamic(() => import('./PaymentLab')),
   'checks-compare': dynamic(() => import('./ChecksCompare')),
   'contrast-checker': dynamic(() => import('./ContrastChecker')),
   'tiered-spec': dynamic(() => import('./TieredSpec')),
   'webgpu-check': dynamic(() => import('./WebGPUCheck')),
   'playground-teaser': dynamic(() => import('./PlaygroundTeaser')),
-  'two-readers': dynamic(() => import('./TwoReaders')),
-  'pratyahara': dynamic(() => import('./Pratyahara')),
 } satisfies Record<DemoName, unknown>;
 
 export default function DemoRenderer({ name, caption }: { name: string; caption?: string }) {
