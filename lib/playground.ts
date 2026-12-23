@@ -35,7 +35,7 @@ const textOf = (n: UINode) => (typeof n.children === 'string' ? n.children : '')
 export function runChecks(root: UINode): Check[] {
   const nodes: UINode[] = [];
   walk(root, (n) => nodes.push(n));
-  const unknown = nodes.filter((n) => !(n.type in COMPONENTS)).map((n) => n.type);
+  const unknown = nodes.filter((n) => !Object.hasOwn(COMPONENTS, n.type)).map((n) => n.type);
   const raw = nodes.flatMap((n) => Object.values(n.props ?? {}).map(String)).filter((v) => /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i.test(v));
   const badProp = nodes.filter((n) => {
     const p = n.props ?? {};
@@ -70,7 +70,16 @@ export function parseUI(text: string): UINode | null {
     const start = text.indexOf('{');
     const end = text.lastIndexOf('}');
     const obj = JSON.parse(text.slice(start, end + 1));
-    return obj && typeof obj === 'object' && obj.type ? obj : null;
+    let count = 0;
+    function valid(node: UINode, depth: number): boolean {
+      if (!node || typeof node !== 'object' || typeof node.type !== 'string' || !node.type.trim() || depth > 15 || ++count > 300) return false;
+      const { props, children } = node;
+      if (props !== undefined && (!props || typeof props !== 'object' || Array.isArray(props) ||
+        Object.values(props).some(v => typeof v !== 'string' && typeof v !== 'number'))) return false;
+      if (Array.isArray(children)) return children.every(c => valid(c, depth + 1));
+      return children === undefined || typeof children === 'string';
+    }
+    return valid(obj, 0) ? obj : null;
   } catch {
     return null;
   }
@@ -152,3 +161,48 @@ export const PRESETS: { prompt: string; attempts: UINode[] }[] = [
     ],
   },
 ];
+
+// These contracts apply only to the three named scenarios. Never infer success
+// for free-form prompts. Structural checks cannot prove keyboard behaviour.
+export function taskChecks(root: UINode, prompt: string): Check[] {
+  const scenario = PRESETS.findIndex(p => p.prompt === prompt.trim());
+  if (scenario < 0) return [];
+  const nodes: UINode[] = [];
+  function collect(node: UINode) {
+    nodes.push(node);
+    if (['Stack','Row','Card'].includes(node.type) && Array.isArray(node.children)) node.children.forEach(collect);
+  }
+  collect(root);
+  const matches = (type: string, re: RegExp) => nodes.some(n => n.type === type && re.test(textOf(n).trim()));
+  const field = (re: RegExp, kind: string) => nodes.some(n => n.type === 'TextField' &&
+    re.test(String(n.props?.label ?? '').trim()) && (n.props?.type ?? 'text') === kind);
+  const stat = (re: RegExp) => nodes.some(n => n.type === 'Stat' && re.test(String(n.props?.label ?? '')) &&
+    String(n.props?.value ?? '').trim().length > 0);
+  const check = (id: string, name: string, ok: boolean): Check => ({
+    id, name, ok, detail: ok ? 'Present in the preview.' : 'Missing or unrecognised. ' + name
+  });
+  switch (scenario) {
+    case 0: return [
+      check('reference', 'Include a text field labelled Reference.', field(/^(?:payment )?reference(?: number| id)?$/i, 'text')),
+      check('approve', 'Include an Approve payment button.', matches('Button', /^approve(?: payment)?$/i))
+    ];
+    case 1: return [
+      check('email', 'Include an email field labelled Email.', field(/^e-?mail(?: address)?$/i, 'email')),
+      check('subscribe', 'Include a Subscribe button.', matches('Button', /^(subscribe|sign up|join)(?: (?:to |for )?(?:the )?newsletter)?$/i))
+    ];
+    default: return [
+      check('balance', 'Show a balance with a value.', stat(/^(?:available |current |account )?balance$/i)),
+      check('pending', 'Show pending items with a value.', stat(/^pending(?: items| transactions)?$/i)),
+      check('badge', 'Show a status badge with text.', nodes.some(n => n.type === 'Badge' && !!textOf(n).trim()))
+    ];
+  }
+}
+
+export function paymentExample(reference: boolean, approve: boolean): UINode {
+  const keep = (node: UINode): UINode => Array.isArray(node.children) ? {
+    ...node, children: node.children.filter(c =>
+      (reference || c.type !== 'TextField') &&
+      (approve || c.type !== 'Button' || c.children !== 'Approve payment')).map(keep)
+  } : node;
+  return keep(PRESETS[0].attempts[1]);
+}

@@ -9,12 +9,12 @@ import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './interactions.css';
 import './home.css';
+import "./portfolio.css";
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';
 import Eggs from '@/components/Eggs';
 import AgentView from '@/components/AgentView';
-import ContactDock from '@/components/ContactDock';
 import Spotlight from '@/components/Spotlight';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
@@ -61,7 +61,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AskSai />
         <Eggs />
         <AgentView />
-        <ContactDock />
         <Spotlight />
         <JsonLd data={person} />
         <Analytics />

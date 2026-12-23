@@ -3,12 +3,12 @@ title: A design system agents can read
 headline: Give the agent twelve kilobytes first. Load the rest only when the task needs it.
 description: How I rebuilt design system documentation for coding agents with tiered specs and an MCP server, so agents load a small core first and pull detail only when the task needs it.
 org: JPMorgan Chase, Manhattan Design System
-role: Designed and built it
+role: Documentation architecture and MCP implementation
 period: 2026
 state: build
 metric: 22
 metricLabel: edge cases covered in the reference pattern
-order: 4
+order: 5
 status: published
 track: design-engineering
 ---
@@ -33,8 +33,10 @@ I split each pattern's documentation into tiers that an agent loads in order:
 
 An MCP server exposes the tiers as tools, so any coding agent that speaks the Model Context Protocol can ask the design system directly instead of guessing from training data.
 
-## Proof
+## What the reference pattern covers
 
 The reference implementation, a Filter pattern, covers 22 edge cases and 52 token bindings, and passes its evaluation suite.
 
-Related: [Tiered specs for coding agents](/writing/tiered-specs-for-coding-agents) and [What a design system MCP server should expose](/writing/what-a-design-system-mcp-server-should-expose).
+The next comparison I would run uses the same tasks, model and sampling settings with full and tiered documentation. I would compare retrieval volume, missed requirements and repeated tool calls. Edge case coverage alone cannot settle that comparison.
+
+[Read the evaluation case study](/work/design-system-checks)

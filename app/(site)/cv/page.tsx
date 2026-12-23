@@ -4,7 +4,7 @@ import { site } from '@/lib/site';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata: Metadata = {
-  title: 'CV: Sai Prakash, Staff Design Engineer and Applied AI Engineer',
+  title: 'CV: Sai Prakash, Staff Design Engineer',
   description: 'One-page CV for Sai Prakash: shipped LLM products, agent-readable design systems, fourteen years across design and engineering at SAP and JPMorgan Chase.',
   alternates: { canonical: '/cv' },
 };
@@ -21,7 +21,7 @@ export default function CV() {
 
       <header className="cv-head">
         <h1>Sai Prakash</h1>
-        <p className="cv-role">Staff Design Engineer · Applied AI Engineer</p>
+        <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
         <p className="cv-contact">
           {site.location} · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a> · <a href={site.url}>{host}</a>
         </p>
@@ -29,35 +29,35 @@ export default function CV() {
 
       <section aria-labelledby="cv-summary">
         <h2 id="cv-summary">Summary</h2>
-        <p>Fourteen years between design and production code. I ship LLM products that a bank uses every day, build the tooling that lets coding agents use a design system properly, and measure whether it works. Open to Staff Design Engineer, UX Engineer, Design Technologist and Applied AI Engineer roles in Europe and beyond.</p>
+        <p>I design and build AI review tools and the systems that help teams evaluate generated interfaces. Fourteen years across design and engineering at JPMorgan Chase and SAP.</p>
       </section>
 
       <section aria-labelledby="cv-exp">
         <h2 id="cv-exp">Experience</h2>
 
         <div className="cv-job">
-          <h3>JPMorgan Chase, Bengaluru <span>Vice President, Staff Design Engineer · Manhattan Design System</span></h3>
+          <h3>JPMorgan Chase, Bengaluru <span>Vice President · Design engineering, Manhattan Design System · 2026–present</span></h3>
           <ul>
-            <li>Making the design system readable by coding agents: tiered specs agents load as needed, an MCP server, and agent documentation used across design, product and engineering.</li>
-            <li>Built checks that grade agent-generated code against the system; started as a linter that won an internal hackathon and was taken to design leadership. Web ready, Android and iOS in progress.</li>
-            <li>Gave designers direct model access through an SDK, a playground and an API.</li>
+            <li>Built tiered component specifications and an MCP server so coding agents can retrieve design guidance on demand.</li>
+            <li>Built a hackathon-winning linter and adapted it to grade AI-generated UI. Web checks are ready, with mobile in development.</li>
+            <li>Built an SDK, playground and API for designers. Retained plugin UX and research ownership after engineering took over the codebase.</li>
           </ul>
         </div>
 
         <div className="cv-job">
-          <h3>JPMorgan Chase, Bengaluru <span>Senior UX Engineer · Corporate &amp; Investment Bank</span></h3>
+          <h3>JPMorgan Chase, Bengaluru <span>UX design and engineering · Corporate &amp; Investment Bank · Joined January 2023</span></h3>
           <ul>
-            <li>Shipped <strong>Liquidity Co-Pilot</strong>, an AI assistant that cut a liquidity task from 218 minutes to 37 (83% less time).</li>
-            <li>Shipped <strong>PromptForge</strong>, LLM document extraction that cut processing from 90 to 20 minutes per document (78%); now the commercial bank&apos;s tool for creating and verifying golden data.</li>
+            <li>Led interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a>. Reported task time fell from 218 to 37 minutes (83%).</li>
+            <li>Built <a href="/work/promptforge">PromptForge</a> for document extraction and human review. Reported processing time fell from 90 to 20 minutes per document (78%).</li>
             <li>Built a Figma-to-SALT pipeline that turns design files into design-system code.</li>
           </ul>
         </div>
 
         <div className="cv-job">
-          <h3>SAP, Bengaluru <span>UI Developer → Lead Product Designer → Innovation Architect · 11 years</span></h3>
+          <h3>SAP, Bengaluru <span>UI development, product design and innovation · 2012–2023</span></h3>
           <ul>
-            <li>Worked on SAP&apos;s living style guide; led design for mobile experience and Business Objects prototyping.</li>
-            <li>Moved from front-end code into design leadership and innovation prototyping.</li>
+            <li>Contributed to SAP&apos;s living style guide and prototyped Business Objects interfaces.</li>
+            <li>Led the design of a mobile workflow that brought route planning, scheduling and reporting into one place for field sales representatives.</li>
           </ul>
         </div>
       </section>
@@ -76,7 +76,7 @@ export default function CV() {
         <p>M.Tech, Software Engineering, BITS Pilani, 2016 (work-integrated) · BCA, BIT Mesra, 2012</p>
       </section>
 
-      <p className="cv-foot muted">Case studies, live demos and writing: {host}</p>
+      <p className="cv-foot muted">Portfolio and interactive examples · {host}</p>
     </div>
   );
 }

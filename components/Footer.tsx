@@ -10,7 +10,7 @@ export default function Footer() {
         <div className="footer-cta">
         <h2>Bring a hard AI problem. I&apos;ll bring a way to measure it.</h2>
         <p style={{ marginTop: '1rem', maxWidth: '36rem' }}>
-          Open to Staff design engineering and applied AI roles. Thirty minutes is usually enough to know if there&apos;s a fit.
+          Open to Staff Design Engineer roles in design systems and applied AI. Thirty minutes is usually enough to know if there&apos;s a fit.
         </p>
         <div className="row" style={{ marginTop: '1.5rem' }}>
           <TrackLink className="btn" href={`mailto:${site.email}`} event="cta_email" data={{ where: 'footer' }}>Email {site.email}</TrackLink>

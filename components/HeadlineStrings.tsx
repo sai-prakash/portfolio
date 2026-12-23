@@ -108,7 +108,7 @@ export default function HeadlineStrings() {
 
   return (
     <div className="strings">
-      <h1 aria-label="Built for people. Read by agents. Proven in production.">
+      <h2 aria-label="Built for people. Read by agents. Proven in production.">
         {LINES.map((l, i) => (
           <span key={l.text} className={`string-line${l.machine ? ' machine' : ''}${ringing === i ? ' ringing' : ''}`} onPointerEnter={() => pluck(i)} aria-hidden="true">
             {l.text}
@@ -116,7 +116,7 @@ export default function HeadlineStrings() {
             <small className="swara" data-swara={l.swara} />
           </span>
         ))}
-      </h1>
+      </h2>
       <button type="button" className="btn ghost small sound-btn" aria-pressed={on} onClick={toggle}>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />{on && <path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg>
         {on ? 'Sound on: run your pointer across the headline, or press s r g m p d n' : 'Sound off, tuned like a tanpura'}

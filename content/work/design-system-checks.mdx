@@ -1,36 +1,42 @@
 ---
 title: Design system checks
-headline: Checks that grade what coding agents build.
-description: A linter that won an internal hackathon grew into checks that grade AI-generated code against JPMorgan Chase's Manhattan Design System. Ready on web, with Android and iOS in progress.
+headline: What a perfect score can miss
+description: I built a linter for the Manhattan Design System and adapted it to evaluate generated interfaces. A separate experiment on this site shows why a form can follow every measured rule and still be unusable.
 org: JPMorgan Chase, Manhattan Design System
-role: Designed and built it
+role: Designed and implemented the checks and built the public demonstration
 period: 2026
 state: build
 metric: Web
 metricLabel: ready, mobile in progress
-order: 3
+order: 2
 status: published
 track: design-engineering
 ---
 
-## The problem
+## A migration problem came first
 
-Coding agents write UI fast, but they guess. Hard-coded colours, hand-rolled buttons and missing labels slip into production because nobody can see them at scale. The same problem existed before agents; agents just multiplied it.
+Our hackathon project inspected existing screens and code for design system violations. The most useful requests came from teams working on applications that had never adopted the system. They needed a way to see where migration work would start.
 
-## What I built
+The linter won the internal hackathon. I presented the work to design leadership and extended the idea to generated UI. The web checks are ready. Android and iOS are in development.
 
-It started as a linter for a hackathon: point it at an app, on screen or in code, and it shows where the design system is being broken. It works on apps that were never built on the system, which turned out to matter most, because those are the apps teams want to migrate. It won the hackathon, and teams started asking for it after the first demos.
+## Three decisions behind the tooling
 
-From there it became a way to grade agent output. The same checks score what an agent generates, so a team can tell whether a new prompt, model or doc change actually made the output better.
+1. **Give the agent a small starting point.** I split the [component guidance](/work/agent-readable-design-system) into a registry, a core spec under 12 KB and additional detail retrieved over MCP. A smaller initial context means the agent must recognise when to ask for an edge case.
+2. **Constrain the available components.** My work on the [code agent](/work/design-system-code-agent) included its architecture and multi-screen generation. A fixed catalogue makes unsupported designs visible. It also means the team needs a path for missing components.
+3. **Check the result independently.** A renderer can use the right components while omitting an entire action. The next example isolates that failure with a small public component set.
 
-<Demo name="checks-compare" caption="Illustrative example of the kind of checks involved. Not production code." />
+<Demo name="tiered-spec" caption="Change the task to inspect which guidance it calls for. This illustrates the retrieval design." />
 
-## Where it is now
+## The missing button test
 
-Ready on web. Android and iOS are in progress. I've presented it up the leadership chain as the measurement layer for AI-assisted UI work.
+In the public playground, I started with a valid payment form. Removing the reference field and the approval button left a perfect system score. The label rule examined only fields that existed. The button rule allowed zero primary actions.
 
-<Callout tone="note">
-The internals are not public. Happy to talk through the approach in an interview.
-</Callout>
+<Demo name="payment-lab" caption="Synthetic interface with the same six structural rules as this site’s playground. This experiment is independent of the bank implementation." />
 
-Related: [Measure the agent, not the demo](/writing/measure-the-agent-not-the-demo).
+## How I test the evaluator
+
+The automated tests vary both controls independently. All four combinations should pass the six existing rules. Only the complete form should pass both task requirements. This makes it possible to catch a regression in the grader without rerunning a model.
+
+The task checks look for recognised labels and component types. A differently worded but valid action can fail. A correctly named button can pass while doing nothing. I test interaction separately by entering a reference, activating the button by keyboard and inspecting the resulting status.
+
+[Try the playground](/playground) or [read the public evaluation code](https://github.com/sai-prakash/portfolio/blob/main/lib/playground.ts).

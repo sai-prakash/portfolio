@@ -1,117 +1,69 @@
 import Link from 'next/link';
-import { getPosts, getWork } from '@/lib/content';
+import { getWork, getPosts } from '@/lib/content';
 import { PostList } from '@/components/Cards';
-import RoleSwitch from '@/components/RoleSwitch';
-import AskButton from '@/components/AskButton';
-import TrackLink from '@/components/TrackLink';
-import DemoRenderer from '@/components/demos/DemoRenderer';
-import HeadlineStrings from '@/components/HeadlineStrings';
-import TimeSaved from '@/components/TimeSaved';
-import Kolam from '@/components/Kolam';
 import WorkIndex from '@/components/WorkIndex';
-import EmailBig from '@/components/EmailBig';
-import { site } from '@/lib/site';
-
-const lede = "I'm Sai Prakash. I ship LLM products, build the tooling that lets coding agents use a design system properly, and measure whether it works. Fourteen years between design and code, eleven of them at SAP, now at JPMorgan Chase.";
+import HeadlineStrings from '@/components/HeadlineStrings';
+import Kolam from '@/components/Kolam';
+import PaymentLab from '@/components/demos/PaymentLab';
+import { DocumentArt, RulesArt } from '@/components/StudyArt';
 
 export default function Home() {
   const work = getWork();
-  const posts = getPosts().slice(0, 6);
-
-  return (
-    <>
-      <section className="khero" aria-label="Introduction">
-        <div className="wrap khero-grid">
-          <div>
-            <HeadlineStrings />
-            <p className="lede" style={{ color: 'var(--ink)', marginTop: '1.6rem' }}>{lede}</p>
-            <div className="row" style={{ marginTop: '1.4rem' }}>
-              <Link className="btn" href="/work">See the work</Link>
-              <TrackLink className="btn ghost" href="/cv" event="cta_cv" data={{ where: 'hero' }}>One-page CV</TrackLink>
-              <AskButton className="btn ghost" label="Ask about Sai" />
-            </div>
-            <p className="small" style={{ marginTop: '1rem' }}>Recruiting? <TrackLink href={`mailto:${site.email}`} event="cta_email" data={{ where: 'hero' }}>Email me</TrackLink>.</p>
-          </div>
-          <Kolam />
+  const posts = getPosts().slice(0, 3);
+  return <>
+    <section className="wrap opening">
+      <div>
+        <p className="eyeline">Sai Prakash · Bengaluru, India</p>
+        <h1>Staff Design<br/><span>Engineer.</span></h1>
+      </div>
+      <div>
+        <p className="intro">I build tools that help people check AI’s work.</p>
+        <p className="lede">At JPMorgan Chase, I’ve built review tools for banking teams and design system checks for coding agents. I work across research, interaction design and production code.</p>
+        <div className="row"><Link className="btn" href="/work/promptforge">Explore PromptForge</Link><Link className="btn ghost" href="/cv">One-page CV</Link></div>
+      </div>
+    </section>
+    <section className="wrap" aria-labelledby="featured">
+      <div className="section-line"><h2 id="featured">Selected work</h2><Link href="/work">All projects</Link></div>
+      <div className="features">
+        <Link className="feature" href="/work/promptforge">
+          <DocumentArt />
+          <span className="eyeline">01 / PromptForge · In production</span>
+          <h3>From 90 to 20 minutes per document</h3>
+          <p>I built a review workflow that lets a specialist check each extracted value against the original page.</p>
+          <span className="under">Explore the review workflow</span>
+        </Link>
+        <Link className="feature" href="/work/design-system-checks">
+          <RulesArt />
+          <span className="eyeline">02 / Design system checks · In development</span>
+          <h3>What a perfect score can miss</h3>
+          <p>I built checks for generated interfaces. In my public experiment, a payment form passes all six rules even after its approval button disappears.</p>
+          <span className="under">Explore the evaluation</span>
+        </Link>
+      </div>
+    </section>
+    <section className="lab-band" aria-labelledby="lab">
+      <div className="wrap lab-grid">
+        <div>
+          <p className="eyeline">Interactive experiment</p>
+          <h2 id="lab">Can you approve the payment?</h2>
+          <p>Restore the missing controls. Watch which score changes, then try the form. This example runs locally on synthetic data.</p>
+          <Link href="/playground">Open the full playground</Link>
         </div>
-        <div className="wrap khero-facts">
-          <RoleSwitch />
-          <dl className="facts">
-            <dt>Now</dt><dd>Staff Design Engineer (VP), JPMorgan Chase</dd>
-            <dt>Open to</dt><dd>Staff Design Engineer and Applied AI roles</dd>
-            <dt>Based in</dt><dd>Bengaluru, open to Europe and beyond</dd>
-          </dl>
-        </div>
-      </section>
-
-      <section className="proof" aria-labelledby="proof-h">
-        <div className="wrap proof-grid">
-          <div data-track="applied-ai">
-            <h2 id="proof-h">A 218-minute task now takes 37.</h2>
-            <p className="proof-sub">Liquidity Co-Pilot, shipped at JPMorgan Chase. Drag it yourself.</p>
-            <TimeSaved />
-            <p><Link href="/work/liquidity-co-pilot">Read how it was built</Link></p>
-          </div>
-          <div className="proof-side">
-            <div data-track="applied-ai">
-              <p className="stat">90 <span className="stat-to">to</span> 20</p>
-              <p>minutes per document. PromptForge is now the commercial bank&apos;s tool for golden data. <Link href="/work/promptforge">How</Link></p>
-            </div>
-            <div data-track="design-engineering">
-              <p className="stat">Web ready</p>
-              <p>Checks that grade what coding agents build against the design system. Android and iOS are in progress. <Link href="/work/design-system-checks">How</Link></p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="demo-h">
-        <div className="wrap">
-          <h2 id="demo-h" className="h-big">Watch an agent get it wrong, then right.</h2>
-          <div className="demo-wide">
-            <div>
-              <p className="lede">Same prompt, two agents. One guesses. One reads the design system first. Four checks grade both.</p>
-              <p>A designer reads the guideline and an agent reads the spec. When the two disagree, the agent ships the bug. My work is making them one source, then proving the agent followed it.</p>
-              <p><Link href="/playground">Run a real model in your browser</Link></p>
-              <p><Link href="/system">See the system this site is made of</Link></p>
-            </div>
-            <DemoRenderer name="checks-compare" caption="Illustrative example. The playground runs a real model in your browser." />
-          </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="work-h">
-        <div className="wrap">
-          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '1rem' }}>
-            <h2 id="work-h" className="h-big">Work</h2>
-            <Link href="/work">All case studies</Link>
-          </div>
-          <WorkIndex work={work.slice(0, 6)} />
-        </div>
-      </section>
-
-      {posts.length > 0 && <section className="section" aria-labelledby="writing-h">
-        <div className="wrap">
-          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '1.6rem' }}>
-            <h2 id="writing-h" className="h-big">Writing</h2>
-            <Link href="/writing">All articles</Link>
-          </div>
-          <PostList posts={posts} />
-        </div>
-      </section>}
-
-      <section className="close" aria-labelledby="hire-h">
-        <div className="wrap">
-          <h2 id="hire-h">Hiring a Staff Design Engineer or an Applied AI Engineer? Write to me.</h2>
-          <EmailBig />
-          <div className="row">
-            <TrackLink className="btn" href="/hire" event="cta_hire_page" data={{ where: 'home' }}>Read the two-minute summary</TrackLink>
-            <TrackLink className="btn ghost" href="/cv" event="cta_cv" data={{ where: 'home' }}>One-page CV</TrackLink>
-            <TrackLink className="btn ghost" href={site.linkedin} event="cta_linkedin" data={{ where: 'home' }}>LinkedIn</TrackLink>
-            <TrackLink className="btn ghost" href={site.github} event="cta_github" data={{ where: 'home' }}>GitHub</TrackLink>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+        <PaymentLab />
+      </div>
+    </section>
+    <section className="wrap stories">
+      <h2>How teams used the tools</h2>
+      <WorkIndex work={work.filter(c => ['designer-model-access', 'liquidity-co-pilot'].includes(c.slug))}/>
+      <p><Link href="/hire">Read the hiring summary</Link></p>
+    </section>
+    {posts.length > 0 && <section className="wrap stories"><h2>Writing</h2><PostList posts={posts}/><Link href="/writing">All writing</Link></section>}
+    <section className="wrap khero khero-grid play-corner" aria-label="Kolam and sound experiment">
+      <div><p className="eyeline">Personal experiment · Kolam</p>
+      <HeadlineStrings />
+      <p className="lede">A kolam is a drawing made by looping lines around dots. Here each dot changes a constraint. Try making one continuous loop, then listen to the pattern.</p>
+      <Link href="/system">Explore this site’s design system</Link></div>
+      <Kolam />
+    </section>
+  </>;
 }

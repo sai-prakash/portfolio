@@ -1,10 +1,10 @@
 export const site = {
   name: 'Sai Prakash',
-  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://saiprakash.design').replace(/\/$/, ''),
-  title: 'Sai Prakash — Staff Design Engineer and Applied AI Engineer',
-  tagline: 'Built for people. Read by agents. Proven in production.',
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://sai-prakash.vercel.app').replace(/\/$/, ''),
+  title: 'Sai Prakash — Staff Design Engineer',
+  tagline: 'Design systems and applied AI.',
   description:
-    'Sai Prakash ships LLM products, builds the tooling that lets coding agents use a design system properly, and measures whether it works. Staff Design Engineer at JPMorgan Chase, Bengaluru.',
+    'Sai Prakash, Staff Design Engineer in Bengaluru. I build human review tools, design systems and evaluations for AI-generated interfaces.',
   email: 'saiprak@gmail.com',
   linkedin: 'https://www.linkedin.com/in/prakashsai/',
   github: 'https://github.com/sai-prakash',

@@ -47,6 +47,14 @@ const components = {
     </figure>
   ),
   BeforeAfter,
+  ReviewFlow: () => (
+    <ol className="flow-steps" aria-label="Document review lifecycle">
+      <li><strong>1. Read</strong><span>Keep the source page and the location of its text together.</span></li>
+      <li><strong>2. Extract</strong><span>Pair the proposed field value with the relevant passage.</span></li>
+      <li><strong>3. Review</strong><span>Show the original value and source side by side. Capture the reviewer’s decision.</span></li>
+      <li><strong>4. Verify</strong><span>Use verified answers as reference data. Keep unresolved fields out of that set.</span></li>
+    </ol>
+  ),
   Figure: ({ src, alt, caption }: { src: string; alt: string; caption?: string }) => (
     <figure>
       {/* eslint-disable-next-line @next/next/no-img-element */}

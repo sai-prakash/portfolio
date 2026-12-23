@@ -65,7 +65,7 @@ export default function Eggs() {
     if (!window.__saiLogged) {
       window.__saiLogged = true;
       console.log(
-        `%c${site.name}%c\nStaff Design Engineer and Applied AI Engineer.\nI ship LLM products and make design systems legible to coding agents.\nType sai.hire() to reach me.`,
+        `%c${site.name}%c\nStaff Design Engineer.\nI ship LLM products and make design systems legible to coding agents.\nType sai.hire() to reach me.`,
         'font:700 20px Georgia,serif;color:#2E3BC4;padding:4px 0',
         'font:13px/1.5 monospace;color:#4B5180',
       );

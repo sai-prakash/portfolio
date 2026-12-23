@@ -1,9 +1,7 @@
 import Link from 'next/link';
-import AskButton from './AskButton';
 import TrackLink from './TrackLink';
 import ThemeToggle from './ThemeToggle';
 import CommandPalette from './CommandPalette';
-import { AgentToggle } from './AgentView';
 import { getPosts, getWork } from '@/lib/content';
 
 const links = [
@@ -30,9 +28,7 @@ export default function Header() {
         </nav>
         <div className="header-cta">
           <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: c.headline || c.title }))} hasPosts={hasPosts} />
-          <AgentToggle />
           <ThemeToggle />
-          <AskButton />
           <TrackLink className="btn small" href="/hire#contact" event="cta_meet" data={{ where: 'header' }}>Meet Sai</TrackLink>
         </div>
       </div>

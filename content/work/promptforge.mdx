@@ -1,40 +1,54 @@
 ---
 title: PromptForge
-headline: Ninety minutes per document became twenty. Then it became a product.
-description: PromptForge is an LLM platform for document extraction and annotation. It cut processing from 90 to 20 minutes per document and is now used in the commercial bank to create and verify golden data.
+headline: From 90 to 20 minutes per document
+description: I built a document extraction and review platform for commercial banking. A reviewer can trace each proposed value to the page it came from, correct it and decide what enters the reference dataset.
 org: JPMorgan Chase
-role: ''
+role: Product design and implementation of the extraction, review and evaluation workflow
 period: ''
 state: production
 metric: 78%
-metricLabel: less time per document
-order: 2
+metricLabel: less processing time per document
+order: 1
 status: published
-track: applied-ai
+track: both
 ---
 
-<EditorNote>
-Add your exact role and the period. If cleared, add one sentence on document types (at a public level) and how many teams use it.
-</EditorNote>
+## The cost of checking an answer
 
-## The problem
+A model can pull the right number from the wrong clause. If the reviewer has to search the entire document to spot that mistake, the model has saved very little work.
 
-Turning long financial documents into structured, verified data was slow and manual: about 90 minutes per document. The output feeds other systems, so it has to be right, not just fast.
+I made the unit of review a single proposed value, paired with its source. The specialist can accept it, change it or leave it unresolved. That last choice matters when the document itself is ambiguous.
 
-## The approach
+<Demo name="review-sample" caption="Interactive reconstruction using a fictional clause. Try accepting the suggestion before correcting it." />
 
-PromptForge pairs LLM extraction with a review flow built for people who are accountable for the result. The model proposes values and points to where in the document it found them; a reviewer accepts, corrects or rejects. Corrections are captured, so the prompts and checks get better over time.
+## How a suggestion becomes a reference record
 
-<BeforeAfter label="Processing time per document" before="90" after="20" unit="min" />
+I had to draw a boundary between a model suggestion and a verified answer. I kept the suggestion available after correction so the two could be compared.
 
-## Result
+<ReviewFlow />
 
-Processing dropped from about 90 minutes to about 20 per document, a 78% reduction. PromptForge then moved beyond a project: it's now the tool the commercial bank uses to create and verify golden data, the reference records other systems are tested against.
+The alternative was an editable form prefilled with extracted values. That would be simpler to build. But overwriting a wrong answer would erase the distinction between what the model proposed and what the reviewer decided.
 
-## What made it work
+## What happens if page 47 fails?
 
-- **Show the evidence.** Every extracted value links back to its place in the source.
-- **Make correcting cheap.** If fixing the model is slower than doing it by hand, people stop trusting it.
-- **Treat corrections as data.** The review step is also the evaluation set.
+Consider a 100-page scan that runs out of memory during text recognition. Retrying the whole document repeats work. Processing pages separately bounds the work per job, but it creates a new design problem. The interface must distinguish a missing clause from a page that has yet to finish.
 
-Related: [LLM document extraction that people trust](/writing/llm-document-extraction-people-trust).
+In this example, I would show “99 pages ready, 1 awaiting retry” and let reviewers inspect completed pages. I would hold back any document-wide conclusion until every required page had a result. A retry should replace that page’s output without duplicating existing decisions.
+
+This is an illustrative failure scenario. The document size and page number are fictional.
+
+## Why corrections matter to engineering
+
+Imagine the model extracts 60 days instead of 30. There are two different problems to investigate. If the source points at the retention clause, the system selected the wrong evidence. If the source points at the payment clause, the extraction itself needs attention.
+
+For a new prompt version, I would run both versions on the same held-out documents, compare field-level errors and inspect the regressions by source. Corrections used to tune a prompt should stay out of that comparison.
+
+## What changed for the bank
+
+The commercial bank uses PromptForge to create and verify reference records for testing other systems. A reviewer’s decision has a second use beyond the document in front of them.
+
+<BeforeAfter label="Reported processing time per document" before="90" after="20" unit="min" />
+
+The reported figures compare approximate processing times for one document. The 78% is the rounded change from that baseline. It measures time. Establishing accuracy would require a separate comparison against reviewed answers.
+
+[See how I designed review for liquidity specialists](/work/liquidity-co-pilot)

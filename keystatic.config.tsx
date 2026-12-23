@@ -58,6 +58,7 @@ const components = {
       height: fields.integer({ label: 'Height in pixels', defaultValue: 480 }),
     },
   }),
+  ReviewFlow: block({ label: 'Document review lifecycle', schema: {} }),
   BeforeAfter: block({
     label: 'Before / after',
     schema: {

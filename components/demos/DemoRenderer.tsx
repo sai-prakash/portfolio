@@ -3,6 +3,10 @@ import dynamic from 'next/dynamic';
 import { DEMOS, type DemoName } from './registry';
 
 const map = {
+  'evidence-choices': dynamic(() => import('./EvidenceChoices')),
+  'time-saved': dynamic(() => import('../TimeSaved')),
+  'review-sample': dynamic(() => import('./ReviewSample')),
+  'payment-lab': dynamic(() => import('./PaymentLab')),
   'checks-compare': dynamic(() => import('./ChecksCompare')),
   'contrast-checker': dynamic(() => import('./ContrastChecker')),
   'tiered-spec': dynamic(() => import('./TieredSpec')),

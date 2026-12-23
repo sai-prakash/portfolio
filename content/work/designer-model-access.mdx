@@ -1,38 +1,41 @@
 ---
 title: Designer model access
-headline: Give designers the model directly, without a ticket to engineering.
-description: An SDK, a playground and an API that put the firm's internal models in designers' hands, with a Figma plugin and MCP servers on top. The AI Assist Figma plugin reached 400+ opens a month.
+headline: Giving designers a way to test ideas themselves
+description: I built an SDK, a playground and an API for internal models. Designers could try a prompt before asking an engineer to implement it.
 org: JPMorgan Chase
-role: SDK, playground and API server; the plugin's UX and design research; the MCP audit and spec
+role: SDK, playground, API server, plugin UX research and MCP specification
 period: ''
 state: shipped
 metric: 400+
 metricLabel: plugin opens a month
-order: 5
+order: 3
 status: published
 track: both
 ---
 
-<EditorNote>
-Confirm the 400+ figure is current and cleared, add the period, and one research finding you're allowed to share.
-</EditorNote>
+## The first experiment depended on another team
 
-## The problem
+A designer with a question about an AI interaction had to open an engineering ticket to test it. That meant committing engineering time before the team even knew whether a model could handle the example.
 
-Designers who wanted to try LLMs had to wait for engineering. Every experiment became a ticket, and most ideas died in the queue.
+I built a playground where a designer could run the experiment directly. The SDK and API exposed the same capabilities to people building tools, including a Figma plugin.
 
-## The move
+## What changed hands
 
-An SDK, a playground and an API server that put the firm's internal models directly in designers' hands. On top of that, the MDS AI Assist Figma plugin, and MCP servers so agents can reach the same capabilities.
+| Responsibility | Ownership |
+| --- | --- |
+| Model access | I built the SDK, playground and API server. |
+| Plugin code | I handed the codebase to engineering. |
+| Plugin experience | I retained UX and design research, including how findings and scores appear. |
+| Agent integration | I audited MCP support and wrote the specification. |
 
-## Result
+The handover separated two decisions. Engineering could maintain the implementation. I could keep investigating whether the information helped a designer decide what to change.
 
-Designers try models on their own now. The AI Assist Figma plugin reached more than 400 opens a month.
+## What a designer needs after a score
 
-## My part
+Imagine a form receives a low score. A useful finding identifies the affected field, explains why relying on placeholder text makes it hard to use and suggests a persistent label. The designer can act on that finding inside the design file.
 
-I built the SDK, the playground and the API server. I own the plugin's UX and design research, including how its findings and scores are presented, after handing its codebase to engineering. I also ran the MCP audit and wrote the spec.
+[Try the same issue on an example form](/playground#generate)
 
-## What I learned
+## What the usage figure tells me
 
-A score is only useful if people trust it and know what to do next. The design work was making each finding specific, explaining why it matters and showing the fix, rather than handing people a number.
+The AI Assist plugin reached more than 400 opens in a month. One person can open it many times. To measure independence more directly, I would look at repeat users across teams and count experiments completed without an engineering request.

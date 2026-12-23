@@ -1,38 +1,40 @@
 ---
 title: Liquidity Co-Pilot
-headline: A 218-minute task now takes 37.
-description: An AI assistant for a liquidity and cash-positioning task at JPMorgan Chase. It cut the time the task takes by 83% and was widely adopted by the people who do it.
+headline: How much evidence belongs beside an AI answer?
+description: I led the research and interaction design for a liquidity review assistant. We moved from autofill to a review flow where the specialist can inspect the source before deciding.
 org: JPMorgan Chase
-role: ''
+role: Lead product designer working with two product managers, three data scientists and two engineers
 period: ''
 state: shipped
 metric: 83%
 metricLabel: less time on the task
-order: 1
+order: 4
 status: published
-track: applied-ai
+track: both
 ---
 
-<EditorNote>
-Fill in before publishing widely: your role (what you designed, what you built), the team size, the period, and one sentence on who uses it. Keep it at the level compliance has cleared.
-</EditorNote>
+## Two people doing the same job
 
-## The problem
+A specialist reviewing an amendment might need to trace a clause back to the original agreement. Experienced analysts wanted to check that trail themselves. Newer analysts worried they might miss a detail among dozens of pages.
 
-Positioning cash is careful, repetitive work. Before Liquidity Co-Pilot, one recurring liquidity task took about 218 minutes of a specialist's day, most of it spent gathering and reconciling information rather than making the decision itself.
+I led the initial research and designed the interaction model. The question was how much of that trail to show before someone asked for it.
 
-## What we built
+## What changed across prototypes
 
-An assistant that does the gathering and drafting, and leaves the decision with the person. The design principle was simple: the model prepares, the human approves. Every suggestion shows where it came from, so a specialist can check it in seconds instead of redoing it.
+**First, we tried autofill.** The proposal was fast to read. Experienced analysts still wanted to verify how it had been derived, so the filled fields left the hardest part of their work intact.
 
-<BeforeAfter label="Time for the liquidity task" before="218" after="37" unit="min" />
+**Then we exposed the evidence together.** The dashboard addressed the request for transparency. It also forced newer users to work out which details were relevant before they could start reviewing.
 
-## Result
+**I moved the evidence next to the decision.** The assistant gathered information and proposed an answer. The specialist could inspect the supporting material for that answer, then decide whether to accept it. We kept the human responsible for the final judgement.
 
-The task now takes about 37 minutes, an 83% reduction, and adoption among the team that does it has been high.
+<Demo name="evidence-choices" caption="Three ways to present one fictional amendment. Switch views and look for what changed." />
 
-## What I'd tell another team
+## What we measured
 
-- Measure the task before you build. A before number you trust is what turns a demo into a business case.
-- Design the review step as carefully as the generation step. That's where trust is won or lost.
-- Ship to the people who do the work first, then widen.
+<Demo name="time-saved" caption="Move between the two reported times. Intermediate values illustrate the difference." />
+
+The team reported about 218 minutes before and 37 minutes after the change. This comparison covers the task as a whole. It cannot isolate the contribution of the interaction design from the automation behind it.
+
+## What I carried forward
+
+I now ask how someone would challenge a proposed answer before drawing the acceptance flow. In [PromptForge](/work/promptforge), that question led to a direct link from an extracted field to its source.

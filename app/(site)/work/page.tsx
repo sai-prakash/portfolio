@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getWork } from '@/lib/content';
+import ProjectList from '@/components/WorkIndex';
 import { CaseCard } from '@/components/Cards';
 
 export const metadata: Metadata = {
@@ -13,9 +14,11 @@ export default function WorkIndex() {
   return (
     <div className="wrap section">
       <h1 style={{ fontSize: 'var(--fs-hero)', letterSpacing: '-0.03em' }}>Work</h1>
-      <p className="lede" style={{ marginTop: '1rem' }}>Bank work is described at the level I can share in public. I&apos;m glad to go deeper in a conversation.</p>
+      <p className="lede" style={{ marginTop: '1rem' }}>Four case studies about building and evaluating AI interfaces. The interactive examples use fictional data.</p>
       <h2 className="visually-hidden">Case studies</h2>
-      <div className="grid-3" style={{ marginTop: '2.5rem' }}>{work.map((c) => <CaseCard key={c.slug} c={c} />)}</div>
+      <ProjectList work={work.slice(0,4)}/>
+      <h2 style={{marginTop:'3rem'}}>Technical notes and experiments</h2>
+      <div className="grid-2" style={{ marginTop: '1.4rem' }}>{work.slice(4).map((c) => <CaseCard key={c.slug} c={c} />)}</div>
     </div>
   );
 }

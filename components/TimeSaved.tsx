@@ -51,7 +51,7 @@ export default function TimeSaved() {
       </div>
       <p className="ts-saved">{saved} minutes back, {pct}% less</p>
       <div className="ts-slider">
-        <label htmlFor={id}>Drag from before to after</label>
+        <label htmlFor={id}>Compare before and after</label>
         <input
           id={id}
           type="range"
