@@ -51,6 +51,6 @@ export default function Home() {
       <WorkIndex work={work.filter(c => ['liquidity-co-pilot', 'ds-bench-de'].includes(c.slug))}/>
       <p><Link href="/hire">Read the hiring summary</Link></p>
     </section>
-    {posts.length > 0 && <section className="wrap stories"><h2>Writing</h2><PostList posts={posts}/><Link href="/writing">All writing</Link></section>}
+    {posts.length > 0 && <section className="wrap stories"><h2>Writing</h2><PostList posts={posts} showDates={false} /><Link href="/writing">All writing</Link></section>}
   </>;
 }

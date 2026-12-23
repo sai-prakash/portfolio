@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { getWork, stateLabel, type CaseStudy } from '@/lib/content';
 import { DocumentArt, RulesArt, SystemArt } from '@/components/StudyArt';
 import '@/components/case/case.css';
 
-export const metadata: Metadata = {
-  title: 'Work: case studies in applied AI and design engineering',
-  description: 'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, checks for generated interfaces and design systems that coding agents can read.',
-  alternates: { canonical: '/work' },
-};
+export const metadata = pageMetadata(
+  '/work',
+  'Work: case studies in applied AI and design engineering',
+  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, checks for generated interfaces and design systems that coding agents can read.',
+);
 
 const art: Record<string, () => React.ReactNode> = { promptforge: DocumentArt, 'design-system-checks': RulesArt, 'design-systems-for-agents': SystemArt };
 

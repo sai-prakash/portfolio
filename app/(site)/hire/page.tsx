@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { site } from '@/lib/site';
 import TrackLink from '@/components/TrackLink';
@@ -7,11 +7,11 @@ import TimeOverlap from '@/components/TimeOverlap';
 import ProjectList from '@/components/WorkIndex';
 import { getWork } from '@/lib/content';
 
-export const metadata: Metadata = {
-  title: 'Hiring Sai Prakash: Staff Design Engineer',
-  description: 'The two-minute summary for recruiters and hiring managers: roles Sai Prakash fits, what he has shipped, how he works, and how to reach him.',
-  alternates: { canonical: '/hire' },
-};
+export const metadata = pageMetadata(
+  '/hire',
+  'Hiring Sai Prakash: Staff Design Engineer',
+  'Staff Design Engineer open to the UK and Germany. Review shipped AI tools, design system adoption and engineering work, or contact Sai.',
+);
 
 export default function Hire() {
   return (

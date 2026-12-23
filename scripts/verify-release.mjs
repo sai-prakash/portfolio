@@ -18,6 +18,15 @@ for (const route of ['/', '/hire', '/cv', '/about', '/work', '/playground', '/wo
 for (const route of pages) {
   const html = page(route);
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, 'Main heading on ' + route);
+  const shared = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  assert.ok(shared && canonical, 'Missing sharing metadata on ' + route);
+  assert.equal(new URL(shared).pathname, route, 'Sharing a link to ' + route);
+  assert.equal(shared, canonical, 'Canonical URL differs on ' + route);
+  const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  assert.ok(image, 'Missing share image on ' + route);
+  const asset = readFileSync(root + new URL(image).pathname + '.body');
+  assert.equal(asset.subarray(1, 4).toString(), 'PNG', 'Share image for ' + route);
   assert.doesNotMatch(html, /Unknown demo|Fix with feedback|NaN%|EditorNote/, route);
 }
 for (const [dir, prefix] of [['work','work'], ['posts','writing']]) {

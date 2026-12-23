@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { getPosts, getTags } from '@/lib/content';
 import { PostList } from '@/components/Cards';
 
-export const metadata: Metadata = {
-  title: 'Writing: design systems for AI agents, LLM products and evaluation',
-  description: 'Articles by Sai Prakash on agent-readable design systems, MCP, evaluating AI-generated UI, in-browser LLMs with WebGPU, accessibility and design engineering careers.',
-  alternates: { canonical: '/writing' },
-};
+export const metadata = pageMetadata(
+  '/writing',
+  'Writing: design systems for AI agents, LLM products and evaluation',
+  'Writing by Sai Prakash on reviewing AI answers, measuring task completion and designing component guidance for coding agents.',
+);
 
 export default function WritingIndex() {
   const posts = getPosts();

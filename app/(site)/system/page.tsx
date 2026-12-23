@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { colors, fixed, radius, rules, space, type } from '@/lib/tokens';
 import { contrast } from '@/lib/contrast';
 import { SYSTEM_PROMPT } from '@/lib/playground';
 import CopyButton from '@/components/CopyButton';
 
-export const metadata: Metadata = {
-  title: 'The system this site is made of',
-  description: 'The design tokens, type scale and component rules behind this site, the same spec agents get as a compact prompt and as JSON.',
-  alternates: { canonical: '/system' },
-};
+export const metadata = pageMetadata(
+  '/system',
+  'The system this site is made of',
+  'The design tokens, type scale and component rules behind this site, the same spec agents get as a compact prompt and as JSON.',
+);
 
 export default function SystemPage() {
   const paper = colors.find((c) => c.name === 'paper')!;

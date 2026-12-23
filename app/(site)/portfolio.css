@@ -12,7 +12,9 @@ html { scroll-padding-top: 8rem; }
 .opening .lede,.feature p {font-size:var(--fs-l);line-height:1.5;color:var(--ink-2)}
 .opening .row {margin-top:1.45rem}
 .section-line {border-top:1px solid var(--line);padding-block:1.25rem;display:flex;justify-content:space-between;align-items:baseline}
-.section-line h2 {font-size:var(--fs-h)}
+.section-line h2, .stories h2 {font-size:var(--fs-2xl);line-height:1.1;letter-spacing:-.025em}
+.stories h2 {margin-bottom:1rem}
+.post-list.undated li {grid-template-columns:1fr}
 .section-line a,.under {font-size:var(--fs-m);font-weight:600;text-decoration:underline;text-underline-offset:.22em}
 .features {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem}
 .feature {display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:var(--ink);min-width:0}
@@ -21,7 +23,7 @@ html { scroll-padding-top: 8rem; }
 .feature h3 {font-size:var(--fs-xl);letter-spacing:-.025em;line-height:1.12;text-wrap:balance;margin-bottom:.55rem}
 .under {margin-top:auto}
 .lab-grid {grid-template-columns: .84fr 1.16fr}
-.lab-grid h2, .stories h2,.play-corner h2 {font-size:var(--fs-3xl);line-height:1.05;letter-spacing:-.028em;margin-bottom:1rem}
+.lab-grid h2, .play-corner h2 {font-size:var(--fs-3xl);line-height:1.05;letter-spacing:-.028em;margin-bottom:1rem}
 .stories {padding-block:clamp(3rem,6vw,5rem)}
 .stories>p {margin:1rem 0 0}
 .play-corner {border-top:1px solid var(--line)}

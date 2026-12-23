@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import SelfAudit from '@/components/SelfAudit';
 import { site } from '@/lib/site';
 import { getPost } from '@/lib/content';
 
-export const metadata: Metadata = {
-  title: 'Accessibility: built for every reader',
-  description: 'How this site is built for keyboard, screen reader and low-vision users, with the WCAG criteria behind each choice and a live audit of the page in your browser.',
-  alternates: { canonical: '/accessibility' },
-};
+export const metadata = pageMetadata(
+  '/accessibility',
+  'Accessibility: built for every reader',
+  'How this site is built for keyboard, screen reader and low-vision users, with the WCAG criteria behind each choice and a live audit of the page in your browser.',
+);
 
 const items = [
   ['Works without a mouse', 'Try Tab to move between controls and Enter to activate the approval button in the playground.', '2.1.1 · 2.4.3'],

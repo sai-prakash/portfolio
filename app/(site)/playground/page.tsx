@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import HeadlineStrings from '@/components/HeadlineStrings';
@@ -7,11 +7,11 @@ import ControlStudy from '@/components/ControlStudy';
 import Playground from '@/components/Playground';
 import PaymentLab, { LinkedPaymentLab } from '@/components/demos/PaymentLab';
 
-export const metadata: Metadata = {
-  title: 'Playground · Evaluating generated interfaces',
-  description: 'Try a broken payment form, then compare system checks with task requirements for generated UI.',
-  alternates: { canonical: '/playground' },
-};
+export const metadata = pageMetadata(
+  '/playground',
+  'Playground · Evaluating generated interfaces',
+  'Try a broken payment form, then compare system checks with task requirements for generated UI.',
+);
 
 export default function PlaygroundPage() {
   return <div className="wrap section">

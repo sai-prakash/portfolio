@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { site } from '@/lib/site';
 import TrackLink from '@/components/TrackLink';
 import PrintButton from '@/components/PrintButton';
 
-export const metadata: Metadata = {
-  title: 'CV · Staff Design Engineer',
-  description: 'Sai Prakash’s one-page CV. Design engineering, AI review tools and design systems at JPMorgan Chase and SAP Labs India.',
-  alternates: { canonical: '/cv' },
-};
+export const metadata = pageMetadata(
+  '/cv',
+  'CV · Staff Design Engineer',
+  'Sai Prakash’s one-page CV. Design engineering, AI review tools and design systems at JPMorgan Chase and SAP Labs India.',
+);
 
 const host = site.url.replace(/^https?:\/\//, '');
 

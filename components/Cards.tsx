@@ -15,12 +15,12 @@ export function CaseCard({ c }: { c: CaseStudy }) {
   );
 }
 
-export function PostList({ posts }: { posts: Post[] }) {
+export function PostList({ posts, showDates = true }: { posts: Post[]; showDates?: boolean }) {
   return (
-    <ul className="post-list">
+    <ul className={showDates ? "post-list" : "post-list undated"}>
       {posts.map((p) => (
         <li key={p.slug} data-track={p.track}>
-          <time dateTime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
+          {showDates && <time dateTime={p.publishedAt}>{formatDate(p.publishedAt)}</time>}
           <div>
             <h3><Link href={`/writing/${p.slug}`}>{p.title}</Link></h3>
             <p>{p.description}</p>

@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { site } from '@/lib/site';
 import HireBox from '@/components/HireBox';
 import '@/components/case/case.css';
 
-export const metadata: Metadata = {
-  title: 'About Sai Prakash',
-  description: 'Sai Prakash is a Staff Design Engineer in Bengaluru. Fourteen years across design and engineering at SAP and JPMorgan Chase.',
-  alternates: { canonical: '/about' },
-};
+export const metadata = pageMetadata(
+  '/about',
+  'About Sai Prakash',
+  'Sai Prakash is a Staff Design Engineer in Bengaluru. Fourteen years across design and engineering at SAP and JPMorgan Chase.',
+);
 
 const path = [
   { when: '2026 to now', what: 'Staff Design Engineer (Vice President), JPMorgan Chase', note: 'Design system tooling for people and coding agents: documentation, checks and access to models.' },

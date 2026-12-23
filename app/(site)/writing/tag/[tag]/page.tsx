@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPosts, getTags, tagSlug } from '@/lib/content';
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
   const { tag } = await params;
   const t = getTags().find((x) => x.slug === tag);
   if (!t) return {};
-  return { title: `Articles about ${t.tag}`, description: `Sai Prakash's writing about ${t.tag}.`, alternates: { canonical: `/writing/tag/${t.slug}` } };
+  return pageMetadata(`/writing/tag/${t.slug}`, `Articles about ${t.tag}`, `Sai Prakash’s writing about ${t.tag}.`);
 }
 
 export default async function TagPage({ params }: { params: Promise<{ tag: string }> }) {
