@@ -1,19 +1,23 @@
 ---
 title: Design systems for agents
 headline: One design system, two kinds of reader
-description: Documentation that coding agents can load in small pieces, a way for them to ask for more, and direct access to models for designers.
+description: I built an SDK, API and playground so designers could test prompts without opening engineering tickets. For coding agents, I split component guidance into pieces they can request as needed.
 org: JPMorgan Chase, Manhattan Design System
-role: Wrote the specification structure and MCP spec, built the designer SDK, playground and API, and work on the code agent
+role: I wrote the MCP specification and handed the plugin code to engineering while retaining ownership of design and research.
 period: '2026'
 state: build
 metric: ''
 metricLabel: ''
-hero: tiered-spec
-heroCaption: Try it. Pick what the agent is doing and see which parts of the documentation it needs.
-order: 4
+hero: badge-release
+heroCaption: Public example with two invented apps. Release version 2 and decide which changes need a human.
+order: 2
 status: published
 track: both
 ---
+
+## What changed for designers
+
+A designer used to file an engineering ticket to try a prompt. Giving designers direct access changed who could run that first experiment. Engineering took over the Figma plugin code while I kept responsibility for research and how a designer acts on its findings.
 
 ## The new reader has a budget
 
@@ -31,23 +35,23 @@ I split each pattern’s documentation into five parts, and the agent starts wit
 4. **Tokens.** Exact values, for when precision matters.
 5. **Contact sheet.** Pictures of every state, for checking the result by eye.
 
+<Demo name="tiered-spec" caption="Choose a task to see which parts of the documentation it needs." />
+
 I used a filter pattern as the reference implementation. An MCP server lets the agent request each part, instead of guessing from training data.
 
 The trade-off is that the agent has to recognise when it needs more. A small first helping only works if it says clearly what has been left out.
 
 ## Then the component changes
 
-Documentation for agents has to survive a release. If a component changes and the text an agent reads doesn’t, the agent keeps writing the old version with full confidence.
+The badge example above is a public exercise I built for this site. It asks what happens when guidance describes a component that has just changed.
 
-This example isn’t from the bank. I built it for this site to work through the problem: one badge, two invented apps and one breaking change.
+Two fictional apps use the same badge. In version 1, a declined card and an account waiting for legal review both use `danger`. In version 2, one has failed and the other is blocked.
 
-<Demo name="badge-release" caption="Try it. Release version 2, run the migration, then answer what it can’t. The badge, checker and migration are real code. The two apps are invented." />
+A blanket rename would satisfy a type checker and silently change the meaning of one label. The migration handles three unambiguous uses. It asks the owner about the others, including one value that only exists at runtime.
 
-The badge used one value, `danger`, for two situations: something failed, and something is waiting on somebody else. Splitting them is right for the person reading the screen. It also breaks every app.
+The checker handles a single badge per line in these fixtures. It checks the prop shape. It cannot verify the runtime mapping or decide whether a human chose the right meaning.
 
-I could have made the migration turn every `danger` into `failed`. Nothing would have broken, and one of the two labels would now be wrong with nobody told. So it changes only what it can prove and asks about the rest. That costs the owner a minute and leaves a decision somebody made.
-
-The line an agent reads comes from the same specification as the checker, so they change in one commit. [Read the migration](https://github.com/sai-prakash/portfolio/blob/main/lib/badge-release.ts) or [its tests](https://github.com/sai-prakash/portfolio/blob/main/tests/badge-release.test.mjs).
+The agent instructions and checker share a specification. [Read the migration](https://github.com/sai-prakash/portfolio/blob/3a1e931e3fee8515822feb0867ba27e9a5746914/lib/badge-release.ts) or [its tests](https://github.com/sai-prakash/portfolio/blob/3a1e931e3fee8515822feb0867ba27e9a5746914/tests/badge-release.test.mjs).
 
 ## Build only with real parts
 
@@ -56,10 +60,6 @@ A general code generator will happily invent a component. I work on an in-browse
 The limit is deliberate. When the system lacks a part, the agent can’t paper over the gap, so the gap becomes visible to the people who can fill it.
 
 ## Let designers try the model themselves
-
-Designers who wanted to try an idea with a language model had to file an engineering ticket first. Every experiment waited in the same queue as real work. I built an SDK, a playground and an API server so they could test a prompt directly.
-
-A Figma plugin sits on top. I handed its code to engineering and kept its design and research, including how its findings are presented.
 
 | Part | Who looks after it now |
 | --- | --- |

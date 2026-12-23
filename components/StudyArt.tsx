@@ -47,3 +47,28 @@ export function RulesArt() {
     </g>
   </svg>;
 }
+
+export function SystemArt() {
+  return <svg aria-hidden="true" className="study-art" viewBox="0 0 500 214" fill="none">
+    <rect width="500" height="214" fill="#F5B82E"/>
+    <defs><pattern id="moduleDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#12163A" opacity=".17"/></pattern></defs>
+    <rect width="500" height="214" fill="url(#moduleDots)"/>
+    <g stroke="#12163A" strokeWidth="2.5">
+      <path d="M199 107h32q15 0 15-15V68q0-13 13-13h39M246 92v55q0 13 13 13h39"/>
+      <path d="m285 46 10 9-10 9m0 87 10 9-10 9"/>
+      <rect x="33" y="48" width="166" height="118" rx="9" fill="#12163A"/>
+      <rect x="300" y="19" width="165" height="72" rx="9" fill="#fffdf6"/>
+      <rect x="300" y="124" width="165" height="72" rx="9" fill="#fffdf6"/>
+    </g>
+    <g fontFamily="var(--f-mono)" fontSize="14">
+      <text x="52" y="81" fill="#FFDA80">Badge · v1</text>
+      <text x="52" y="115" fill="white" fontSize="18">tone=</text>
+      <text x="52" y="140" fill="#FFADA6" fontSize="20">"danger"</text>
+      <text x="320" y="45" fill="#4B5180">Payments</text>
+      <text x="320" y="150" fill="#4B5180">Onboarding</text>
+    </g>
+    <g fill="#12163A" fontFamily="var(--f-display)" fontSize="23" fontWeight="600">
+      <text x="320" y="74">Failed</text><text x="320" y="180">Blocked</text>
+    </g>
+  </svg>;
+}

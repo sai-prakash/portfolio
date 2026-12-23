@@ -14,7 +14,7 @@
     },
     {
       "topic": "Design systems and agents",
-      "text": "Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, an MCP specification, and checks that grade generated interfaces. The checks started as a linter that won an internal hackathon."
+      "text": "Sai helped teams adopt design lint before publishing. More than 500 designers now use it. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, an MCP specification, and checks that grade generated interfaces. The checks started as a linter that won an internal hackathon."
     },
     {
       "topic": "Roles he is open to",

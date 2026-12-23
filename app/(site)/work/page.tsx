@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getWork, stateLabel, type CaseStudy } from '@/lib/content';
-import { DocumentArt, RulesArt } from '@/components/StudyArt';
-import { TrailArt } from '@/components/case/Art';
+import { DocumentArt, RulesArt, SystemArt } from '@/components/StudyArt';
 import '@/components/case/case.css';
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/work' },
 };
 
-const art: Record<string, () => React.ReactNode> = { promptforge: DocumentArt, 'design-system-checks': RulesArt, 'liquidity-co-pilot': TrailArt };
+const art: Record<string, () => React.ReactNode> = { promptforge: DocumentArt, 'design-system-checks': RulesArt, 'design-systems-for-agents': SystemArt };
 
 function Lead({ c }: { c: CaseStudy }) {
   const Art = art[c.slug];
@@ -40,7 +39,7 @@ export default function WorkPage() {
       <p className="lede" style={{ marginTop: '1rem' }}>Three case studies, each with something to try. Product screens are recreated with sample data, because the real ones belong to the bank.</p>
       <h2 className="visually-hidden">Case studies</h2>
       <ol className="work-leads">{lead.map((c) => <Lead key={c.slug} c={c} />)}</ol>
-      <h2 style={{ marginTop: 'clamp(3rem, 7vw, 5rem)' }}>Also</h2>
+      <h2 style={{ marginTop: 'clamp(3rem, 7vw, 5rem)' }}>More work</h2>
       <ul className="work-rest">
         {rest.map((c) => <li key={c.slug}><Link href={`/work/${c.slug}`}><strong>{c.headline}</strong></Link><span>{c.title} · {stateLabel[c.state]}</span><p>{c.description}</p></li>)}
       </ul>

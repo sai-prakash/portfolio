@@ -77,7 +77,7 @@ export default function Workbench() {
               Page {p.n}{pending ? <small>not read</small> : null}</button>;
           })}
         </div>
-        {active === 'term' && !decision && <p className="wb-question"><strong>Is payment due in 60 days?</strong> Compare the highlighted source with clause 4.2. Select the correct phrase to change the payment term.</p>}
+        {active === 'term' && !decision && <p className="wb-question"><strong>Is payment due in 60 days?</strong> Check the highlighted passage. Select a better source if the term is wrong.</p>}
         <div className="wb-sheet">
           <p className="wb-sheet-title">{page.title}</p>
           {waiting ? (

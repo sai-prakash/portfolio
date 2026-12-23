@@ -8,30 +8,28 @@ period: '2026'
 state: build
 metric: Web checks
 metricLabel: ready, mobile in progress
-hero: payment-lab
-heroCaption: Try it. This form passes six out of six system checks, and you can’t approve the payment. Built for this site, separate from the bank’s tools.
-order: 2
+hero: screen-check
+heroCaption: Run a design system check on a fictional screen. Select a finding to see the code and the suggested change.
+order: 3
 status: published
 track: design-engineering
 ---
 
-## The form that scored six out of six
+## When teams run the check
 
-This site has its own small design system, and six rules that grade screens against it. Take a working payment form, remove the reference field and the Approve button, and the score stays perfect.
+I helped teams make design lint part of their final review before publishing. More than 500 designers now use it. That tells me how widely the check is used. To know whether it improves the work, I’d also need to track which findings designers act on and which problems still reach users.
 
-Each rule is doing its job. “Every field has a label” is true when there are no fields. “At most one primary button” is true when there are none. The form follows the system and fails the person.
-
-Any team that grades generated interfaces has to deal with that gap. This page is about how I think about it.
-
-## Where it started
+## Checking code and generated interfaces
 
 At JPMorgan Chase I built a linter for a hackathon. You point it at an app, on screen or in code, and it shows where the design system is being broken. It won. After the first demos, teams started asking for it, mostly for apps that had never used the system and needed somewhere to begin.
 
 The same checks turned out to be useful for a newer problem. Coding agents write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there.
 
-<Demo name="screen-check" caption="The idea in miniature, with an invented screen and invented rules. Not the production tool." />
+## What happens when an action disappears?
 
-## Three decisions
+[Try the payment form in the playground](/playground). It passes every system check even when both the reference field and approval button are missing. A rule asking whether every field has a label has nothing to flag when no fields exist.
+
+## How I separated the checks
 
 <Decision area="AI" title="Grade the output, not the model" instead="Pick the best model and trust it." cost="The checks need upkeep every time the design system changes.">
 
@@ -62,7 +60,7 @@ I extended the test to a newsletter form and an account summary. All 13 incomple
 ## What it still can’t see
 
 - The task check looks for a label and a component type. A button with a sensible but unexpected name can fail.
-- A button with the right name can pass and do nothing. That is why the example above makes you press it.
+- A button with the right name can pass and do nothing. That is why the playground asks you to press it.
 - Neither score says whether the screen is clear, calm or pleasant to use. A person still has to look.
 
-[Try it on other screens in the playground](/playground), or [read the evaluation code](https://github.com/sai-prakash/portfolio/blob/dd0936411f99512a25d4853a7ae6df226ebc88db/lib/playground.ts).
+[Try it on other screens in the playground](/playground), or [read the evaluation code](https://github.com/sai-prakash/portfolio/blob/3a1e931e3fee8515822feb0867ba27e9a5746914/lib/playground.ts).

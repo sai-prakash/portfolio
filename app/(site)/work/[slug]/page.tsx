@@ -49,7 +49,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           </dl>
         </div>
       </header>
-      {c.hero && <div className="wrap case-hero"><DemoRenderer name={c.hero} caption={c.heroCaption} /></div>}
+      {c.hero && <div id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero"><DemoRenderer name={c.hero} caption={c.heroCaption} /></div>}
       <div className="wrap case-body">
         <nav className="case-toc" aria-label="On this page">
           <p>On this page</p>

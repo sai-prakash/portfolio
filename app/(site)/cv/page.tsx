@@ -33,6 +33,7 @@ export default function CV() {
         <div className="cv-job">
           <h3>Staff Design Engineer (Vice President) <span>Manhattan Design System · 2026–present</span></h3>
           <ul>
+            <li>Helped teams adopt design lint before publishing. More than 500 designers now use it.</li>
             <li>Turned component guidance into tiered specifications and built an MCP server so coding agents can retrieve the rules for a component as they work.</li>
             <li>Adapted a hackathon-winning linter I built to evaluate AI-generated interfaces against design system rules.</li>
             <li>Built an SDK, API and playground for designers to try internal models. Kept responsibility for plugin research and interaction design when engineering took over the codebase.</li>
