@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /* The idea behind the linter, on an invented screen with invented rules. */
 const ISSUES = [
@@ -12,6 +12,8 @@ const ISSUES = [
 export default function ScreenCheck() {
   const [ran, setRan] = useState(false);
   const [pick, setPick] = useState(0);
+  const found = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (ran) found.current?.focus({ preventScroll: true }); }, [ran]);
   const pin = (at: string) => {
     const i = ISSUES.findIndex((x) => x.at === at);
     return ran ? <button type="button" className="sc-pin" aria-label={`Issue ${i + 1}: ${ISSUES[i].title}`} aria-pressed={pick === i} onClick={() => setPick(i)}>{i + 1}</button> : null;
@@ -34,7 +36,7 @@ export default function ScreenCheck() {
           <p className="sc-lead">Looks fine in a screenshot. Is it?</p>
           <button type="button" className="cbtn solid" onClick={() => setRan(true)}>Run the check</button>
         </> : <>
-          <p className="sc-lead" role="status">4 issues found</p>
+          <p className="sc-lead" role="status" ref={found} tabIndex={-1}>4 issues found</p>
           <ol className="sc-list">
             {ISSUES.map((s, i) => <li key={s.at}><button type="button" aria-pressed={pick === i} onClick={() => setPick(i)}><b>{i + 1}</b>{s.title}</button></li>)}
           </ol>

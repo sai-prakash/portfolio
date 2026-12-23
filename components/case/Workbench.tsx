@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 /* A reviewer's workbench on a fictional agreement. One suggestion cites the wrong clause,
    one field has no answer in the text, and one page has not been read yet. */
@@ -31,6 +31,10 @@ export default function Workbench() {
   const [read6, setRead6] = useState(false);
   const [say, setSay] = useState('Start with the payment term. Does the highlighted passage support it?');
 
+  // The pressed button disappears after a decision, so move focus to the message that explains it.
+  const sayRef = useRef<HTMLParagraphElement>(null);
+  const land = () => sayRef.current?.focus();
+
   const field = FIELDS.find((f) => f.id === active)!;
   const waiting = field.id === 'law' && !read6;
   const decision = done[active];
@@ -51,13 +55,15 @@ export default function Workbench() {
   function decide(d: Decision, message: string) {
     setDone({ ...done, [active]: d });
     setSay(message);
+    land();
   }
   function undo() {
     const { [active]: _, ...rest } = done;
     setDone(rest);
     setSay('Decision undone.');
+    land();
   }
-  function reset() { setDone({}); setRead6(false); setActive('term'); setSay('Reset. Start with the payment term.'); }
+  function reset() { setDone({}); setRead6(false); setActive('term'); setSay('Reset. Start with the payment term.'); land(); }
 
   return (
     <div className="wb">
@@ -75,7 +81,7 @@ export default function Workbench() {
           {waiting ? (
             <div className="wb-unread">
               <p>Text recognition failed on this page.</p>
-              <button type="button" className="cbtn" onClick={() => { setRead6(true); setSay('Page 6 is in. Only that page ran again, and your other decisions are untouched.'); }}>Retry page 6</button>
+              <button type="button" className="cbtn" onClick={() => { setRead6(true); setSay('Page 6 is in. Only that page ran again, and your other decisions are untouched.'); land(); }}>Retry page 6</button>
             </div>
           ) : page.body.map((para, i) => (
             <p key={i}>{para.map((part, j) => typeof part === 'string' ? part : part.id === cite && !(part.id === 'keep60' && active !== 'term')
@@ -111,7 +117,7 @@ export default function Workbench() {
           {decision && <button type="button" className="cbtn" onClick={undo}>Undo</button>}
           {count > 0 && <button type="button" className="cbtn quiet" onClick={reset}>Reset all</button>}
         </div>
-        <p className="wb-say" role="status">{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${Object.values(done).filter((d) => d.kind !== 'unresolved').length} verified values go into the reference data.`) : say}</p>
+        <p className="wb-say" role="status" ref={sayRef} tabIndex={-1}>{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${Object.values(done).filter((d) => d.kind !== 'unresolved').length} verified values go into the reference data.`) : say}</p>
         <div className="wb-tally"><span>Reviewed</span><strong>{count} of {FIELDS.length}</strong></div>
       </div>
     </div>
