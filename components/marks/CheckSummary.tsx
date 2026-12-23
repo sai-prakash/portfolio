@@ -44,28 +44,30 @@ export default function CheckSummary() {
   return (
     <section className="check" aria-labelledby="check-title">
       <div className="check-sheet" ref={sheet}>
-        <h2 id="check-title">An AI summary of my CV, with one number changed. Press the numbers to find it.</h2>
-        <p className="check-text">
+        <h2 id="check-title">Can you catch the AI’s mistake?</h2>
+        <p className="check-status" data-found={found}>{found ? 'Checked. The mistake is corrected.' : 'Sample under review. One number below is wrong. Press each one to check it.'}</p>
+        <p className="check-text" data-nosnippet>
           {CLAIMS.map((c) => {
             const state = !seen.includes(c.id) ? 'open' : c.right ? 'wrong' : 'right';
             return (
               <span key={c.id}>{c.before}
                 <button type="button" data-state={state} aria-expanded={open === c.id} aria-controls="check-source" onClick={() => press(c.id)}>
-                  {state === 'wrong' ? <><del><span className="visually-hidden">Wrong: </span>{c.right!.struck}</del> <ins>{c.right!.now}</ins></> : c.says}
+                  {/* The struck number is drawn by CSS, so copied text and screen readers get the correct figure once. */}
+                  {state === 'wrong' ? <ins data-was={c.right!.struck}>{c.right!.now}</ins> : c.says}
                 </button>
               </span>
             );
           })}{END}
         </p>
       </div>
-      <div className="check-source" id="check-source" ref={source} aria-live="polite" data-open={!!claim} style={{ ['--x' as string]: `${x}px` }}>
+      <div className="check-source" id="check-source" ref={source} aria-live="polite" aria-atomic="true" data-open={!!claim} style={{ ['--x' as string]: `${x}px` }}>
         {claim ? <>
           <p className="check-quote"><span>From the CV</span>“{claim.quote[0]}<mark>{claim.quote[1]}</mark>{claim.quote[2]}”</p>
           <p className="check-verdict">{claim.right
             ? <><b className="bad">That’s the wrong one.</b> 90 is a real number, but it belongs to PromptForge. Without the source, you’d have believed it.</>
             : <><b className="good">This one matches.</b> {found ? 'You’ve already found the wrong one.' : 'Try another number.'}</>}</p>
           {found && <p><Link href="/work/promptforge">Now try it on a contract</Link></p>}
-        </> : <p className="check-hint">The line it came from will appear here.</p>}
+        </> : <p className="check-hint">Not in the mood? <a href="#results">Go straight to the real results</a>.</p>}
       </div>
     </section>
   );

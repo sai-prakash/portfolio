@@ -2,6 +2,8 @@
    Each has one meaning across the site. A strike never means "off" or "disabled". */
 del { text-decoration-line: line-through; text-decoration-color: var(--kumkum); text-decoration-thickness: 0.085em; color: var(--ink-2); }
 ins { text-decoration: none; }
+/* A struck number that is only drawn. The empty alternative text keeps it out of the accessibility tree. */
+[data-was]::before { content: attr(data-was); content: attr(data-was) / ''; display: inline-block; margin-right: 0.3em; font-weight: 500; color: var(--ink-2); text-decoration: line-through 0.085em var(--kumkum); }
 .marks-key { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); }
 .marks-key li { border-top: 2px solid var(--ink); padding-top: 1rem; }
 .marks-key b { display: block; font: 600 var(--fs-xl)/1.3 var(--f-display); min-height: 3.6rem; }
@@ -13,7 +15,7 @@ mark { background: linear-gradient(var(--sheet-mark), var(--sheet-mark)) 0 60% /
 
 .result { display: grid; gap: 0.35rem; font: 600 var(--fs-2xl)/1 var(--f-display); letter-spacing: -0.025em; font-variant-numeric: lining-nums; white-space: nowrap; }
 .result b { font-weight: 700; }
-.result del { font-weight: 500; margin-right: 0.12em; }
+
 .result small { font: 500 var(--fs-s)/1.35 var(--f-text); letter-spacing: 0; color: var(--ink-2); white-space: normal; }
 
 /* Results list */
@@ -39,20 +41,24 @@ mark { background: linear-gradient(var(--sheet-mark), var(--sheet-mark)) 0 60% /
 .home-top .lede { margin: 1.5rem 0 0; font-size: var(--fs-h); line-height: 1.45; color: var(--ink); max-width: 30rem; }
 .home-top .row { margin-top: 1.7rem; }
 .home-section { padding-block: 0 clamp(3.5rem, 8vw, 6.5rem); }
-.home-section > h2 { font-size: var(--fs-2xl); letter-spacing: -0.025em; margin-bottom: 1.2rem; }
+.home-section { scroll-margin-top: 1rem; }
+.home-section > h2 { scroll-margin-top: 6rem; font-size: var(--fs-2xl); letter-spacing: -0.025em; margin-bottom: 1.2rem; }
 .home-more { margin: 1.3rem 0 0; font-weight: 600; }
 
 /* Check the summary */
 .check { min-width: 0; --x: 48px; }
 .check-sheet { background: var(--sheet); color: var(--sheet-ink); border-radius: var(--r-small); padding: clamp(1.4rem, 3.4vw, 2.5rem); box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 18%, transparent), 0 30px 60px -36px color-mix(in srgb, var(--night) 60%, transparent); }
-.check h2 { font: 600 var(--fs-m)/1.4 var(--f-text); letter-spacing: 0; color: var(--sheet-ink-2); margin: 0 0 1.1rem; }
+.check h2 { font: 600 var(--fs-m)/1.4 var(--f-text); letter-spacing: 0; color: var(--sheet-ink); margin: 0; }
+.check-status { margin: 0.2rem 0 1.2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--sheet-line); font-size: var(--fs-m); line-height: 1.45; color: var(--sheet-fail); font-weight: 600; }
+.check-status[data-found='true'] { color: var(--sheet-pass); }
 .check-text { margin: 0; font: 500 var(--fs-xl)/1.5 var(--f-display); letter-spacing: -0.012em; font-variant-numeric: lining-nums; }
 .check-text button { font: inherit; letter-spacing: inherit; color: inherit; text-align: left; display: inline; padding: 0.02em 0.14em; margin: 0 -0.14em; border: 0; cursor: pointer; border-radius: 0; background: linear-gradient(var(--sheet-mark), var(--sheet-mark)) 0 60% / 100% 76% no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.check-text button[data-state='open'] { text-decoration: underline dashed 2px var(--sheet-link); text-underline-offset: 0.22em; }
 .check-text button:hover { background-color: var(--sheet-mark); }
 .check-text button:focus-visible { outline: 3px solid var(--sheet-link); outline-offset: 2px; }
 .check-text button[data-state='right'] { background: linear-gradient(var(--sheet-pass), var(--sheet-pass)) 0 94% / 100% 0.08em no-repeat; }
 .check-text button[data-state='wrong'] { background: none; }
-.check-text del { color: var(--sheet-ink-2); text-decoration-color: var(--sheet-fail); }
+.check-text [data-was]::before { color: var(--sheet-ink-2); text-decoration-color: var(--sheet-fail); }
 .check-text ins { font-weight: 700; background: linear-gradient(var(--sheet-pass), var(--sheet-pass)) 0 94% / 100% 0.08em no-repeat; }
 .check-source { position: relative; margin: 2.2rem 0 0; min-height: 9.6rem; padding: 0; font-size: var(--fs-m); line-height: 1.5; }
 .check-source[data-open='true']::before { content: ''; position: absolute; left: var(--x); top: -2.2rem; height: 2rem; border-left: 2.5px dashed var(--ink); }

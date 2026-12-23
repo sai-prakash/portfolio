@@ -5,9 +5,9 @@ export default function Result({ c }: { c: Pick<CaseStudy, 'before' | 'after' | 
   if (c.before && c.after) {
     return (
       <span className="result">
-        <span className="visually-hidden">{`From ${c.before} to ${c.after} ${c.unit} ${c.metricLabel}`}</span>
-        <span aria-hidden="true"><del>{c.before}</del> <b>{c.after}</b> {c.unit}</span>
-        <small aria-hidden="true">{c.metricLabel}</small>
+        {/* The struck number is drawn by CSS. Copied text and screen readers get “From 90 to 20 min per document”. */}
+        <span data-was={c.before}><span className="visually-hidden">From {c.before} to </span><b>{c.after}</b> {c.unit}</span>
+        <small> {c.metricLabel}</small>
       </span>
     );
   }

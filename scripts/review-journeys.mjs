@@ -24,11 +24,16 @@ try {
     await visit('/');
     assert.equal(await page.locator('.posts time').count(), 0);
     const claims = page.locator('.check-text button');
+    assert.match(await page.locator('.check-status').innerText(), /One number below is wrong/);
     await claims.nth(0).press('Enter');
     await page.getByText('This one matches.').waitFor();
     await claims.nth(2).press('Enter');
     await page.getByText('That’s the wrong one.').waitFor();
-    assert.match(await claims.nth(2).innerText(), /218 minutes to 37/);
+    assert.equal((await claims.nth(2).innerText()).trim(), '218 minutes to 37', 'Copied text carries the correct figure once');
+    assert.match(await page.locator('.check-status').innerText(), /corrected/);
+    assert.match((await page.locator('.results .result').first().textContent()).replace(/\s+/g, ' '), /^From 90 to 20 min per document$/);
+    const chosen = await claims.nth(2).boundingBox();
+    assert.ok(chosen.y >= 60, 'The pressed number stays on screen');
     const verdict = await page.locator('.check-verdict').boundingBox();
     assert.ok(verdict.y + verdict.height <= 844, 'The source is on screen after a press');
     await visit('/work/design-systems-for-agents#release');
