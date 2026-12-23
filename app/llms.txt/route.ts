@@ -18,8 +18,12 @@ ${about.facts.map((f) => `- ${f.topic}: ${f.text}`).join('\n')}
 ## Case studies
 ${work.map((w) => `- [${w.title}](${site.url}/work/${w.slug}): ${w.headline}`).join('\n')}
 
-## Articles
-${posts.map((p) => `- [${p.title}](${site.url}/writing/${p.slug}): ${p.description}`).join('\n') || '- Coming soon'}
+## Interactive evidence
+- [Test a payment form](${site.url}/playground)
+- [Inspect the control omission tests](${site.url}/playground#method)
+- [Read the CV](${site.url}/cv)
+- [Download the CV](${site.url}/Sai-Prakash-CV.pdf)
+${posts.length ? '\n## Articles\n' + posts.map((p) => `- [${p.title}](${site.url}/writing/${p.slug}): ${p.description}`).join('\n') : ''}
 
 ## Contact
 - Email: ${site.email}

@@ -8,7 +8,8 @@ const links = [
   { href: '/work', label: 'Work' },
   { href: '/writing', label: 'Writing' },
   { href: '/playground', label: 'Playground' },
-  { href: '/hire', label: 'Hiring?' },
+  { href: '/about', label: 'About' },
+  { href: '/hire', label: 'Hire' },
   { href: '/cv', label: 'CV' },
 ];
 
@@ -29,7 +30,7 @@ export default function Header() {
         <div className="header-cta">
           <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: c.headline || c.title }))} hasPosts={hasPosts} />
           <ThemeToggle />
-          <TrackLink className="btn small" href="/hire#contact" event="cta_meet" data={{ where: 'header' }}>Meet Sai</TrackLink>
+          <TrackLink className="btn small" href="/hire#contact" event="cta_meet" data={{ where: 'header' }}>Contact</TrackLink>
         </div>
       </div>
     </header>

@@ -16,33 +16,25 @@ export const metadata: Metadata = {
 export default function Hire() {
   return (
     <div className="wrap section">
-      <h1 style={{ fontSize: 'var(--fs-hero)', letterSpacing: '-0.03em', maxWidth: '14ch' }}>Staff Design Engineer</h1>
-      <p className="lede" style={{ marginTop: '1rem' }}>I work on two sides of AI products. I design how specialists check model output, and I build tools that help teams check the interfaces their agents generate.</p>
+      <p className="eyeline">Sai Prakash · Bengaluru, India</p>
+      <h1 className="h-big">Staff Design Engineer</h1>
+      <p className="lede" style={{marginTop:'1rem'}}>I’m open to relocation to the UK or Germany for roles in design systems and applied AI. I work across user research, interaction design and production code.</p>
       <div className="row" style={{ marginTop: '1.2rem' }}>
         <TrackLink className="btn" href={`mailto:${site.email}`} event="cta_email" data={{ where: 'hire-top' }}>Email {site.email}</TrackLink>
         <TrackLink className="btn ghost" href="/cv" event="cta_cv" data={{ where: 'hire-top' }}>One-page CV</TrackLink>
       </div>
 
+      <h2 style={{marginTop:'3rem'}}>Where I can help</h2>
+      <dl className="facts" style={{ maxWidth: '48rem', marginTop: '1.2rem' }}>
+        <dt>AI products</dt><dd>I built a workflow for checking an extracted value against a source document and mentored two engineers on PromptForge. <Link href="/work/promptforge">Try the review flow</Link>.</dd>
+        <dt>Design systems</dt><dd>I build component specifications, an MCP server and checks for generated UI. <Link href="/playground#method">Inspect the public test cases</Link>.</dd>
+        <dt>Team ownership</dt><dd>I built the SDK, API and playground designers used to try internal models. When engineering took over the plugin code, I kept ownership of its research and interaction design. <Link href="/work/designer-model-access">Read about the handover</Link>.</dd>
+      </dl>
       <h2 style={{marginTop:'3rem'}}>Selected work</h2>
       <ProjectList work={getWork().slice(0,4)}/>
-      <h2 style={{marginTop:'3rem'}}>How I work across teams</h2>
-      <p className="lede" style={{marginTop:'1rem'}}>I built the tools designers use to try internal models. Engineering took over the plugin codebase while I kept responsibility for how designers interpret its findings. <Link href="/work/designer-model-access">Read about the handover</Link>.</p>
-
-      <h2 style={{ marginTop: '3.5rem' }}>Path</h2>
-      <ol className="post-list" style={{ marginTop: '1.2rem' }} aria-label="Career, oldest first">
-        <li><span className="small muted">11 years</span><div><h3>SAP</h3><p>UI Developer, then Lead Product Designer, then Innovation Architect. Worked on SAP&apos;s living style guide; led design for mobile experience and Business Objects prototyping.</p></div></li>
-        <li><span className="small muted">Corporate &amp; Investment Bank</span><div><h3>JPMorgan Chase, UX design and engineering</h3><p>Built a Figma-to-SALT pipeline that turns design files into design-system code.</p></div></li>
-        <li><span className="small muted">Consumer &amp; Community Banking, 2026</span><div><h3>JPMorgan Chase, VP, design engineering</h3><p>Building documentation, tools and evaluations for coding agents using the Manhattan Design System.</p></div></li>
-      </ol>
-
-      <h2 style={{ marginTop: '3.5rem' }}>Facts</h2>
-      <dl className="facts" style={{ maxWidth: '44rem', marginTop: '1.2rem' }}>
-        <dt>Now</dt><dd>Vice President · Manhattan Design System, JPMorgan Chase, Bengaluru</dd>
-        <dt>Education</dt><dd>M.Tech Software Engineering, BITS Pilani (2016); BCA, BIT Mesra (2012)</dd>
-        <dt>Stack</dt><dd>TypeScript, React, Next.js, design tokens, MCP, LLM evaluation, WebGPU, accessibility (WCAG)</dd>
-        <dt>Open to</dt><dd>Staff Design Engineer roles focused on AI products and design systems, in Europe and beyond</dd>
-        {site.showRelocation && (<><dt>Can start</dt><dd>3 months after an offer</dd><dt>Work permit</dt><dd>Germany: qualifies for the EU Blue Card</dd></>)}
-      </dl>
+      <h2 style={{ marginTop: '3rem' }}>Experience</h2>
+      <p className="lede" style={{marginTop:'1rem'}}>I joined JPMorgan Chase in January 2023 as a Software Engineer III in Design &amp; AI Engineering. I now work on the Manhattan Design System as a Staff Design Engineer (Vice President). Before that I spent a decade at SAP Labs India, moving from front-end development into presales, prototyping and product design.</p>
+      <div className="row"><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download CV (PDF)</a><Link href="/about">More about me</Link></div>
       <div className="card" style={{ marginTop: '1.2rem', maxWidth: '44rem' }}><TimeOverlap /></div>
 
       <section id="contact" style={{ marginTop: '3.5rem', scrollMarginTop: '90px' }} aria-labelledby="c-h">

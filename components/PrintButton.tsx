@@ -5,13 +5,13 @@ export default function PrintButton() {
   return (
     <button
       type="button"
-      className="btn"
+      className="btn ghost"
       onClick={() => {
-        try { track('cv_download'); } catch {}
+        try { track('cv_print'); } catch {}
         window.print();
       }}
     >
-      Save as PDF
+      Print CV
     </button>
   );
 }

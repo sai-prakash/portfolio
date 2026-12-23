@@ -206,3 +206,41 @@ export function paymentExample(reference: boolean, approve: boolean): UINode {
   } : node;
   return keep(PRESETS[0].attempts[1]);
 }
+
+// Each selector describes a concrete element of the prepared fixture. Keep this
+// independent of the grader so changes to a matcher cannot change the test set.
+const omissions = [
+  { name: 'Payment', elements: [
+    ['reference', 'TextField', 'Reference'], ['approve', 'Button', 'Approve payment']
+  ] },
+  { name: 'Newsletter', elements: [
+    ['email', 'TextField', 'Email address'], ['subscribe', 'Button', 'Subscribe']
+  ] },
+  { name: 'Account', elements: [
+    ['balance', 'Stat', 'Balance'], ['pending', 'Stat', 'Pending'], ['badge', 'Badge', 'Healthy']
+  ] },
+] as const;
+
+export function controlStudy() {
+  return omissions.map(({ name, elements }, index) => {
+    const preset = PRESETS[index];
+    const trials = Array.from({ length: 2 ** elements.length }, (_, mask) => {
+      const removed = elements.filter((_, i) => mask & (1 << i));
+      const trim = (node: UINode): UINode => !Array.isArray(node.children) ? node : {
+        ...node,
+        children: node.children.filter(c => !removed.some(([,type,label]) =>
+          type === c.type && label === (c.props?.label ?? c.children)
+        )).map(trim)
+      };
+      const ui = trim(preset.attempts[1]);
+      const system = runChecks(ui);
+      const task = taskChecks(ui, preset.prompt);
+      return {
+        missing: removed.map(([id]) => id), system, task,
+        systemPass: system.every(check => check.ok),
+        taskPass: task.length > 0 && task.every(check => check.ok)
+      };
+    });
+    return { name, trials };
+  });
+}

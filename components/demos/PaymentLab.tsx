@@ -1,4 +1,5 @@
 'use client';
+import { findEgg } from '@/lib/eggs';
 import { useState } from 'react';
 import { paymentExample, PRESETS, runChecks, taskChecks } from '@/lib/playground';
 
@@ -34,7 +35,7 @@ export default function PaymentLab() {
       <div className="row">
         {approve && <button className="btn" type="button" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setKeyboard(true); }}
           onPointerDown={() => setKeyboard(false)}
-          onClick={() => setResult(!reference ? 'Blocked. Restore the reference field.' : !value.trim() ? 'Enter a reference to approve.' : 'Simulated approval for ' + value.trim() + '.')}>Approve payment</button>}
+          onClick={() => { if (keyboard && reference && value.trim()) findEgg('time'); setResult(!reference ? 'Blocked. Restore the reference field.' : !value.trim() ? 'Enter a reference to approve.' : 'Simulated approval for ' + value.trim() + '.'); }}>Approve payment</button>}
         <button className="btn ghost" type="button" onClick={() => setResult('Simulated rejection. No payment sent.')}>Reject payment</button>
       </div>
       <p role="status">{result}</p>

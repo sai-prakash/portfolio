@@ -13,8 +13,6 @@ export const site = {
   calendar: '',
   // Your usual working hours in Bengaluru (IST, UTC+5:30), used by the time-zone overlap on /hire.
   workHours: { start: 9, end: 18 },
-  // Show relocation details (start date, EU Blue Card) on /hire. Off until you decide to say it publicly.
-  showRelocation: false,
 } as const;
 
 export const tracks = {

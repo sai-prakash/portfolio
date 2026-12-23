@@ -5,7 +5,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 
 const root = process.cwd();
-const showDrafts = process.env.SHOW_DRAFTS === '1';
+const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
 const out = [];
 
 function clean(md) {

@@ -4,7 +4,7 @@ import matter from 'gray-matter';
 import type { Track } from './site';
 
 const ROOT = path.join(process.cwd(), 'content');
-const showDrafts = process.env.SHOW_DRAFTS === '1' || process.env.NODE_ENV === 'development';
+const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
 
 export type Post = {
   slug: string;

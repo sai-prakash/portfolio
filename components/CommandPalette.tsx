@@ -26,6 +26,7 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
     const list: Item[] = [
       go('home', 'Home', '/'),
       go('work', 'Work', '/work'),
+      go('about', 'About Sai', '/about'),
       go('hire', 'Hiring summary', '/hire'),
       go('cv', 'CV', '/cv'),
       go('playground', 'Playground', '/playground'),

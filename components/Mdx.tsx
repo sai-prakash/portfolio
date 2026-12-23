@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import DemoRenderer from './demos/DemoRenderer';
 import { getPost } from '@/lib/content';
 
-const showDrafts = process.env.SHOW_DRAFTS === '1' || process.env.NODE_ENV === 'development';
+const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
 
 // MDX content passes these as strings (before="218"): next-mdx-remote strips JS expressions
 // such as before={218} by default, which left the chart blank and printed "NaN% less".

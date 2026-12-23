@@ -30,3 +30,21 @@ test('A heading or hidden subtree cannot substitute for a button', () => {
   const tree = {type:'Text',children:[{type:'Button',children:'Approve payment'}]};
   assert.equal(taskChecks(tree,PRESETS[0].prompt)[1].ok,false);
 });
+
+import { controlStudy } from '../lib/playground.ts';
+
+test('Each omission produces precisely the expected failures without changing the reference examples', () => {
+  const original = JSON.stringify(PRESETS);
+  const groups = controlStudy();
+  assert.deepEqual(groups.map(g => g.trials.length), [4, 4, 8]);
+  for (const { trials } of groups) {
+    assert.equal(new Set(trials.map(t => t.missing.join(','))).size, trials.length);
+    for (const t of trials) {
+      assert.equal(t.system.length, 6);
+      assert.equal(t.systemPass, true);
+      assert.deepEqual(t.task.filter(c => !c.ok).map(c => c.id), t.missing);
+      assert.equal(t.taskPass, !t.missing.length);
+    }
+  }
+  assert.equal(JSON.stringify(PRESETS), original);
+});

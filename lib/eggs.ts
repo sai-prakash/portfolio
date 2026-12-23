@@ -6,11 +6,11 @@ export type Egg = { id: EggId; title: string; hint: string };
 export const EGGS: Egg[] = [
   { id: 'agent', title: 'Read like a machine', hint: 'One letter changes who is reading.' },
   { id: 'palette', title: 'Everything, from the keyboard', hint: 'The shortcut every engineer tries first.' },
-  { id: 'strum', title: 'All three strings', hint: 'The headline is an instrument. Play all of it.' },
+  { id: 'strum', title: 'All three strings', hint: 'The playground headline is an instrument. Play all of it.' },
   { id: 'sargam', title: 'Sa re ga ma pa dha ni', hint: 'Seven letters, in order, with the sound on.' },
   { id: 'kolam', title: 'The oldest cheat code', hint: 'Up, up, down, down…' },
   { id: 'console', title: 'Looked under the hood', hint: 'Developers look in one place first. Then call the function.' },
-  { id: 'time', title: '181 minutes back', hint: 'Drag a long task until it is short.' },
+  { id: 'time', title: 'Keyboard approval', hint: 'Approve a sample payment with your keyboard.' },
 ];
 
 const KEY = 'sai-eggs';

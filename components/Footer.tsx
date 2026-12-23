@@ -8,9 +8,9 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="wrap">
         <div className="footer-cta">
-        <h2>Bring a hard AI problem. I&apos;ll bring a way to measure it.</h2>
+        <h2>Let’s talk about your team.</h2>
         <p style={{ marginTop: '1rem', maxWidth: '36rem' }}>
-          Open to Staff Design Engineer roles in design systems and applied AI. Thirty minutes is usually enough to know if there&apos;s a fit.
+          I’m based in Bengaluru and open to relocation to the UK or Germany for design engineering roles.
         </p>
         <div className="row" style={{ marginTop: '1.5rem' }}>
           <TrackLink className="btn" href={`mailto:${site.email}`} event="cta_email" data={{ where: 'footer' }}>Email {site.email}</TrackLink>
