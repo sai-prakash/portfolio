@@ -1,11 +1,18 @@
 'use client';
 import { findEgg } from '@/lib/eggs';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { paymentExample, PRESETS, runChecks, taskChecks } from '@/lib/playground';
 
-export default function PaymentLab() {
-  const [reference, setReference] = useState(false);
-  const [approve, setApprove] = useState(false);
+export function LinkedPaymentLab() {
+  const state = useSearchParams().get('payment');
+  const ready = state === 'ready';
+  return <PaymentLab key={state} initialReference={ready || state === 'reference'} initialApprove={ready} />;
+}
+
+export default function PaymentLab({ initialReference = false, initialApprove = false }: { initialReference?: boolean; initialApprove?: boolean } = {}) {
+  const [reference, setReference] = useState(initialReference);
+  const [approve, setApprove] = useState(initialApprove);
   const [value, setValue] = useState('');
   const [result, setResult] = useState('');
   const [keyboard, setKeyboard] = useState(false);
@@ -36,6 +43,7 @@ export default function PaymentLab() {
         {approve && <button className="btn" type="button" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setKeyboard(true); }}
           onPointerDown={() => setKeyboard(false)}
           onClick={() => { if (keyboard && reference && value.trim()) findEgg('time'); setResult(!reference ? 'Blocked. Restore the reference field.' : !value.trim() ? 'Enter a reference to approve.' : 'Simulated approval for ' + value.trim() + '.'); }}>Approve payment</button>}
+        <button className="btn ghost" type="button" onClick={() => { setApprove(false); setReference(false); setValue(''); setKeyboard(false); setResult('Form reset. Both controls removed.'); }}>Reset form</button>
         <button className="btn ghost" type="button" onClick={() => setResult('Simulated rejection. No payment sent.')}>Reject payment</button>
       </div>
       <p role="status">{result}</p>

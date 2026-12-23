@@ -30,7 +30,7 @@ export default function ApprovalProbe() {
     </div>
     <div className="row">
       <button type="button" onClick={() => setPresent(v => !v)}>{present ? 'Remove' : 'Restore'} Approve</button>
-      <Link href="/playground">Test the form</Link>
+      <Link href={present ? "/playground?payment=ready" : "/playground?payment=reference"}>Test the form</Link>
     </div>
   </section>;
 }

@@ -26,7 +26,7 @@ export default function Header() {
           </ul>
         </nav>
         <div className="header-cta">
-          <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: c.headline || c.title }))} hasPosts={hasPosts} />
+          <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: [c.title, c.headline].filter(Boolean).join(' · ') }))} hasPosts={hasPosts} />
           <ThemeToggle />
           <TrackLink className="btn small" href="/hire#contact" event="cta_meet" data={{ where: 'header' }}>Contact</TrackLink>
         </div>
