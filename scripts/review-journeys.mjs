@@ -22,20 +22,23 @@ try {
     const press = name => page.getByRole('button', { name, exact: true }).press('Enter');
 
     await visit('/');
-    assert.equal(await page.locator('.posts time').count(), 0);
-    const claims = page.locator('.check-text button');
-    assert.match(await page.locator('.check-status').innerText(), /One number below is wrong/);
-    await claims.nth(0).press('Enter');
-    await page.getByText('This one matches.').waitFor();
-    await claims.nth(2).press('Enter');
-    await page.getByText('That’s the wrong one.').waitFor();
-    assert.equal((await claims.nth(2).innerText()).trim(), '218 minutes to 37', 'Copied text carries the correct figure once');
-    assert.match(await page.locator('.check-status').innerText(), /corrected/);
-    assert.match((await page.locator('.results .result').first().textContent()).replace(/\s+/g, ' '), /^From 90 to 20 min per document$/);
-    const chosen = await claims.nth(2).boundingBox();
-    assert.ok(chosen.y >= 60, 'The pressed number stays on screen');
-    const verdict = await page.locator('.check-verdict').boundingBox();
-    assert.ok(verdict.y + verdict.height <= 844, 'The source is on screen after a press');
+    const evidence = page.locator('.evidence');
+    assert.match(await evidence.getByRole('status').innerText(), /15 business days, from the 2019 agreement/);
+    await press('Show the amendment');
+    assert.match(await evidence.getByRole('status').innerText(), /now 10 business days, from the 2021 amendment/);
+    assert.ok(await evidence.locator('svg:visible').getByText('Amendment, 2021').isVisible());
+    assert.equal(await evidence.locator('svg:visible').count(), 1, 'One drawing at a time');
+    await press('Hide the amendment');
+    assert.match(await evidence.getByRole('status').innerText(), /15 business days/);
+    // A stray key press must not change the page.
+    await page.keyboard.press('a');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');
+    await visit('/work/liquidity-co-pilot');
+    assert.equal(await page.locator('.tries del').count(), 2);
+    await page.getByRole('checkbox', { name: /Amendment 1/ }).press('Space');
+    await page.locator('.ct-value', { hasText: '15 business days' }).waitFor();
+    await visit('/work/sap-field-sales');
+    assert.equal(await page.locator('.tries li').count(), 3);
     await visit('/work/design-systems-for-agents#release');
     const panel = page.locator('.br-panel');
     for (const name of ['Release version 2', 'Run the migration', 'It failed', 'It is blocked', 'In this app']) {

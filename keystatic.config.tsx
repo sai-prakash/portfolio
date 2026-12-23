@@ -58,6 +58,13 @@ const components = {
       height: fields.integer({ label: 'Height in pixels', defaultValue: 480 }),
     },
   }),
+  Sketch: block({
+    label: 'Sketch',
+    schema: {
+      name: fields.select({ label: 'Sketch', options: ['fill', 'all', 'short', 'kpi', 'map', 'timeline', 'devices', 'promptforge', 'linter'].map((v) => ({ label: v, value: v })), defaultValue: 'short' }),
+      caption: fields.text({ label: 'Caption' }),
+    },
+  }),
   Diagram: block({
     label: 'Flow diagram',
     schema: { name: fields.select({ label: 'Diagram', options: ['promptforge', 'liquidity', 'checks'].map((v) => ({ label: v, value: v })), defaultValue: 'promptforge' }) },
@@ -162,11 +169,15 @@ export default config({
           options: [
             { label: 'In production', value: 'production' },
             { label: 'Shipped', value: 'shipped' },
+            { label: 'Taken to beta', value: 'beta' },
             { label: 'In build', value: 'build' },
             { label: 'Open source', value: 'oss' },
           ],
           defaultValue: 'shipped',
         }),
+        summary: fields.text({ label: 'What it is, in plain words', description: 'Used wherever this project is a link.' }),
+        result: fields.text({ label: 'What came of it, in words', description: 'e.g. From 90 minutes to 20 per document' }),
+        art: fields.select({ label: 'Sketch', options: [{ label: 'None', value: '' }, { label: 'Three tries: Liquidity', value: 'liquidity' }, { label: 'Three tries: SAP', value: 'sap' }, { label: 'Values and their source', value: 'promptforge' }, { label: 'Screen with a finding', value: 'linter' }], defaultValue: '' }),
         metric: fields.text({ label: 'Headline number', description: 'e.g. 83%' }),
         metricLabel: fields.text({ label: 'What the number means' }),
         hero: fields.select({ label: 'Demo at the top', options: [{ label: 'None', value: '' }, ...Object.entries(DEMOS).map(([value, d]) => ({ label: d.label, value }))], defaultValue: '' }),

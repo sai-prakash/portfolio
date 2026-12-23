@@ -7,7 +7,6 @@ const map = {
   'clause-trail': dynamic(() => import('../case/ClauseTrail')),
   'badge-release': dynamic(() => import('../case/BadgeRelease')),
   'screen-check': dynamic(() => import('../case/ScreenCheck')),
-  'evidence-choices': dynamic(() => import('./EvidenceChoices')),
   'payment-lab': dynamic(() => import('./PaymentLab')),
   'checks-compare': dynamic(() => import('./ChecksCompare')),
   'contrast-checker': dynamic(() => import('./ContrastChecker')),

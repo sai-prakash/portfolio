@@ -1,8 +1,6 @@
 'use client';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { track } from '@vercel/analytics';
-import { findEgg, keyState } from '@/lib/eggs';
-import { isPlainKey } from '@/lib/keys';
 import { contrast, effectiveBackground, parseCssColor, composite, toHex } from '@/lib/contrast';
 
 const EVENT = 'agentview';
@@ -27,24 +25,12 @@ export function setAgentView(on: boolean) {
   if (doc.startViewTransition && !reduce) doc.startViewTransition(apply);
   else apply();
   if (on) {
-    findEgg('agent');
     try { track('agent_view_on'); } catch {}
   }
 }
 
 export function toggleAgentView() {
   setAgentView(document.documentElement.dataset.view !== 'agent');
-}
-
-/** Header button. */
-export function AgentToggle() {
-  const on = useAgentView();
-  return (
-    <button type="button" className="icon-btn has-label agent-toggle" aria-pressed={on} onClick={toggleAgentView}>
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></svg>
-      <span className="agent-toggle-label">Agent view</span>
-    </button>
-  );
 }
 
 const ROLES: Record<string, string> = {
@@ -68,17 +54,6 @@ export default function AgentView() {
   const chip = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-
-  // The `a` key.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'a' || !isPlainKey(e)) return;
-      if (keyState.konami >= 9 || performance.now() - keyState.doneAt < 100) return; // end of the Konami code
-      toggleAgentView();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   // Space for the bar: other fixed UI stacks above it.
   useEffect(() => {

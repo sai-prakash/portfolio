@@ -3,8 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { track } from '@vercel/analytics';
 import { site } from '@/lib/site';
-import { findEgg, toast } from '@/lib/eggs';
-import { isPlainKey } from '@/lib/keys';
+import { toast } from '@/lib/toast';
 import { toggleTheme } from './ThemeToggle';
 import { toggleAgentView } from './AgentView';
 import { openAsk } from './AskButton';
@@ -27,7 +26,7 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
       go('home', 'Home', '/'),
       go('work', 'Work', '/work'),
       go('about', 'About Sai', '/about'),
-      go('hire', 'Hiring summary', '/hire'),
+      go('hire', 'Contact', '/hire'),
       go('cv', 'CV', '/cv'),
       go('playground', 'Playground', '/playground'),
       go('system', 'Design system', '/system'),
@@ -43,9 +42,9 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
         },
       },
       { id: 'email', group: 'Actions', label: 'Email Sai', run: () => { window.location.href = `mailto:${site.email}`; } },
-      { id: 'theme', group: 'Actions', label: 'Toggle dark theme', run: toggleTheme },
-      { id: 'agent', group: 'Actions', label: 'Toggle agent view', run: toggleAgentView },
-      { id: 'ask', group: 'Actions', label: 'Ask the guide about Sai', run: () => openAsk() },
+      { id: 'theme', group: 'Actions', label: 'Switch between light and dark', run: toggleTheme },
+      { id: 'agent', group: 'Actions', label: 'See this page as a coding agent does', run: toggleAgentView },
+      { id: 'ask', group: 'Actions', label: 'Ask a question about Sai', run: () => openAsk() },
       { id: 'pdf', group: 'Actions', label: 'Save CV as PDF', run: () => {
         const link = document.createElement('a');
         link.href = '/Sai-Prakash-CV.pdf';
@@ -68,7 +67,6 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
     opener.current = document.activeElement as HTMLElement | null;
     setQ(''); setActive(0); setIsOpen(true);
     d.showModal();
-    findEgg('palette');
     try { track('palette_open'); } catch {}
   }, []);
 
@@ -77,9 +75,6 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (dlg.current?.open) dlg.current.close(); else open();
-      } else if (e.key === '/' && isPlainKey(e)) {
-        e.preventDefault();
-        open();
       }
     };
     window.addEventListener('keydown', onKey);

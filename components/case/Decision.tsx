@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react';
 
-/** The option I turned down is struck above the one I chose. What it cost sits in the margin. */
+/** What was chosen and why, then what was turned down and what the choice costs. */
 export default function Decision({ title, instead, cost, children }: { title: string; instead: string; cost: string; children: ReactNode }) {
   return (
     <section className="decision">
-      <div className="decision-main">
-        <p className="decision-instead"><span className="visually-hidden">Turned down: </span><del>{instead}</del></p>
-        <h3>{title}</h3>
-        {children}
-      </div>
-      <p className="margin-note"><strong>What it costs</strong> {cost}</p>
+      <h3>{title}</h3>
+      {children}
+      <dl><dt>Turned down</dt><dd>{instead}</dd><dt>What it costs</dt><dd>{cost}</dd></dl>
     </section>
   );
 }

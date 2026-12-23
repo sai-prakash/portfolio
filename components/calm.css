@@ -1,0 +1,120 @@
+/* The site's voice. Ink on white, one shared left edge, plenty of space. Yellow appears only
+   where evidence is. Hand-drawn lines mean "rebuilt for this site". Motion explains a change. */
+
+/* Header and footer */
+.site-header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2rem 1.5rem; padding-block: clamp(1.1rem, 2.4vw, 1.9rem); font-size: var(--fs-m); }
+.site-header a { display: inline-block; padding-block: 0.6rem; color: var(--ink); text-decoration: none; }
+.site-header .brand { font-weight: 600; }
+.site-header ul { display: flex; gap: clamp(1.15rem, 3vw, 1.9rem); margin: 0; padding: 0; list-style: none; }
+.site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; }
+.site-footer { border-top: 1px solid var(--line); padding-block: clamp(2.4rem, 5vw, 4rem) calc(2.5rem + var(--bar-h, 0px)); font-size: var(--fs-m); }
+.footer-mail { margin: 0 0 1.6rem; font-size: var(--fs-2xl); line-height: 1.2; letter-spacing: -0.024em; overflow-wrap: anywhere; }
+.site-footer a { color: var(--ink); }
+.footer-mail a { text-decoration-thickness: 1.5px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: 0; padding: 0; list-style: none; }
+.footer-links a { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
+.footer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.8rem; margin-top: 1.6rem; font-size: var(--fs-s); color: var(--ink-2); }
+
+/* Page openings */
+.page-head { padding-top: clamp(2rem, 6vw, 5rem); }
+.page-head h1 { font-size: var(--fs-3xl); line-height: 1.05; letter-spacing: -0.036em; max-width: 16em; }
+.page-head > h1 + p { margin: 1.5rem 0 0; max-width: var(--measure); font-size: var(--fs-h); line-height: 1.5; color: var(--ink-2); }
+.page-end { padding-bottom: clamp(4rem, 9vw, 7rem); }
+.block { margin-top: clamp(3.5rem, 8vw, 6.5rem); }
+.block > h2 { font-size: var(--fs-2xl); }
+
+/* Home */
+.home { padding-block: clamp(2rem, 6vw, 5rem) clamp(4rem, 9vw, 7rem); }
+.home h1 { font-size: var(--fs-hero); line-height: 1; letter-spacing: -0.042em; }
+.home-who { margin: clamp(1.4rem, 2.6vw, 2rem) 0 0; max-width: 34rem; font-size: var(--fs-h); line-height: 1.5; color: var(--ink-2); }
+.home-who a, .home-note a { color: var(--ink); }
+.home-lead { margin-top: clamp(4rem, 10vw, 8.5rem); }
+.home-lead h2 { font-size: var(--fs-2xl); max-width: 22em; }
+.home-lead > h2 + p { margin: 0.9rem 0 0; max-width: 36rem; color: var(--ink-2); }
+.home-note { margin: 1.4rem 0 0; font-size: var(--fs-m); color: var(--ink-2); }
+.home-more { margin-top: clamp(4rem, 9vw, 7.5rem); }
+
+/* Plain links to projects */
+.rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.rows li { border-bottom: 1px solid var(--line); }
+.rows a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2rem 2rem; padding-block: clamp(1.1rem, 2vw, 1.6rem); color: var(--ink); text-decoration: none; }
+.rows span { font-size: var(--fs-xl); line-height: 1.25; letter-spacing: -0.02em; }
+.rows small { font-size: var(--fs-m); color: var(--ink-2); }
+.rows a:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+
+/* What people wrote */
+.quote { margin: clamp(4rem, 9vw, 7.5rem) 0 0; }
+.quote blockquote { margin: 0; max-width: 25em; font-size: var(--fs-2xl); line-height: 1.25; letter-spacing: -0.024em; text-wrap: pretty; }
+.quote figcaption { margin-top: 1rem; font-size: var(--fs-m); color: var(--ink-2); }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.2rem clamp(1.6rem, 4vw, 3.4rem); margin-top: 1.8rem; }
+.quotes .quote { margin: 0; }
+.quotes blockquote { font-size: var(--fs-h); line-height: 1.45; letter-spacing: -0.01em; }
+
+/* Sketches */
+.sketch { display: block; width: 100%; height: auto; font-family: var(--f-text); overflow: visible; }
+.sketch path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sketch .sk-line { stroke: var(--ink); stroke-width: 1.5; }
+.sketch .sk-line.thin { stroke-width: 1.1; }
+.sketch .sk-line.fat { stroke-width: 9; stroke-linecap: butt; }
+.sketch .sk-text { stroke: var(--line); stroke-width: 4.6; }
+.sketch .sk-text.thin { stroke-width: 3.2; }
+.sketch .sk-text.dark { stroke: var(--sheet-ink); }
+.sketch .sk-soft { fill: var(--indigo-wash); }
+.sketch .sk-road { stroke: var(--line); stroke-width: 9; }
+.sketch .sk-mark { fill: var(--sheet-mark); }
+.sketch .sk-trace { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 6; }
+.sketch .sk-dot, .sketch .sk-pins { fill: var(--ink); }
+.sketch text { fill: var(--ink); font-size: var(--fs-s); }
+.sketch .sk-small { fill: var(--ink-2); }
+.sketch .sk-big { font-size: var(--fs-h); font-weight: 500; letter-spacing: -0.02em; }
+.sketch .sk-old { fill: var(--ink-2); text-decoration: line-through; }
+.sketch .sk-on { font-weight: 500; fill: var(--sheet-ink); }
+.sketch .sk-on.ink { fill: var(--ink); }
+
+/* The changing answer */
+.evidence { margin: clamp(2rem, 4vw, 3rem) 0 0; }
+.ev-wide { max-width: 1000px; }
+.ev-wide text { font-size: var(--fs-m); }
+.ev-wide .sk-big { font-size: var(--fs-xl); }
+.ev-tall { display: none; max-width: 430px; }
+@media (max-width: 700px) { .ev-wide { display: none; } .ev-tall { display: block; } }
+.ev-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.5rem; }
+.ev-row p { flex: 1 1 16rem; margin: 0; font-size: var(--fs-m); line-height: 1.45; min-height: 2.9em; display: flex; align-items: center; color: var(--ink-2); max-width: 32rem; }
+.sk-reveal { stroke-width: 14; stroke-dasharray: 1; stroke-dashoffset: 0; animation: sk-draw 0.7s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.land { animation: sk-land 0.3s 0.5s ease-out both; }
+.ev-new { animation: sk-land 0.3s ease-out both; }
+@keyframes sk-draw { from { stroke-dashoffset: 1; } }
+@keyframes sk-land { from { opacity: 0; } }
+
+/* About and contact: a label, then the detail */
+.pairs { list-style: none; margin: 1.6rem 0 0; padding: 0; }
+.pairs > li, .pairs > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.2rem 2rem; padding-block: 1.2rem; border-top: 1px solid var(--line); }
+.pairs :is(time, dt) { color: var(--ink-2); font-size: var(--fs-m); padding-top: 0.2rem; }
+.pairs strong { font-weight: 500; font-size: var(--fs-h); line-height: 1.3; letter-spacing: -0.015em; }
+.pairs :is(p, dd) { margin: 0.25rem 0 0; max-width: var(--measure); color: var(--ink-2); font-size: var(--fs-m); line-height: 1.55; }
+.pairs dd { font-size: var(--fs-l); color: var(--ink); margin: 0; }
+@media (max-width: 640px) { .pairs > li, .pairs > div { grid-template-columns: 1fr; } }
+
+/* What the lines mean, on the design system page */
+.legend { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; margin-top: 1.8rem; }
+.legend dl { margin: 0; display: grid; gap: 1.1rem; }
+.legend dt { font-weight: 500; font-size: var(--fs-h); line-height: 1.3; }
+.legend dd { margin: 0; color: var(--ink-2); font-size: var(--fs-m); }
+@media (max-width: 760px) { .legend { grid-template-columns: 1fr; } }
+
+/* Articles */
+.posts { border-bottom: 1px solid var(--line); }
+.posts h3 { font-size: var(--fs-h); }
+.posts h3 a { color: var(--ink); text-decoration: none; }
+.posts h3 a:hover { text-decoration: underline; }
+
+/* Three tries */
+.tries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.8rem clamp(1.6rem, 3.4vw, 2.8rem); margin: clamp(3rem, 7vw, 5.5rem) 0 0; padding: 0; list-style: none; align-items: start; }
+.tries .sketch { max-width: 27rem; }
+.tries h2 { margin: 1.4rem 0 0.5rem; font-size: var(--fs-xl); line-height: 1.2; }
+.tries del { text-decoration-thickness: 1.5px; }
+.tries mark { background: var(--sheet-mark); color: var(--sheet-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.tries p { margin: 0; line-height: 1.5; color: var(--ink-2); max-width: 27rem; }
+
+@media print { .site-header, .site-footer { display: none; } }

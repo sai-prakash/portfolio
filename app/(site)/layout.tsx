@@ -1,22 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import '@fontsource/eczar/500.css';
-import '@fontsource/eczar/600.css';
-import '@fontsource/eczar/700.css';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './interactions.css';
 import './home.css';
-import '@/components/marks/marks.css';
+import '@/components/calm.css';
 import "./portfolio.css";
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';
-import Eggs from '@/components/Eggs';
+import Toast from '@/components/Toast';
 import AgentView from '@/components/AgentView';
-import Spotlight from '@/components/Spotlight';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 import { themeScript } from '@/components/ThemeToggle';
@@ -32,7 +28,7 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.url }],
 };
 
-export const viewport: Viewport = { themeColor: '#12163A' };
+export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FFFFFF' }, { media: '(prefers-color-scheme: dark)', color: '#15171B' }] };
 
 const person = {
   '@context': 'https://schema.org',
@@ -60,9 +56,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <AskSai />
-        <Eggs />
+        <Toast />
         <AgentView />
-        <Spotlight />
         <JsonLd data={person} />
         <Analytics />
         <SpeedInsights />

@@ -14,19 +14,19 @@ const items = [
   ['Works without a mouse', 'Try Tab to move between controls and Enter to activate the approval button in the playground.', '2.1.1 · 2.4.3'],
   ['Skip link and landmarks', 'The first Tab reaches "Skip to content". Header, navigation, main content and footer are marked up as such.', '2.4.1'],
   ['Visible focus', 'A clear focus ring on every control.', '2.4.7'],
-  ['Contrast, measured', 'The target for normal text is 4.5:1 against its background. The audit below samples this page in the active theme.', '1.4.3'],
+  ['Contrast, measured', 'The target for normal text is 4.5:1 against its background. The audit on this page samples this page in the active theme.', '1.4.3'],
   ['Colour and text', 'Check results and statuses say Pass, Fail or a word like Draft, so nothing depends on seeing red or green.', '1.4.1'],
   ['Text that grows', 'Type is set in rem and the layout reflows to one column instead of scrolling sideways.', '1.4.4 · 1.4.10'],
   ['No dragging required', 'The payment form uses checkboxes that can be changed with Space.', '2.5.7'],
-  ['Motion and sound on your terms', 'The musical headline in the playground starts muted. The site respects reduced motion preferences.', '2.2.2 · 2.3.3'],
+  ['Motion on your terms', 'Things move only to explain a change. If your device asks for less motion, the change is instant. The site is silent.', '2.2.2 · 2.3.3'],
   ['Names, roles and labels', 'Every control has a name, every field a label, every toggle a state.', '4.1.2 · 3.3.2'],
 ];
 
 export default function AccessibilityPage() {
   return (
-    <div className="wrap section">
-      <h1 style={{ fontSize: 'var(--fs-hero)', letterSpacing: '-0.03em', maxWidth: '14ch' }}>Built for every reader.</h1>
-      <p className="lede" style={{ marginTop: '1rem' }}>Screen readers were reading interfaces long before AI agents did, and the structure that serves one serves the other. This site aims to meet WCAG 2.1 AA.</p>
+    <div className="wrap page-head page-end">
+      <h1>Built for every reader</h1>
+      <p>Screen readers were reading interfaces long before AI agents did, and the structure that serves one serves the other. This site aims to meet WCAG 2.1 AA.</p>
       <div className="hero-grid" style={{ marginTop: '2.5rem' }}>
         <ul className="post-list">
           {items.map(([t, d, w]) => (

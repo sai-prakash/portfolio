@@ -28,7 +28,13 @@ export type CaseStudy = {
   role: string;
   period: string;
   team: string;
-  state: 'production' | 'shipped' | 'build' | 'oss';
+  state: 'production' | 'shipped' | 'beta' | 'build' | 'oss';
+  /** What it is, in plain words. Used wherever the project is a link. */
+  summary: string;
+  /** What came of it, in words. */
+  result: string;
+  /** A sketch, or a set of three tries. */
+  art: string;
   before: string;
   after: string;
   unit: string;
@@ -94,6 +100,9 @@ export function getWork(): CaseStudy[] {
       before: String(data.before ?? ''),
       after: String(data.after ?? ''),
       unit: String(data.unit ?? ''),
+      summary: String(data.summary || data.headline || data.title || slug),
+      result: String(data.result ?? ''),
+      art: String(data.art ?? ''),
       metric: String(data.metric ?? ''),
       metricLabel: String(data.metricLabel ?? ''),
       hero: String(data.hero ?? ''),
@@ -122,6 +131,7 @@ export const tagSlug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-'
 export const stateLabel: Record<CaseStudy['state'], string> = {
   production: 'In production',
   shipped: 'Shipped',
+  beta: 'Taken to beta',
   build: 'In build',
   oss: 'Open source',
 };

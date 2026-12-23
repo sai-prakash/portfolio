@@ -20,8 +20,8 @@ export default function TimeOverlap() {
   if (!v) return <p className="muted small">Working out the overlap with your time zone…</p>;
   return (
     <p style={{ margin: 0 }}>
-      In your time zone ({v.zone}), Sai&apos;s working day is <b>{fmt(v.start)}–{fmt(v.end)}</b>.{' '}
-      {v.overlap > 0 ? <>That&apos;s <b>{v.overlap} hours</b> of overlap with a 09:00–18:00 day where you are.</> : <>There&apos;s no overlap with a 09:00–18:00 day where you are; early or late calls work.</>}
+      In your time zone ({v.zone}), my working day is <b>{fmt(v.start)}–{fmt(v.end)}</b>.{' '}
+      {v.overlap > 0 ? <>That gives us <b>{v.overlap} hours</b> together if you work 09:00–18:00.</> : <>That doesn’t overlap with 09:00–18:00 where you are, but an early or late call works.</>}
     </p>
   );
 }

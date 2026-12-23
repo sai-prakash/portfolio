@@ -14,9 +14,9 @@ export default function WritingIndex() {
   // A topic page with one article is a dead end, so only show topics that lead somewhere.
   const tags = getTags().filter((t) => t.count > 1 && t.count < posts.length);
   return (
-    <div className="wrap section">
-      <h1 style={{ fontSize: 'var(--fs-hero)', letterSpacing: '-0.03em' }}>Writing</h1>
-      <p className="lede" style={{ marginTop: '1rem' }}>Notes from building AI products and design systems that agents can use. Every article is checked against what I&apos;ve actually shipped.</p>
+    <div className="wrap page-head page-end">
+      <h1>Writing</h1>
+      <p>Short notes on building AI products and design systems.</p>
       {tags.length > 0 && (
         <nav aria-label="Topics"><ul className="tags">{tags.map((t) => <li key={t.slug}><Link href={`/writing/tag/${t.slug}`}>{t.tag}</Link></li>)}</ul></nav>
       )}

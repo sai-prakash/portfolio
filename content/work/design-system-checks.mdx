@@ -1,31 +1,34 @@
 ---
-title: Design system checks
-headline: What a perfect score can miss
-description: I built a linter that won an internal hackathon, then turned it into checks for interfaces made by coding agents. This page uses a public example to show where checks like these stop being enough.
+title: Design system linter
+headline: A linter 1,000 designers use, and what it can’t see
+description: I built a linter that finds where an app breaks the design system. It won an internal hackathon, and teams started asking for it. Then I extended it to check interfaces made by AI, and found where checks like these stop being enough.
 org: JPMorgan Chase, Manhattan Design System
-role: Designed and built the checks, and the public example on this page
+role: Designed and built the linter and the checks
 period: '2026'
-state: build
+state: shipped
 metric: 1,000+
 metricLabel: designers use the linter
 hero: screen-check
-heroCaption: Run a design system check on a fictional screen. Select a finding to see the code and the suggested change.
+heroCaption: Run the check on a sample screen. Choose a finding to see the code and the suggested change.
 order: 3
 status: published
 track: design-engineering
+summary: A linter for design systems
+result: More than 1,000 designers use it
+art: linter
 ---
 
-## When teams run the check
+## From a hackathon to a habit
 
-More than 1,000 designers now use the linter I built, and I helped teams make it part of their final review before publishing. That tells me how widely it is used. The checks for generated interfaces work on web today. Android and iOS are in progress.
+The linter started as a hackathon project. You point it at an app, on screen or in code, and it shows where the design system is being broken. It won, and after the first demos teams began asking for it. Most of them had apps that had never used the system and needed somewhere to begin.
 
-Reach is not the same as better work. To know whether the linter improves anything, I’d also need to track which findings designers act on and which problems still reach users.
+More than 1,000 designers now use it. I helped teams make it part of their last review before publishing.
 
-## Checking code and generated interfaces
+That tells me how widely it is used. It doesn’t tell me whether the work got better. For that I’d need to track which findings designers act on, and which problems still reach users.
 
-At JPMorgan Chase I built a linter for a hackathon. You point it at an app, on screen or in code, and it shows where the design system is being broken. It won. After the first demos, teams started asking for it, mostly for apps that had never used the system and needed somewhere to begin.
+## Then AI started writing interfaces
 
-The same checks turned out to be useful for a newer problem. Coding agents write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there.
+The same checks turned out to be useful for a newer problem. AI tools write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there. These newer checks work on web today. Android and iOS are in progress.
 
 ## What happens when an action disappears?
 

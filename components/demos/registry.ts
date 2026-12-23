@@ -6,7 +6,6 @@ export const DEMOS = {
   'badge-release': { label: 'Release a breaking change to a component' },
   'screen-check': { label: 'Check a sample screen' },
   'checks-compare': { label: 'Same prompt, two agents (checks)' },
-  'evidence-choices': { label: 'Compare evidence layouts' },
   'payment-lab': { label: 'Compare system checks with task requirements' },
   'contrast-checker': { label: 'Token contrast checker' },
   'tiered-spec': { label: 'Tiered spec loader' },

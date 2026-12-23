@@ -6,6 +6,7 @@ import DemoRenderer from './demos/DemoRenderer';
 import './case/case.css';
 import Decision from './case/Decision';
 import Diagram from './case/Diagram';
+import Sketch from './sketch/Sketch';
 import { getPost } from '@/lib/content';
 
 const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
@@ -16,16 +17,13 @@ function BeforeAfter({ label, before: b, after: a, unit = 'min' }: { label?: str
   const before = Number(b);
   const after = Number(a);
   if (!Number.isFinite(before) || !Number.isFinite(after) || before <= 0) return null;
-  const pct = Math.round((1 - after / before) * 100);
+  const words = unit === 'min' ? 'minutes' : unit;
   return (
-    <div className="before-after" role="img" aria-label={`${label ?? 'Measured'}: ${before} ${unit} before, ${after} ${unit} after, ${pct}% less.`}>
-      <p aria-hidden="true" style={{ margin: 0, fontWeight: 600, color: 'var(--ink)' }}>{label}</p>
-      <div className="bars" aria-hidden="true">
-        <div className="bar"><span>Before</span><i style={{ width: '100%' }} /><span>{before} {unit}</span></div>
-        <div className="bar after"><span>After</span><i style={{ width: `${(after / before) * 100}%` }} /><span>{after} {unit}</span></div>
-      </div>
-      <p className="result" aria-hidden="true">{pct}% less</p>
-    </div>
+    <figure className="before-after">
+      <p className="ba-words">From {before} {words} to {after}</p>
+      <div className="bars" aria-hidden="true"><i /><i style={{ width: `${(after / before) * 100}%` }} /></div>
+      {label && <figcaption className="ba-label">{label}</figcaption>}
+    </figure>
   );
 }
 
@@ -52,6 +50,9 @@ const components = {
   BeforeAfter,
   Decision,
   Diagram,
+  Sketch: ({ name, caption }: { name: string; caption?: string }) => (
+    <figure className="case-sketch"><Sketch name={name} />{caption && <figcaption>{caption}</figcaption>}</figure>
+  ),
   Figure: ({ src, alt, caption }: { src: string; alt: string; caption?: string }) => (
     <figure>
       {/* eslint-disable-next-line @next/next/no-img-element */}

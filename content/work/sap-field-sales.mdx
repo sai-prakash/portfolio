@@ -1,0 +1,56 @@
+---
+title: Field sales app
+headline: One timeline for a sales rep’s day
+summary: One timeline for a sales rep’s day
+description: Sales reps who visit shops planned in one app, scheduled in another and reported in a third. I led the design of one app that held the whole day, on a tablet at home and a phone in the shop.
+org: SAP Labs India
+role: Led the design
+period: '2022 to Jan 2023'
+team: ''
+state: beta
+result: Led through beta at SAP, on tablet and phone
+art: sap
+metric: ''
+metricLabel: ''
+hero: ''
+heroCaption: ''
+order: 4
+status: published
+track: design-engineering
+---
+
+## The day decided the design
+
+A rep’s day is a list of visits in an order. Our first two versions showed other things. The dashboard showed how the rep was doing. The map showed where the shops were. Neither one answered the question a rep has at nine in the morning: what is next, and am I ready for it?
+
+The timeline did. Each visit sits in order, with what has been done and what is left. Planning, scheduling and reporting became steps along the same line.
+
+<Sketch name="devices" caption="Reps planned on a tablet at home and carried on from a phone in the shop. This is a sketch, not the real screens." />
+
+## What I chose
+
+<Decision title="Design for no signal first" instead="An app that needs a connection to open." cost="The app has to say what is saved on the device and what has been sent.">
+
+Shops often have a poor connection. The app kept working without one and caught up later.
+
+</Decision>
+
+<Decision title="Use last night’s stock, not live stock" instead="Asking for stock levels in real time." cost="The numbers can be a few hours old.">
+
+Reps could put together a short sales presentation in the app before a visit. I wanted it to show live stock. The live request was too slow, so engineering and I agreed to load the figures every night. A fast screen with last night’s numbers was more useful in front of a shop manager than a slow one with today’s.
+
+</Decision>
+
+<Decision title="One design for both phones" instead="Separate apps for iOS and Android." cost="We gave up some of what makes each platform feel like itself.">
+
+We built it with SAP’s mobile kit and its design system, Fiori. I designed with the same parts the engineers built with, so there was less to translate.
+
+</Decision>
+
+## Where it ended
+
+I took the design through beta and then left SAP for JPMorgan Chase. I don’t have results from after that, so I don’t claim any.
+
+## What I took with me
+
+Ask what the person does next before you decide what to show them. I took the same question to my next project, [a tool for bank specialists](/work/liquidity-co-pilot).

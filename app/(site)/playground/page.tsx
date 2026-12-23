@@ -1,7 +1,6 @@
 import { pageMetadata } from '@/lib/page-metadata';
 import { Suspense } from 'react';
 import Link from 'next/link';
-import HeadlineStrings from '@/components/HeadlineStrings';
 import Kolam from '@/components/Kolam';
 import ControlStudy from '@/components/ControlStudy';
 import '@/components/case/case.css';
@@ -15,11 +14,11 @@ export const metadata = pageMetadata(
 );
 
 export default function PlaygroundPage() {
-  return <div className="wrap section">
+  return <div className="wrap page-head page-end">
     <div className="lab-grid">
       <div>
-        <h1 className="h-big">A perfect score on a broken form</h1>
-        <p className="lede" style={{marginTop:'1rem'}}>Remove either control and all six system rules still pass. Turn both controls on to test the form. Try approving with an empty reference, then enter a fictional one and press Tab and Enter.</p>
+        <h1>A perfect score on a broken form</h1>
+        <p className="lede" style={{marginTop:'1rem'}}>This form follows every rule of its design system, and nobody can pay with it. Turn on the two missing parts, then try to approve a payment.</p>
         <a href="#method">See the results across three examples</a>
       </div>
       <Suspense fallback={<PaymentLab />}><LinkedPaymentLab /></Suspense>
@@ -30,10 +29,10 @@ export default function PlaygroundPage() {
       <p className="lede">Pick an example and see how it scores, or run a small model in your browser. Six rules check the design system. Each preset has separate task requirements. Custom prompts receive only the system checks.</p>
       <Playground />
     </section>
-    <section id="kolam" className="khero khero-grid play-corner" aria-label="Kolam and sound experiment">
+    <section id="kolam" className="khero khero-grid play-corner" aria-label="Draw a kolam">
       <div>
-      <HeadlineStrings />
-      <p className="lede">A kolam is a drawing made by looping lines around dots. Here each dot changes a constraint. Try making one continuous loop, then listen to the pattern.</p>
+      <h2>Every dot is a rule. Can you draw one line around them all?</h2>
+      <p className="lede">A kolam is a South Indian floor drawing, made by looping a line around dots. Add or remove a dot and the line finds a new way round. Try to make it one unbroken loop.</p>
       <Link href="/system">Explore this site’s design system</Link></div>
       <Kolam />
     </section>

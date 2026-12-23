@@ -24,7 +24,7 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
   if (!t) notFound();
   const posts = getPosts().filter((p) => p.tags.some((x) => tagSlug(x) === slug));
   return (
-    <div className="wrap section">
+    <div className="wrap page-head page-end">
       <p className="label"><Link href="/writing">Writing</Link></p>
       <h1>Articles about {t.tag}</h1>
       <h2 className="visually-hidden">Articles</h2>

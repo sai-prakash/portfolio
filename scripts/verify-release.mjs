@@ -12,7 +12,7 @@ const index = read('public/search-index.json');
 const llms = read(root + '/llms.txt.body');
 const feed = read(root + '/feed.xml.body');
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
-for (const route of ['/', '/hire', '/cv', '/about', '/work', '/playground', '/work/promptforge', '/work/design-system-checks']) {
+for (const route of ['/', '/hire', '/cv', '/about', '/work', '/playground', '/work/promptforge', '/work/design-system-checks', '/work/liquidity-co-pilot', '/work/sap-field-sales']) {
   assert.ok(pages.includes(route), 'Missing sitemap route ' + route);
 }
 for (const route of pages) {

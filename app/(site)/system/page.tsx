@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { colors, fixed, radius, rules, space, type } from '@/lib/tokens';
 import { contrast } from '@/lib/contrast';
 import { SYSTEM_PROMPT } from '@/lib/playground';
+import Sketch from '@/components/sketch/Sketch';
 import CopyButton from '@/components/CopyButton';
 
 export const metadata = pageMetadata(
@@ -14,20 +15,25 @@ export const metadata = pageMetadata(
 export default function SystemPage() {
   const paper = colors.find((c) => c.name === 'paper')!;
   return (
-    <div className="wrap section">
-      <h1 style={{ fontSize: 'var(--fs-hero)', letterSpacing: '-0.03em', maxWidth: '16ch' }}>The system this site is made of.</h1>
-      <p className="lede" style={{ marginTop: '1rem' }}>Every text size, corner and colour in the stylesheets comes from this system, and a test fails if one doesn’t. People read it on this page; agents get the same thing as a <Link href="/design-system.json">JSON file</Link> or a compact prompt.</p>
+    <div className="wrap page-head page-end">
+      <h1>What this site is made of</h1>
+      <p>Every text size, corner and colour in the stylesheets comes from this system, and a test fails if one doesn’t. People read it here. AI tools get the same thing as a <Link href="/design-system.json">JSON file</Link> or a compact prompt.</p>
       <div className="row" style={{ marginTop: '1.2rem' }}><CopyButton text={SYSTEM_PROMPT} label="Copy the agent prompt" /><Link className="btn ghost small" href="/design-system.json">Open design-system.json</Link></div>
 
-      <h2 style={{ marginTop: '3.5rem' }}>Three marks</h2>
-      <p className="lede" style={{ marginTop: '0.6rem' }}>I build tools that help people check things, so this site marks up its own claims the way a careful reader would. Each mark has one meaning everywhere.</p>
-      <ul className="marks-key">
-        <li><b><del>90</del> 20 min</b><strong>Strike</strong><p>What was replaced: an old number, a rejected option, a wrong answer. Never “off” or “disabled”.</p></li>
-        <li><b><mark>30 days of receipt</mark></b><strong>Highlight</strong><p>The evidence. If you can press it, it shows you where it came from.</p></li>
-        <li><b><span className="trace" aria-hidden="true" />Page 4</b><strong>Trace</strong><p>A line from a claim to its source. It always ends at something you can read.</p></li>
-      </ul>
+      <section className="block" aria-labelledby="lines">
+        <h2 id="lines">Four things a line can mean</h2>
+        <div className="legend">
+          <Sketch name="short" />
+          <dl>
+            <div><dt>Yellow</dt><dd>Evidence. It is the only colour outside a demo.</dd></div>
+            <div><dt>Dashes</dt><dd>The way from an answer to its source.</dd></div>
+            <div><dt>Crossed out</dt><dd>Something was replaced. You can still read it.</dd></div>
+            <div><dt>Hand-drawn</dt><dd>Rebuilt for this site. Never a real screenshot.</dd></div>
+          </dl>
+        </div>
+      </section>
 
-      <h2 style={{ marginTop: '3.5rem' }}>Colour</h2>
+      <h2 style={{ marginTop: 'clamp(3.5rem, 7vw, 5.5rem)' }}>Colour</h2>
       <p className="muted">Contrast is measured against the page background, in both themes.</p>
       <div className="grid-3" style={{ marginTop: '1.2rem' }}>
         {colors.map((c) => {
@@ -52,7 +58,7 @@ export default function SystemPage() {
         {fixed.map((c) => <li key={c.name}><span style={{ background: `var(--${c.name})` }} aria-hidden="true" /><code>{c.name}</code><span className="small muted">{c.use}</span></li>)}
       </ul>
 
-      <h2 style={{ marginTop: '3.5rem' }}>Type</h2>
+      <h2 style={{ marginTop: 'clamp(3.5rem, 7vw, 5.5rem)' }}>Type</h2>
       <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label="Type scale">
       <table className="prose" style={{ maxWidth: 'none', display: 'table', marginTop: '1rem' }}>
         <thead><tr><th scope="col">Token</th><th scope="col">Size</th><th scope="col">Face</th><th scope="col">Use</th></tr></thead>
@@ -60,7 +66,7 @@ export default function SystemPage() {
       </table>
       </div>
 
-      <h2 style={{ marginTop: '3.5rem' }}>Space and shape</h2>
+      <h2 style={{ marginTop: 'clamp(3.5rem, 7vw, 5.5rem)' }}>Space and shape</h2>
       <div className="row" style={{ alignItems: 'flex-end', marginTop: '1rem' }} aria-label="Spacing scale in pixels">
         {space.map((s) => <div key={s} style={{ textAlign: 'center' }}><div style={{ width: s, height: s, background: 'var(--indigo)', borderRadius: 'var(--r-small)' }} aria-hidden="true" /><span className="small">{s}</span></div>)}
       </div>
@@ -68,11 +74,11 @@ export default function SystemPage() {
         {radius.map((r) => <li key={r.name}><span style={{ borderRadius: r.value }} aria-hidden="true" /><code>{r.name} {r.value}</code><span className="small muted">{r.use}</span></li>)}
       </ul>
 
-      <h2 style={{ marginTop: '3.5rem' }}>Components, one rule each</h2>
+      <h2 style={{ marginTop: 'clamp(3.5rem, 7vw, 5.5rem)' }}>Components, one rule each</h2>
       <ul className="post-list" style={{ marginTop: '1rem' }}>
         {rules.map((r) => <li key={r.component}><span className="small" style={{ fontWeight: 600 }}>{r.component}</span><div><p style={{ margin: 0, color: 'var(--ink)' }}>{r.rule}</p></div></li>)}
       </ul>
-      <p style={{ marginTop: '2rem' }}>See an agent build with these rules in the <Link href="/playground">playground</Link>.</p>
+      <p style={{ marginTop: '2rem' }}>See an AI model build with these rules in the <Link href="/playground">playground</Link>.</p>
     </div>
   );
 }

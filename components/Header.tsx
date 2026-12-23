@@ -1,32 +1,18 @@
+'use client';
 import Link from 'next/link';
-import TrackLink from './TrackLink';
-import NavLinks from './NavLinks';
-import ThemeToggle from './ThemeToggle';
-import CommandPalette from './CommandPalette';
-import { getPosts, getWork } from '@/lib/content';
+import { usePathname } from 'next/navigation';
 
-const links = [
-  { href: '/work', label: 'Work' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/about', label: 'About' },
-  { href: '/cv', label: 'CV' },
-];
+const links = [{ href: '/work', label: 'Work' }, { href: '/about', label: 'About' }, { href: '/cv', label: 'CV' }, { href: '/hire', label: 'Contact' }];
 
 export default function Header() {
-  const hasPosts = getPosts().length > 0;
-  const nav = links.filter((l) => l.href !== '/writing' || hasPosts);
+  const path = usePathname();
   return (
     <header className="site-header">
       <div className="wrap">
         <Link className="brand" href="/">Sai Prakash</Link>
-        <nav aria-label="Main">
-          <NavLinks links={nav} />
-        </nav>
-        <div className="header-cta">
-          <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: [c.title, c.headline].filter(Boolean).join(' · ') }))} hasPosts={hasPosts} />
-          <ThemeToggle />
-          <TrackLink className="btn small" href="/hire#contact" event="cta_meet" data={{ where: 'header' }}>Contact</TrackLink>
-        </div>
+        <nav aria-label="Main"><ul>
+          {links.map((l) => <li key={l.href}><Link href={l.href} aria-current={path === l.href ? 'page' : path.startsWith(`${l.href}/`) ? 'true' : undefined}>{l.label}</Link></li>)}
+        </ul></nav>
       </div>
     </header>
   );

@@ -1,9 +1,9 @@
 ---
 title: Liquidity Co-Pilot
-headline: Which amendment changes the answer?
-description: An AI assistant for a recurring liquidity task. It gathers the material and drafts an answer. The specialist can open the source, disagree and decide.
+headline: It took three tries to make an answer people believed
+description: Liquidity Co-Pilot helps bank specialists review agreements that have been amended many times. It drafts each answer and shows the clause it came from. The specialist decides.
 org: JPMorgan Chase
-role: Research and interaction design
+role: Led research and interaction design
 period: Jun 2023 to Jul 2025
 team: 11 people
 state: shipped
@@ -13,48 +13,45 @@ unit: min
 metric: 83%
 metricLabel: for one recurring task
 hero: clause-trail
-heroCaption: Try it. Switch a document off and watch the answer, its source and its reasoning change. Fictional documents, recreated for this site.
-order: 4
+heroCaption: Switch a document off. The answer, its source and its reasoning change with it. The agreement is made up and rebuilt for this site.
+order: 1
 status: published
 track: both
+summary: An AI assistant that shows which amendment changed the answer
+result: From 218 minutes to 37 for one recurring review
+art: liquidity
 ---
 
-## Why a specialist might repeat the work
+## Why the first two failed
 
-A specialist reviewing a change to an agreement has to reconcile the original terms with later amendments. The assistant can gather those documents and draft an answer. The person signing off still has to know which version applies.
+The people who used this tool wanted opposite things. Experienced analysts didn’t trust an answer they couldn’t check. Newer analysts were already buried in documents and worried about missing something.
 
-I led the interaction design. My question was how to let a specialist challenge one assumption without reconstructing the whole answer.
+The first version was built for speed, so it lost the people who needed proof. The second was built for proof, so it lost the people who needed speed. Each one solved the problem for half the room.
 
-## Leaving room to disagree
+What worked was putting the two in order. The answer comes first, on its own. The clause, the amendment and the reasoning sit one press behind it.
 
-<Decision title="Make it easy to disagree" instead="A confident answer with an Accept button." cost="The assistant has to expose its reasoning, including the parts that look weak.">
+## What I chose
 
-A signature can change which document governs the decision. I wanted that dependency to be visible. In the example above, the question “what if that amendment isn’t signed?” takes one click.
+<Decision title="Make it easy to disagree" instead="A confident answer with an Accept button." cost="The assistant has to show its reasoning, including the parts that look weak.">
 
-</Decision>
-
-<Decision title="The model prepares, the human approves" instead="Letting high-confidence answers through on their own." cost="Even a routine answer still takes review time.">
-
-The assistant gathers and drafts. It does not decide. The interface separates a proposal from the specialist’s decision.
+One signature can change which document decides the answer. In the example above, asking “what if that amendment isn’t in force?” takes one press. The specialist can test one assumption without redoing the whole review.
 
 </Decision>
 
-<Decision title="Show the evidence when it is asked for" instead="Every document on screen at once." cost="One extra click for people who always want to look.">
+<Decision title="The assistant drafts and a person decides" instead="Letting the assistant approve the answers it was sure about." cost="Even a routine answer still needs someone to look at it.">
 
-More evidence is not the same as more trust. Showing everything moves the work of finding the relevant clause back to the reader. Showing nothing asks them to take it on faith. Try comparing the three views.
-
-<Demo name="evidence-choices" caption="One fictional amendment, presented three ways." />
+The assistant gathers the documents and proposes an answer. The screen always shows whether you are looking at a proposal or a decision.
 
 </Decision>
 
 <Diagram name="liquidity" />
 
-## What changed for the specialist
+## What changed
 
-<BeforeAfter label="Time for one recurring liquidity task" before="218" after="37" unit="min" />
+<BeforeAfter label="One recurring liquidity review, before and with the assistant" before="218" after="37" unit="min" />
 
-The task used to take about 218 minutes. With the Co-Pilot it takes about 37. Eleven of us worked on it over two years, so that result belongs to the team. My part was the research and the interaction design.
+Eleven of us worked on this for two years, so the result belongs to the whole team. My part was the research and the interaction design, and finding out why the first two versions failed.
 
-## What I took into the next project
+## What I took with me
 
 I now ask how someone would challenge an answer before I draw the button that accepts it. In [PromptForge](/work/promptforge), that question became the link between every value and its source.

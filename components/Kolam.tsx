@@ -6,10 +6,9 @@ import { diamond, key, trace } from '@/lib/kolam';
 /**
  * A playable kolam. Every dot is a rule; the line is what gets built, and it has to pass every rule
  * without touching one. Tap a point to add or remove a rule and the line re-routes.
- * A bead travels the line and plays a note each time it rounds a rule (when the headline sound is on).
+ * A bead travels the line and lights each rule it rounds.
  */
 const N = 9, S = 56, PAD = 40, SIZE = PAD * 2 + (N - 1) * S;
-const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3];
 const RULES = [
   'every field has a label', 'one primary action per view', 'colour comes from a token', 'text contrast is at least 4.5 to 1',
   'buttons say what will happen', 'everything works from the keyboard', 'spacing comes from the scale', 'headings go in order',
@@ -39,10 +38,10 @@ export default function Kolam() {
     if (one && flags.current.edited && !flags.current.won) { flags.current.won = true; try { track('kolam_one_line', { rules: String(dots.size) }); } catch {} }
   }, [one, dots]);
 
-  // The bead: travels each line, lights the rule it rounds and asks the headline to play a note.
+  // The bead: travels each line, and lights the rule it rounds.
   useEffect(() => {
     if (intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0, last = performance.now(), visible = true, lastNote = 0;
+    let raf = 0, last = performance.now(), visible = true;
     const pos = loops.map(() => 0);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     if (svg.current) io.observe(svg.current);
@@ -58,7 +57,6 @@ export default function Kolam() {
             const hit = (t.at > prev && t.at <= next) || (next > lp.length && t.at <= next - lp.length);
             if (!hit) continue;
             dotEls.current.get(key(t.c, t.r))?.animate([{ transform: 'scale(2.4)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
-            if (now - lastNote > 200) { lastNote = now; window.dispatchEvent(new CustomEvent('sai:note', { detail: SCALE[N - 1 - t.r] })); }
           }
           pos[i] = next % lp.length;
           const p = el.getPointAtLength((pos[i] / lp.length) * el.getTotalLength());
@@ -135,7 +133,7 @@ export default function Kolam() {
       </div>
       <div className="kolam-foot">
         <p className="kolam-status"><strong>{status}</strong> {one ? 'One unbroken line through every rule. That is the job.' : 'Can you make it one line?'}</p>
-        <p className="kolam-note" aria-live="polite">{note || 'Every dot is a rule. The line is what an agent builds. Tap to add or remove a rule. Turn the sound on to hear it.'}</p>
+        <p className="kolam-note" aria-live="polite">{note || 'Every dot is a rule. The line is what an agent builds. Tap to add or remove a rule.'}</p>
         <div className="row">
           <button type="button" className="k-btn" onClick={surprise}>Surprise me</button>
           <button type="button" className="k-btn" onClick={() => { setDots(start()); setNote('Back to the start.'); }}>Start over</button>

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import GithubSlugger from 'github-slugger';
+import '@/components/case/case.css';
 import { getCase, getWork, stateLabel } from '@/lib/content';
 import Mdx from '@/components/Mdx';
-import Result from '@/components/marks/Result';
+import Sketch from '@/components/sketch/Sketch';
+import Tries, { hasTries } from '@/components/sketch/Tries';
 import DemoRenderer from '@/components/demos/DemoRenderer';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
@@ -32,34 +33,32 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   if (!c) notFound();
   const all = getWork();
   const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
-  const anchors = new GithubSlugger();
-  const headings = [...c.body.matchAll(/^## (.+)$/gm)].map((m) => ({ title: m[1].trim(), id: anchors.slug(m[1].trim()) }));
   return (
     <article>
-      <header className="wrap case-head">
-        <p className="label"><Link href="/work">Work</Link> / {c.title}</p>
+      <header className="wrap page-head">
         <h1>{c.headline || c.title}</h1>
-        <div className="case-intro">
-          <div>{(c.metric || c.before) && <Result c={c} />}<p className="lede">{c.description}</p></div>
-          <dl className="case-facts">
-            {c.role && (<><dt>My role</dt><dd>{c.role}</dd></>)}
-            {c.team && (<><dt>Team</dt><dd>{c.team}</dd></>)}
-            <dt>Where</dt><dd>{c.org}{c.period ? `, ${c.period}` : ''}</dd>
-            <dt>State</dt><dd>{stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd>
-          </dl>
-        </div>
+        <p>{c.description}</p>
+        <dl className="case-facts">
+          {c.role && <div><dt>My part</dt><dd>{c.role}</dd></div>}
+          <div><dt>Where</dt><dd>{c.org}{c.team && `, team of ${parseInt(c.team, 10)}`}</dd></div>
+          <div><dt>When</dt><dd>{c.period}. {stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd></div>
+          {c.result && <div className="is-result"><dt>Result</dt><dd>{c.result}</dd></div>}
+        </dl>
+        {hasTries(c.art) && <Tries name={c.art} />}
       </header>
-      {c.hero && <div id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero"><DemoRenderer name={c.hero} caption={c.heroCaption} /></div>}
-      <div className="wrap case-body">
-        <nav className="case-toc" aria-label="On this page">
-          <p>On this page</p>
-          <ol>{headings.map((h) => <li key={h.id}><a href={`#${h.id}`}>{h.title}</a></li>)}</ol>
-        </nav>
-        <Mdx source={c.body} />
-      </div>
-      <div className="wrap"><div className="case-next">
-        <Link className="next-link" href={`/work/${next.slug}`}><span>Next: {next.title}</span><strong>{next.headline || next.title}</strong></Link>
-      </div></div>
+      {c.hero && (
+        <section id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero" aria-labelledby="try">
+          <h2 id="try">Try it</h2>
+          <p>{c.heroCaption}</p>
+          <DemoRenderer name={c.hero} />
+        </section>
+      )}
+      {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
+      <div className="wrap case-body"><Mdx source={c.body} /></div>
+      <div className="wrap"><nav className="case-next" aria-label="Next project">
+        <p>Next</p>
+        <Link href={`/work/${next.slug}`}>{next.summary}</Link>
+      </nav></div>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, headline: c.headline, description: c.description, author: { '@type': 'Person', name: site.name, url: site.url }, url: `${site.url}/work/${c.slug}` }} />
     </article>
   );

@@ -1,9 +1,9 @@
 ---
 title: PromptForge
 headline: Where did the AI get that number?
-description: A document review platform for commercial banking. The model proposes each value and shows the passage it came from. A person checks it before it becomes reference data.
+description: PromptForge reads bank documents and proposes values from them. Each value shows the passage it came from, and a person checks it before anyone relies on it.
 org: JPMorgan Chase
-role: Designed and built the extraction, review and evaluation workflow. Mentored two engineers on the project.
+role: Designed and built the review workflow. Mentored two engineers.
 period: Jul 2025 to Jan 2026
 team: 5 people
 state: production
@@ -13,10 +13,13 @@ unit: min
 metric: 78%
 metricLabel: per document
 hero: workbench
-heroCaption: Try it. Five fields from a fictional agreement. One suggestion is wrong, one has no answer and one page has not been read yet. Recreated for this site with sample data.
-order: 1
+heroCaption: Five values from a made-up agreement. One suggestion is wrong, one has no answer, and one page hasn’t been read yet. Fix the wrong one, then retry the page.
+order: 2
 status: published
 track: both
+summary: A tool that links every AI answer to its source
+result: From 90 minutes to 20 per document
+art: promptforge
 ---
 
 ## A plausible answer to the wrong question
@@ -67,7 +70,7 @@ I would run the old and new versions on the same held-out documents and compare 
 
 ## What changed for the team
 
-<BeforeAfter label="Time to process one document" before="90" after="20" unit="min" />
+<BeforeAfter label="Processing one document, before and with PromptForge" before="90" after="20" unit="min" />
 
 A document used to take about 90 minutes. It now takes about 20. We were a team of five, and I designed and built the workflow.
 
