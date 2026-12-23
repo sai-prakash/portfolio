@@ -1,0 +1,88 @@
+/* The three marks. Strike: what was replaced. Highlight: the evidence. Trace: a line to the source.
+   Each has one meaning across the site. A strike never means "off" or "disabled". */
+del { text-decoration-line: line-through; text-decoration-color: var(--kumkum); text-decoration-thickness: 0.085em; color: var(--ink-2); }
+ins { text-decoration: none; }
+.marks-key { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); }
+.marks-key li { border-top: 2px solid var(--ink); padding-top: 1rem; }
+.marks-key b { display: block; font: 600 var(--fs-xl)/1.3 var(--f-display); min-height: 3.6rem; }
+.marks-key p { margin: 0.4rem 0 0; font-size: var(--fs-m); line-height: 1.5; color: var(--ink-2); }
+.trace { display: inline-block; vertical-align: middle; width: 3.2rem; border-top: 2.5px dashed currentColor; position: relative; margin-inline: 0 1.1rem; }
+.trace::after { content: ''; position: absolute; right: -8px; top: -6px; width: 10px; height: 10px; border-radius: var(--r-control); background: var(--haldi); box-shadow: 0 0 0 2px var(--ink); }
+@media (max-width: 720px) { .marks-key { grid-template-columns: 1fr; } }
+mark { background: linear-gradient(var(--sheet-mark), var(--sheet-mark)) 0 60% / 100% 78% no-repeat; color: var(--sheet-ink); padding: 0 0.15em; margin: 0 -0.15em; }
+
+.result { display: grid; gap: 0.35rem; font: 600 var(--fs-2xl)/1 var(--f-display); letter-spacing: -0.025em; font-variant-numeric: lining-nums; white-space: nowrap; }
+.result b { font-weight: 700; }
+.result del { font-weight: 500; margin-right: 0.12em; }
+.result small { font: 500 var(--fs-s)/1.35 var(--f-text); letter-spacing: 0; color: var(--ink-2); white-space: normal; }
+
+/* Results list */
+.results { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.results li { border-bottom: 1px solid var(--line); }
+.results a { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 1.5rem; gap: clamp(1rem, 4vw, 3.5rem); align-items: center; padding: 1.7rem 0; color: var(--ink); text-decoration: none; }
+.results-name { display: grid; gap: 0.35rem; }
+.results-name strong { font: 600 var(--fs-xl)/1.12 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; justify-self: start; background: linear-gradient(var(--haldi), var(--haldi)) 0 96% / 0 0.14em no-repeat; transition: background-size 0.3s ease-out; }
+.results-name > span { color: var(--ink-2); font-size: var(--fs-m); }
+.results a:hover strong, .results a:focus-visible strong { background-size: 100% 0.14em; }
+.results-go { width: 1.5rem; color: var(--ink-2); transition: transform 0.25s ease-out; }
+.results a:hover .results-go { transform: translateX(5px); color: var(--ink); }
+@media (max-width: 720px) {
+  .results a { grid-template-columns: 1fr 1.5rem; gap: 0.9rem 1rem; padding: 1.4rem 0; }
+  .results .result { grid-column: 1; } .results-name { grid-column: 1; }
+  .results-go { grid-column: 2; grid-row: 1 / span 2; }
+  .result { grid-auto-flow: row; }
+}
+
+/* Home opening */
+.home-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: clamp(2rem, 6vw, 5.5rem); align-items: center; padding-block: clamp(2.4rem, 6vw, 5.5rem) clamp(1.5rem, 4vw, 3.5rem); }
+.home-top h1 { font-size: var(--fs-hero); letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; }
+.home-top .lede { margin: 1.5rem 0 0; font-size: var(--fs-h); line-height: 1.45; color: var(--ink); max-width: 30rem; }
+.home-top .row { margin-top: 1.7rem; }
+.home-section { padding-block: 0 clamp(3.5rem, 8vw, 6.5rem); }
+.home-section > h2 { font-size: var(--fs-2xl); letter-spacing: -0.025em; margin-bottom: 1.2rem; }
+.home-more { margin: 1.3rem 0 0; font-weight: 600; }
+
+/* Check the summary */
+.check { min-width: 0; --x: 48px; }
+.check-sheet { background: var(--sheet); color: var(--sheet-ink); border-radius: var(--r-small); padding: clamp(1.4rem, 3.4vw, 2.5rem); box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 18%, transparent), 0 30px 60px -36px color-mix(in srgb, var(--night) 60%, transparent); }
+.check h2 { font: 600 var(--fs-m)/1.4 var(--f-text); letter-spacing: 0; color: var(--sheet-ink-2); margin: 0 0 1.1rem; }
+.check-text { margin: 0; font: 500 var(--fs-xl)/1.5 var(--f-display); letter-spacing: -0.012em; font-variant-numeric: lining-nums; }
+.check-text button { font: inherit; letter-spacing: inherit; color: inherit; text-align: left; display: inline; padding: 0.02em 0.14em; margin: 0 -0.14em; border: 0; cursor: pointer; border-radius: 0; background: linear-gradient(var(--sheet-mark), var(--sheet-mark)) 0 60% / 100% 76% no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.check-text button:hover { background-color: var(--sheet-mark); }
+.check-text button:focus-visible { outline: 3px solid var(--sheet-link); outline-offset: 2px; }
+.check-text button[data-state='right'] { background: linear-gradient(var(--sheet-pass), var(--sheet-pass)) 0 94% / 100% 0.08em no-repeat; }
+.check-text button[data-state='wrong'] { background: none; }
+.check-text del { color: var(--sheet-ink-2); text-decoration-color: var(--sheet-fail); }
+.check-text ins { font-weight: 700; background: linear-gradient(var(--sheet-pass), var(--sheet-pass)) 0 94% / 100% 0.08em no-repeat; }
+.check-source { position: relative; margin: 2.2rem 0 0; min-height: 9.6rem; padding: 0; font-size: var(--fs-m); line-height: 1.5; }
+.check-source[data-open='true']::before { content: ''; position: absolute; left: var(--x); top: -2.2rem; height: 2rem; border-left: 2.5px dashed var(--ink); }
+.check-source[data-open='true']::after { content: ''; position: absolute; left: calc(var(--x) - 4px); top: -0.5rem; width: 10px; height: 10px; border-radius: var(--r-control); background: var(--haldi); box-shadow: 0 0 0 2px var(--ink); }
+
+.check-source { scroll-margin-block: 6rem 1.2rem; }
+.check-source p { margin: 0 0 0.5rem; }
+.check-quote { padding-top: 0.6rem; font: 500 var(--fs-h)/1.4 var(--f-display); }
+.check-quote span { display: block; font: 600 var(--fs-s)/1.4 var(--f-text); color: var(--ink-2); margin-bottom: 0.15rem; }
+.check-hint { color: var(--ink-2); }
+.check-source a { font-weight: 600; }
+@media (max-width: 900px) { .home-top { grid-template-columns: 1fr; gap: 2.2rem; } .check-source { min-height: 3rem; } }
+
+/* Articles: title and details on the left, the summary beside them */
+.posts { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.posts li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem clamp(1.5rem, 5vw, 4rem); padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
+.posts h3 { font: 600 var(--fs-h)/1.2 var(--f-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.posts h3 a { color: var(--ink); text-decoration: none; background: linear-gradient(var(--haldi), var(--haldi)) 0 96% / 0 0.14em no-repeat; transition: background-size 0.3s ease-out; }
+.posts h3 a:hover, .posts h3 a:focus-visible { background-size: 100% 0.14em; }
+.posts p { margin: 0; grid-column: 2; grid-row: 1 / span 2; font-size: var(--fs-m); line-height: 1.5; color: var(--ink-2); }
+.posts .posts-meta { grid-column: 1; grid-row: 2; font-size: var(--fs-s); }
+@media (max-width: 720px) { .posts li { grid-template-columns: 1fr; } .posts p, .posts .posts-meta { grid-column: 1; grid-row: auto; } }
+
+/* The hiring page ends with its own contact section, so the footer doesn't ask again */
+body:has(#contact) .footer-cta { display: none; }
+body:has(#contact) .site-footer { padding-top: 2.2rem; }
+body:has(#contact) .footer-links { border-top: 0; margin-top: 0; padding-top: 0; }
+
+/* The page you're on */
+.nav a { padding-block: 0.3rem; }
+.nav a[aria-current] { text-decoration: none; background: linear-gradient(var(--haldi), var(--haldi)) 0 88% / 100% 0.18em no-repeat; font-weight: 600; }
+
+@media print { .check { display: none; } }

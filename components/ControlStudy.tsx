@@ -6,7 +6,6 @@ export default function ControlStudy() {
   const missed = incomplete.filter(t => t.systemPass);
   const stillMissed = missed.filter(t => t.taskPass);
   return <section className="stories study" id="method">
-    <p className="eyeline">Playground / 02 · Reproducible test</p>
     <h2>What does a passing score miss?</h2>
     <p className="lede">I took three hand-built interfaces and removed every combination of required elements. The six system rules passed {missed.length} of {incomplete.length} incomplete examples. With the task checks added, {stillMissed.length} incomplete examples passed.</p>
     <table>

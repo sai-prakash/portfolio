@@ -39,11 +39,17 @@ function Render({ node }: { node: UINode }): ReactNode {
 
 type Attempt = { ui: UINode | null; raw: string; checks: Check[] };
 
+/** Prepared examples are graded as soon as they are picked, so there is never an empty preview. */
+function prepared(prompt: string): Attempt {
+  const ui = (PRESETS.find((p) => p.prompt === prompt) ?? PRESETS[0]).attempts[0];
+  return { ui, raw: JSON.stringify(ui, null, 2), checks: runChecks(ui) };
+}
+
 export default function Playground() {
   const [gpu, setGpu] = useState<boolean | null>(null);
   const [mode, setMode] = useState<'live' | 'replay'>('replay');
   const [prompt, setPrompt] = useState(PRESETS[0].prompt);
-  const [current, setCurrent] = useState<Attempt | null>(null);
+  const [current, setCurrent] = useState<Attempt | null>(() => prepared(PRESETS[0].prompt));
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -51,12 +57,6 @@ export default function Playground() {
 
   async function generate() {
     try { track('playground_run', { mode }); } catch {}
-    if (mode === 'replay') {
-      const ui = (PRESETS.find(p => p.prompt === prompt) ?? PRESETS[0]).attempts[0];
-      setCurrent({ ui, raw: JSON.stringify(ui, null, 2), checks: runChecks(ui) });
-      setStatus('Prepared example graded.');
-      return;
-    }
     setBusy(true);
     setCurrent(null);
     try {
@@ -80,22 +80,23 @@ export default function Playground() {
   const passed = current?.checks.filter((c) => c.ok).length ?? 0;
   const requirements = current?.ui ? taskChecks(current.ui, prompt) : [];
   function clear() { setCurrent(null); setStatus(''); }
+  function pick(next: string) { try { track('playground_run', { mode: 'replay' }); } catch {} setPrompt(next); setCurrent(prepared(next)); setStatus('Example graded.'); }
 
   return (
-    <div className="pg">
+    <div className="pg" style={{ marginTop: '2rem' }}>
       <div>
-        <fieldset disabled={busy} className="switch" style={{ marginBottom: '1rem' }}>
+        <fieldset disabled={busy} className="switch" style={{ marginBottom: '0.6rem' }}>
           <legend>How to run it</legend>
-          <span><input type="radio" id="m-replay" name="mode" checked={mode === 'replay'} onChange={() => { setMode('replay'); setPrompt(PRESETS[0].prompt); clear(); }} /><label htmlFor="m-replay">Prepared examples</label></span>
+          <span><input type="radio" id="m-replay" name="mode" checked={mode === 'replay'} onChange={() => { setMode('replay'); pick(PRESETS[0].prompt); }} /><label htmlFor="m-replay">Prepared examples</label></span>
           <span><input type="radio" id="m-live" name="mode" checked={mode === 'live'} disabled={!gpu} onChange={() => { setMode('live'); clear(); }} /><label htmlFor="m-live">Live model in your browser</label></span>
         </fieldset>
-        <p className="small muted" style={{ marginTop: '-0.4rem' }}>
+        <p className="small muted" style={{ margin: 0 }}>
           {gpu === null ? 'Checking for WebGPU…' : gpu ? `Live mode downloads ${MODELS.playground.label} once and runs it on your device.` : 'Live mode needs a browser with WebGPU and 16-bit shaders (recent Chrome or Edge on desktop).'}
         </p>
         <div className="field" style={{ marginTop: '1rem' }}>
           <label htmlFor="pg-prompt">Prompt</label>
           {mode === 'replay' ? (
-            <select id="pg-prompt" disabled={busy} value={prompt} onChange={(e) => { setPrompt(e.target.value); clear(); }}>
+            <select id="pg-prompt" disabled={busy} value={prompt} onChange={(e) => pick(e.target.value)}>
               {PRESETS.map((p) => <option key={p.prompt}>{p.prompt}</option>)}
             </select>
           ) : (
@@ -103,9 +104,9 @@ export default function Playground() {
           )}
           {mode === 'replay' && <span className="chosen">{prompt}</span>}
         </div>
-        <div className="row" style={{ marginTop: '1rem' }}>
-          <button type="button" className="btn" onClick={() => generate()} disabled={busy || !prompt.trim()}>{mode === 'replay' ? 'Grade example' : 'Generate'}</button>
-        </div>
+        {mode === 'live' && <div className="row" style={{ marginTop: '1rem' }}>
+          <button type="button" className="btn" onClick={() => generate()} disabled={busy || !prompt.trim()}>Generate</button>
+        </div>}
         <p role="status" className="small muted" style={{ marginTop: '0.8rem', minHeight: '1.5em' }}>{status}</p>
 
         {current && (

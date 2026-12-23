@@ -20,7 +20,6 @@
 .kolam svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .k-ghost { fill: var(--on-night-2); opacity: 0.22; }
 .k-line { fill: none; stroke: var(--on-night); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.5s; }
-.k-line.l1 { stroke: var(--haldi); } .k-line.l2 { stroke: var(--night-warm); } .k-line.l3 { stroke: var(--night-cool); }
 .k-line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: k-draw 2.4s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
 @keyframes k-draw { to { stroke-dashoffset: 0; } }
 .k-dot { fill: var(--haldi); transform-box: fill-box; transform-origin: center; }
@@ -47,26 +46,6 @@
 /* Demo, given room */
 
 /* Work index: rows, not cards */
-.work-index { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
-.work-index li { border-bottom: 1px solid var(--line); }
-.work-index a { display: grid; grid-template-columns: 120px 1fr auto; gap: clamp(1rem, 3vw, 2.5rem); align-items: center; padding: 1.4rem 0.8rem; margin: 0 -0.8rem; color: var(--ink); text-decoration: none; border-radius: var(--r-inset); transition: background 0.2s, padding 0.2s; }
-.work-index a:hover, .work-index a:focus-visible { background: var(--card); padding-left: 1.6rem; }
-.glyph { width: 120px; height: 80px; color: var(--ink); }
-.glyph .g-draw { stroke-dasharray: 300; stroke-dashoffset: 0; }
-.work-index a:hover .g-draw { animation: g-draw 0.9s ease-out; }
 @keyframes g-draw { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
-.wi-main { display: grid; gap: 0.3rem; min-width: 0; }
-.wi-title { font-family: var(--f-display); font-weight: 600; font-size: var(--fs-xl); line-height: 1.12; letter-spacing: -0.015em; background: linear-gradient(var(--haldi), var(--haldi)) 0 100% / 0 0.14em no-repeat; transition: background-size 0.35s ease-out; justify-self: start; }
-.work-index a:hover .wi-title, .work-index a:focus-visible .wi-title { background-size: 100% 0.14em; }
-.wi-sub { color: var(--ink-2); font-size: var(--fs-m); }
-.wi-meta { display: flex; align-items: center; gap: 1rem; }
-.wi-metric { font-family: var(--f-display); font-weight: 700; font-size: var(--fs-xl); text-align: right; line-height: 1; }
-.wi-metric small { display: block; font: 500 var(--fs-s) var(--f-text); color: var(--ink-2); max-width: 14ch; margin-top: 0.2rem; }
-@media (max-width: 800px) {
-  .work-index a { grid-template-columns: 72px 1fr; }
-  .glyph { width: 72px; height: 48px; }
-  .wi-meta { grid-column: 2; justify-content: flex-start; }
-  .wi-metric { text-align: left; } .wi-metric small { display: inline; margin-left: 0.4rem; }
-}
 
 /* Close: the address is the call to action */

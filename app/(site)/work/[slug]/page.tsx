@@ -4,7 +4,7 @@ import Link from 'next/link';
 import GithubSlugger from 'github-slugger';
 import { getCase, getWork, stateLabel } from '@/lib/content';
 import Mdx from '@/components/Mdx';
-import HireBox from '@/components/HireBox';
+import Result from '@/components/marks/Result';
 import DemoRenderer from '@/components/demos/DemoRenderer';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
@@ -40,9 +40,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <p className="label"><Link href="/work">Work</Link> / {c.title}</p>
         <h1>{c.headline || c.title}</h1>
         <div className="case-intro">
-          <p className="lede">{c.description}</p>
+          <div>{(c.metric || c.before) && <Result c={c} />}<p className="lede">{c.description}</p></div>
           <dl className="case-facts">
-            {c.metric && (<><dt>Result</dt><dd>{c.metric} {c.metricLabel}</dd></>)}
             {c.role && (<><dt>My role</dt><dd>{c.role}</dd></>)}
             {c.team && (<><dt>Team</dt><dd>{c.team}</dd></>)}
             <dt>Where</dt><dd>{c.org}{c.period ? `, ${c.period}` : ''}</dd>
@@ -60,7 +59,6 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       </div>
       <div className="wrap"><div className="case-next">
         <Link className="next-link" href={`/work/${next.slug}`}><span>Next: {next.title}</span><strong>{next.headline || next.title}</strong></Link>
-        <aside aria-label="Contact"><HireBox where={`case:${c.slug}`} /></aside>
       </div></div>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, headline: c.headline, description: c.description, author: { '@type': 'Person', name: site.name, url: site.url }, url: `${site.url}/work/${c.slug}` }} />
     </article>

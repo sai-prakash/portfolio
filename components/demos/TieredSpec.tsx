@@ -33,9 +33,9 @@ export default function TieredSpec() {
         {tiers.map((t) => {
           const on = loads.includes(t.id);
           return (
-            <li key={t.id} className={on ? 'ok' : ''} style={{ color: on ? 'var(--ink)' : 'var(--ink-2)', textDecoration: on ? 'none' : 'line-through' }}>
+            <li key={t.id} className={on ? 'ok' : ''}>
               <span className="mark" aria-hidden="true" style={{ background: on ? 'var(--indigo)' : 'var(--line)' }}>{on ? '↓' : ''}</span>
-              <span><span className="visually-hidden">{on ? 'Loaded: ' : 'Not loaded: '}</span>{t.name}<small>{t.what}</small></span>
+              <span>{t.name}<small>{on ? t.what : 'Left out. The agent can ask for it'}</small></span>
             </li>
           );
         })}

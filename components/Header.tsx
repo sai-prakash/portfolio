@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import TrackLink from './TrackLink';
+import NavLinks from './NavLinks';
 import ThemeToggle from './ThemeToggle';
 import CommandPalette from './CommandPalette';
 import { getPosts, getWork } from '@/lib/content';
@@ -19,11 +20,7 @@ export default function Header() {
       <div className="wrap">
         <Link className="brand" href="/">Sai Prakash</Link>
         <nav aria-label="Main">
-          <ul className="nav">
-            {nav.map((l) => (
-              <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
-            ))}
-          </ul>
+          <NavLinks links={nav} />
         </nav>
         <div className="header-cta">
           <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: [c.title, c.headline].filter(Boolean).join(' · ') }))} hasPosts={hasPosts} />

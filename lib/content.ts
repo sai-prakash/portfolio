@@ -29,6 +29,9 @@ export type CaseStudy = {
   period: string;
   team: string;
   state: 'production' | 'shipped' | 'build' | 'oss';
+  before: string;
+  after: string;
+  unit: string;
   metric: string;
   metricLabel: string;
   hero: string;
@@ -88,6 +91,9 @@ export function getWork(): CaseStudy[] {
       period: String(data.period ?? ''),
       team: String(data.team ?? ''),
       state: (data.state ?? 'shipped') as CaseStudy['state'],
+      before: String(data.before ?? ''),
+      after: String(data.after ?? ''),
+      unit: String(data.unit ?? ''),
       metric: String(data.metric ?? ''),
       metricLabel: String(data.metricLabel ?? ''),
       hero: String(data.hero ?? ''),

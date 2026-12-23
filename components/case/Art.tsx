@@ -1,7 +1,7 @@
 // Synthetic picture of the clause trail. The text beside it says the same thing.
 export function TrailArt() {
   return <svg aria-hidden="true" className="study-art" viewBox="0 0 500 214" fill="none">
-    <rect width="500" height="214" fill="#F5B82E"/>
+    <rect width="500" height="214" fill="#D9DDF6"/>
     <path d="M0 176H500M0 142H500M0 108H500M0 74H500M0 40H500" stroke="#12163A" strokeOpacity=".08"/>
     <g fontFamily="var(--f-display)" fill="#12163A">
       <g transform="translate(38 30)"><rect width="196" height="64" rx="8" fill="#FFFDF6"/><text x="16" y="26" fontSize="13" fontFamily="var(--f-text)" fill="#4B5180">Agreement, section 5</text><text x="16" y="50" fontSize="20" fontWeight="600" fill="#6b7099">15 business days</text><path d="M14 44h152" stroke="#B8322A" strokeWidth="2.5"/></g>

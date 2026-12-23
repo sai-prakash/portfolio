@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { formatDate, getPost, getPosts, tagSlug } from '@/lib/content';
+import GithubSlugger from 'github-slugger';
+import { formatDate, getPost, getPosts, getTags, tagSlug } from '@/lib/content';
 import Mdx from '@/components/Mdx';
-import HireBox from '@/components/HireBox';
 import JsonLd from '@/components/JsonLd';
 import { PostList } from '@/components/Cards';
-import { site, tracks } from '@/lib/site';
+import { site } from '@/lib/site';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -30,10 +30,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const p = getPost((await params).slug);
   if (!p) notFound();
   const related = getPosts().filter((x) => x.slug !== p.slug && x.tags.some((t) => p.tags.includes(t))).slice(0, 3);
+  const anchors = new GithubSlugger();
+  const headings = [...p.body.matchAll(/^## (.+)$/gm)].map((m) => ({ title: m[1].trim(), id: anchors.slug(m[1].trim()) }));
+  const shared = getTags().filter((t) => t.count > 1).map((t) => t.tag);
+  const tags = p.tags.filter((t) => shared.includes(t));
   return (
     <article>
       <header className="wrap article-head">
-        <p className="label"><Link href="/writing">Writing</Link> / {tracks[p.track]}</p>
+        <p className="label"><Link href="/writing">Writing</Link></p>
         <h1>{p.title}</h1>
         <p className="lede">{p.description}</p>
         <div className="byline">
@@ -44,16 +48,16 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           {p.status === 'draft' && <span className="pill draft">Draft</span>}
         </div>
       </header>
-      <div className="wrap layout-article">
+      <div className="wrap case-body">
+        <nav className="case-toc" aria-label="On this page"><p>On this page</p><ol>{headings.map((h) => <li key={h.id}><a href={`#${h.id}`}>{h.title}</a></li>)}</ol></nav>
         <div>
           <Mdx source={p.body} />
-          {p.tags.length > 0 && <ul className="tags" aria-label="Topics">{p.tags.map((t) => <li key={t}><Link href={`/writing/tag/${tagSlug(t)}`}>{t}</Link></li>)}</ul>}
+          {tags.length > 0 && <ul className="tags" aria-label="Topics">{tags.map((t) => <li key={t}><Link href={`/writing/tag/${tagSlug(t)}`}>{t}</Link></li>)}</ul>}
         </div>
-        <aside className="aside-sticky" aria-label="Contact"><HireBox where={`post:${p.slug}`} /></aside>
       </div>
       {related.length > 0 && (
         <section className="wrap" style={{ paddingBottom: '4rem' }} aria-labelledby="rel-h">
-          <h2 id="rel-h" style={{ marginBottom: '1rem' }}>Related</h2>
+          <h2 id="rel-h" style={{ marginBottom: '1rem' }}>Read next</h2>
           <PostList posts={related} />
         </section>
       )}

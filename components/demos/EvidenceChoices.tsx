@@ -10,7 +10,7 @@ export default function EvidenceChoices() {
         <button key={s} type="button" aria-pressed={view===i} onClick={() => {setView(i);setOpen(false);}}>{s}</button>)}
     </div>
     <div className="excerpt" aria-live="polite">
-      <p className="eyeline">Proposed notice period</p>
+      <p className="hint">Proposed notice period</p>
       <strong>10 business days</strong>
     </div>
     {view===2 && <button type="button" className="btn ghost" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide source' : 'Inspect source'}</button>}

@@ -1,7 +1,5 @@
 import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
-import { site } from '@/lib/site';
-import HireBox from '@/components/HireBox';
 import '@/components/case/case.css';
 
 export const metadata = pageMetadata(
@@ -23,15 +21,12 @@ export default function About() {
   return (
     <div className="wrap section">
       <div className="about-grid">
-        <div>
-          <h1 style={{ fontSize: 'var(--fs-hero)', letterSpacing: '-0.03em', maxWidth: '12ch' }}>I like finding out whether it works</h1>
-          <div className="prose" style={{ marginTop: '1.6rem' }}>
+        <h1>I like finding out whether it works</h1>
+          <div className="prose">
             <p>I’m Sai. I started as a front-end developer, moved towards design, and never quite left either. For fourteen years I have worked in the space between the two, first at SAP and now at JPMorgan Chase.</p>
             <p>Lately that space is full of AI. Models are good at producing something that looks finished. I’m interested in what comes next: how a person checks it, what happens when it is wrong, and how a team knows it is getting better.</p>
-            <p>I usually answer those questions by building something small and trying to break it. A good example is the <Link href="/work/design-system-checks">payment form that scores six out of six and can’t take a payment</Link>.</p>
+            <p>I usually answer those questions by building something small and trying to break it. A good example is the <Link href="/playground">payment form that scores six out of six and can’t take a payment</Link>.</p>
           </div>
-        </div>
-        <HireBox where="about" />
       </div>
 
       <h2 style={{ marginTop: 'clamp(3rem, 7vw, 5rem)' }}>The path here</h2>
@@ -48,7 +43,6 @@ export default function About() {
 
       <h2 style={{ marginTop: 'clamp(3rem, 7vw, 5rem)' }}>The rest of me</h2>
       <p className="lede" style={{ marginTop: '0.8rem' }}>I read Sanskrit and Vedic philosophy, and I like retelling old stories. Pāṇini wrote a grammar in about four thousand short rules, and I still think it is the best design system ever made.</p>
-      <p style={{ marginTop: '1.4rem' }}><a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.linkedin}>LinkedIn</a> · <a href={site.github}>GitHub</a> · <Link href="/cv">CV</Link></p>
     </div>
   );
 }

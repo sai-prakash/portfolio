@@ -7,8 +7,11 @@ role: Designed and built the extraction, review and evaluation workflow. Mentore
 period: Jul 2025 to Jan 2026
 team: 5 people
 state: production
+before: '90'
+after: '20'
+unit: min
 metric: 78%
-metricLabel: less time per document
+metricLabel: per document
 hero: workbench
 heroCaption: Try it. Five fields from a fictional agreement. One suggestion is wrong, one has no answer and one page has not been read yet. Recreated for this site with sample data.
 order: 1
@@ -24,9 +27,9 @@ If a reviewer has to search the whole document to notice that, the model has sav
 
 I started with the decision a reviewer has to make before accepting a value.
 
-## Three decisions
+## What I chose, and what I gave up
 
-<Decision area="Design" title="Put the evidence beside the answer" instead="A list of answers to compare with the PDF in another window." cost="Every value has to carry its location, so the position of the text matters from the first step.">
+<Decision title="Put the evidence beside the answer" instead="A list of answers to compare with the PDF in another window." cost="Every value has to carry its location, so the position of the text matters from the first step.">
 
 The unit of review is one proposed value next to the passage it came from. A reviewer can start there and open the surrounding context when a term is ambiguous.
 
@@ -34,7 +37,7 @@ This also makes a wrong answer easier to diagnose. If the highlight sits on the 
 
 </Decision>
 
-<Decision area="AI" title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
+<Decision title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
 
 A person can accept, correct or reject the suggestion. The third choice matters more than it looks.
 
@@ -42,7 +45,7 @@ Some documents are ambiguous. “Reasonable notice” has no number in it. If th
 
 </Decision>
 
-<Decision area="Engineering" title="Keep the wrong answer after it is fixed" instead="An editable form that overwrites the suggestion." cost="Two values to store and explain for every corrected field.">
+<Decision title="Keep the wrong answer after it is fixed" instead="An editable form that overwrites the suggestion." cost="Two values to store and explain for every corrected field.">
 
 A correction is saved next to the original suggestion. Overwriting would be simpler. It would also erase the only record of where the model fails.
 

@@ -10,9 +10,9 @@ import { isPlainKey } from '@/lib/keys';
  * Turning sound on strums all three, so keyboard users hear it too. Respects reduced motion (no wobble).
  */
 const LINES = [
-  { text: 'Built for people.', swara: 'Pa', ratio: 1.5 },
-  { text: 'Read by agents.', swara: 'Sa', ratio: 2, machine: true },
-  { text: 'Proven in production.', swara: 'Sa', ratio: 1 },
+  { text: 'Every dot is a rule.', swara: 'Pa', ratio: 1.5 },
+  { text: 'Every line is a choice.', swara: 'Sa', ratio: 2 },
+  { text: 'Can you close the loop?', swara: 'Sa', ratio: 1 },
 ];
 const BASE = 138.59; // C#3, a common tanpura Sa
 // Just-intonation ratios from Sa. Keys: s r g m p d n.
@@ -108,9 +108,9 @@ export default function HeadlineStrings() {
 
   return (
     <div className="strings">
-      <h2 aria-label="Built for people. Read by agents. Proven in production.">
+      <h2 aria-label="Every dot is a rule. Every line is a choice. Can you close the loop?">
         {LINES.map((l, i) => (
-          <span key={l.text} className={`string-line${l.machine ? ' machine' : ''}${ringing === i ? ' ringing' : ''}`} onPointerEnter={() => pluck(i)} aria-hidden="true">
+          <span key={l.text} className={`string-line${ringing === i ? ' ringing' : ''}`} onPointerEnter={() => pluck(i)} aria-hidden="true">
             {l.text}
             <i className="string-wire" />
             <small className="swara" data-swara={l.swara} />

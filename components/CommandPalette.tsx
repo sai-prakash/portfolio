@@ -111,7 +111,7 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
   return (
     <>
       <button type="button" className="icon-btn has-label cmd-btn" title="Open command menu (⌘K or Ctrl+K)" aria-keyshortcuts="Meta+k Control+k" aria-haspopup="dialog" onClick={open}>
-        <span>Menu</span>
+        <span className="cmd-wide">Search</span><span className="cmd-narrow">Menu</span>
       </button>
       <dialog
         ref={dlg}

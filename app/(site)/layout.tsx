@@ -9,6 +9,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './interactions.css';
 import './home.css';
+import '@/components/marks/marks.css';
 import "./portfolio.css";
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';

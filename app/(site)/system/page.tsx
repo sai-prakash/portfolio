@@ -19,6 +19,14 @@ export default function SystemPage() {
       <p className="lede" style={{ marginTop: '1rem' }}>Every text size, corner and colour in the stylesheets comes from this system, and a test fails if one doesn’t. People read it on this page; agents get the same thing as a <Link href="/design-system.json">JSON file</Link> or a compact prompt.</p>
       <div className="row" style={{ marginTop: '1.2rem' }}><CopyButton text={SYSTEM_PROMPT} label="Copy the agent prompt" /><Link className="btn ghost small" href="/design-system.json">Open design-system.json</Link></div>
 
+      <h2 style={{ marginTop: '3.5rem' }}>Three marks</h2>
+      <p className="lede" style={{ marginTop: '0.6rem' }}>I build tools that help people check things, so this site marks up its own claims the way a careful reader would. Each mark has one meaning everywhere.</p>
+      <ul className="marks-key">
+        <li><b><del>90</del> 20 min</b><strong>Strike</strong><p>What was replaced: an old number, a rejected option, a wrong answer. Never “off” or “disabled”.</p></li>
+        <li><b><mark>30 days of receipt</mark></b><strong>Highlight</strong><p>The evidence. If you can press it, it shows you where it came from.</p></li>
+        <li><b><span className="trace" aria-hidden="true" />Page 4</b><strong>Trace</strong><p>A line from a claim to its source. It always ends at something you can read.</p></li>
+      </ul>
+
       <h2 style={{ marginTop: '3.5rem' }}>Colour</h2>
       <p className="muted">Contrast is measured against the page background, in both themes.</p>
       <div className="grid-3" style={{ marginTop: '1.2rem' }}>

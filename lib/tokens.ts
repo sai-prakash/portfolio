@@ -36,6 +36,7 @@ export const fixed = [
   { name: 'sheet-link-wash', light: '#D9DDF6', dark: '#D9DDF6', use: 'Hover on a sheet' },
   { name: 'sheet-mark', light: '#FFDF8A', dark: '#FFDF8A', use: 'Highlighter' },
   { name: 'sheet-fail', light: '#B8322A', dark: '#B8322A', use: 'A failure on a sheet' },
+  { name: 'sheet-pass', light: '#1B6E47', dark: '#1B6E47', use: 'A pass on a sheet' },
   { name: 'sheet-fail-wash', light: '#F7DEDB', dark: '#F7DEDB', use: 'Behind a failure on a sheet' },
 ] as const;
 

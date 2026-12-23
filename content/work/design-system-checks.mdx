@@ -33,19 +33,19 @@ The same checks turned out to be useful for a newer problem. Coding agents write
 
 ## How I separated the checks
 
-<Decision area="AI" title="Grade the output, not the model" instead="Pick the best model and trust it." cost="The checks need upkeep every time the design system changes.">
+<Decision title="Grade the output, not the model" instead="Pick the best model and trust it." cost="The checks need upkeep every time the design system changes.">
 
 Models, prompts and documentation all change. If the same checks run on whatever comes out, a team can change one thing and see whether the result improved.
 
 </Decision>
 
-<Decision area="Engineering" title="Work on apps that never used the system" instead="Only check code that already imports our components." cost="Messier input, and more care needed before calling something a violation.">
+<Decision title="Work on apps that never used the system" instead="Only check code that already imports our components." cost="Messier input, and more care needed before calling something a violation.">
 
 A tool that only reads tidy code is least useful to the teams with the most to fix.
 
 </Decision>
 
-<Decision area="Design" title="Ask two questions, and never average them" instead="One score out of 100." cost="Someone has to write down what each task needs.">
+<Decision title="Ask two questions, and never average them" instead="One score out of 100." cost="Someone has to write down what each task needs.">
 
 “Does it follow the system?” and “does it do the job?” are different questions. Pool the checks and the form passes six of eight, or 75%. Report the two scores separately and the failure is obvious. It meets zero of two task requirements.
 

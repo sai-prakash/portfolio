@@ -59,7 +59,6 @@ html[data-view='agent'] .string-line { padding-right: 2.4rem; }
 html[data-view='agent'] .stat { font-size: var(--fs-2xl); }
 html[data-view='agent'] :is(.btn, .pill, .tags a, .switch label, .seg, .seg button) { border-radius: var(--r-small); }
 html[data-view='agent'] :is(.btn, .tags a):not(:focus-visible) { outline: 1px dashed var(--indigo); outline-offset: 3px; }
-html[data-view='agent'] .hire-box { border-radius: 0; }
 html[data-view='agent'] main a[href^='/']:not(.btn):not(.card a)::after { content: ' [' attr(href) ']'; color: var(--ink-2); font-weight: 400; font-size: 0.82em; text-decoration: none; }
 html[data-view='agent'] .card h3::after { content: '[' attr(data-href) ']'; display: block; margin-top: 0.4rem; font: 400 var(--fs-s)/1.2 var(--f-mono); letter-spacing: 0; color: var(--ink-2); }
 html[data-view='agent'] .card::before { display: none; }
@@ -110,3 +109,5 @@ html[data-view='agent'] .ask-panel { border-radius: 0; }
 /* Dark theme: the "In build" pill colour was fixed for light paper. */
 :root[data-theme='dark'] .pill.build { color: var(--haldi); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .pill.build { color: var(--haldi); } }
+.cmd-narrow { display: none; }
+@media (max-width: 850px) { .cmd-narrow { display: inline; } .cmd-wide { display: none; } }

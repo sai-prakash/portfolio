@@ -22,15 +22,16 @@ try {
     const press = name => page.getByRole('button', { name, exact: true }).press('Enter');
 
     await visit('/');
-    const headings = await page.locator('.section-line h2, .stories h2').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).fontSize));
-    assert.equal(headings.length, 3);
-    assert.equal(new Set(headings).size, 1);
-    assert.equal(await page.locator('.post-list time').count(), 0);
-    await press('Split the states');
-    assert.deepEqual(await page.locator('.probe .status-badge').allTextContents(), ['Failed', 'Blocked']);
-    await press('Show original');
-    await page.getByRole('link', { name: 'Try the migration' }).click();
-    await page.waitForURL('**/work/design-systems-for-agents#release');
+    assert.equal(await page.locator('.posts time').count(), 0);
+    const claims = page.locator('.check-text button');
+    await claims.nth(0).press('Enter');
+    await page.getByText('This one matches.').waitFor();
+    await claims.nth(2).press('Enter');
+    await page.getByText('That’s the wrong one.').waitFor();
+    assert.match(await claims.nth(2).innerText(), /218 minutes to 37/);
+    const verdict = await page.locator('.check-verdict').boundingBox();
+    assert.ok(verdict.y + verdict.height <= 844, 'The source is on screen after a press');
+    await visit('/work/design-systems-for-agents#release');
     const panel = page.locator('.br-panel');
     for (const name of ['Release version 2', 'Run the migration', 'It failed', 'It is blocked', 'In this app']) {
       await panel.getByText(name, { exact: true }).press('Enter');

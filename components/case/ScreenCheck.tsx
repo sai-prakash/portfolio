@@ -34,6 +34,8 @@ export default function ScreenCheck() {
       <div className="sc-panel">
         {!ran ? <>
           <p className="sc-lead">Looks fine in a screenshot. Is it?</p>
+          <p>The check reads the code behind this screen and asks four things:</p>
+          <ul className="sc-asks"><li>Do the colours come from the system?</li><li>Is the spacing on the scale?</li><li>Are these library components?</li><li>Does every field have a label?</li></ul>
           <button type="button" className="cbtn solid" onClick={() => setRan(true)}>Run the check</button>
         </> : <>
           <p className="sc-lead" role="status" ref={found} tabIndex={-1}>4 issues found</p>

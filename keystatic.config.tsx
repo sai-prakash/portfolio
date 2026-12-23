@@ -154,6 +154,9 @@ export default config({
         role: fields.text({ label: 'My role' }),
         period: fields.text({ label: 'When' }),
         team: fields.text({ label: 'Team size' }),
+        before: fields.text({ label: 'Before (number)' }),
+        after: fields.text({ label: 'After (number)' }),
+        unit: fields.text({ label: 'Unit' }),
         state: fields.select({
           label: 'Project state',
           options: [
