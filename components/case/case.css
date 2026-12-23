@@ -31,6 +31,7 @@
 
 /* A choice: what was chosen, then what was turned down and what the choice costs */
 .decision { max-width: var(--measure); margin: 2.4rem 0 0; }
+.prose .decision + p { margin-top: 2.4rem; }
 .prose .decision h3 { margin: 0 0 0.6rem; font-size: var(--fs-xl); }
 .decision dl { margin: 1.1rem 0 0; display: grid; grid-template-columns: 6.6rem 1fr; gap: 0.4rem 1rem; font-size: var(--fs-m); line-height: 1.5; }
 .decision dt { color: var(--ink-2); }

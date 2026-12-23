@@ -18,7 +18,7 @@
     },
     {
       "topic": "Design systems and agents",
-      "text": "Sai built a design linter that won an internal hackathon. More than 1,000 designers now use it, and he helped teams adopt it before publishing. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
+      "text": "Sai built a design linter that won an internal hackathon. Over 1,000 designers have used it since launch, and he helped teams adopt it before publishing. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
     },
     {
       "topic": "Roles he is open to",
@@ -27,6 +27,10 @@
     {
       "topic": "Education",
       "text": "Sai holds a BCA from BIT Mesra (2012) and an M.Tech in Software Engineering from BITS Pilani (2016), completed while working."
+    },
+    {
+      "topic": "Awards",
+      "text": "Sai was a finalist for the Asia Pacific CEO Award at JPMorgan Chase in 2024 and received an SAP VP Award in 2016. His design linter won an internal hackathon in 2026."
     },
     {
       "topic": "Contact",

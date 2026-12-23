@@ -41,6 +41,15 @@ export default function About() {
         </ol>
       </section>
 
+      <section className="block" aria-labelledby="awards">
+        <h2 id="awards">Awards</h2>
+        <ul className="pairs">
+          <li><time>2026</time><div><strong>Winner, internal hackathon</strong><p>JPMorgan Chase, for <Link href="/work/design-system-checks">the design system linter</Link>.</p></div></li>
+          <li><time>2024</time><div><strong>Finalist, Asia Pacific CEO Award</strong><p>JPMorgan Chase</p></div></li>
+          <li><time>2016</time><div><strong>SAP VP Award</strong><p>SAP Labs India</p></div></li>
+        </ul>
+      </section>
+
       <section className="block" aria-labelledby="made">
         <h2 id="made">Things I made because I was curious</h2>
         <div className="prose" style={{ marginTop: '1.2rem' }}>

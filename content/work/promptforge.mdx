@@ -56,11 +56,29 @@ A correction is saved next to the original suggestion. Overwriting would be simp
 
 <Diagram name="promptforge" />
 
+## When big documents stalled
+
+We started small on purpose. The first version read scanned pages with our own text recognition, on ordinary servers, for a small group of people.
+
+Then several large documents arrived at once. They filled the memory and stalled.
+
+I first tried setting the stuck documents aside and restarting them automatically. That didn’t help, because a restarted document needed just as much memory as before. We thought about allowing only two documents at a time, but that was too slow.
+
+So the team changed the size of the job.
+
+<Decision title="Work page by page" instead="One job for each document." cost="More to keep track of. Pages can finish out of order and have to be put back together.">
+
+Each page became its own job, and we saved the status of every page. When a page failed, only that page was tried again.
+
+</Decision>
+
+I don’t have a clean before-and-after measurement for this change, so I won’t put a number on it. What I took from it is to look at the size of the work before adding another retry.
+
 ## A missing page is not a missing clause
 
 Long scans fail in the middle. If page 6 of a document could not be read, “no governing law found” is a false statement. The honest one is “page 6 is still waiting”.
 
-That is why the example holds one field back until its page arrives, and why retrying the page leaves your other decisions alone. The page is fictional. The distinction is one I think every document tool should draw.
+The example above works the same way. It holds one value back until its page arrives, and retrying the page leaves your other decisions alone. The page is fictional. The distinction is one I think every document tool should draw.
 
 ## How I would test a new prompt
 

@@ -33,7 +33,7 @@ export default function CV() {
         <div className="cv-job">
           <h3>Staff Design Engineer (Vice President) <span>Manhattan Design System · 2026–present</span></h3>
           <ul>
-            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. More than 1,000 designers now use it.</li>
+            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. Over 1,000 designers have used it since launch.</li>
             <li>Set <a href="/work/design-systems-for-agents">the strategy for giving coding agents access to component guidance</a>. Wrote the MCP specifications and built a prototype server.</li>
             <li>Built an SDK, API and playground so designers could test prompts without engineering tickets. Kept research and interaction design when engineering took over the plugin code.</li>
           </ul>
@@ -64,8 +64,9 @@ export default function CV() {
         <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
       </section>
       <section aria-labelledby="cv-edu">
-        <h2 id="cv-edu">Education</h2>
+        <h2 id="cv-edu">Education and awards</h2>
         <p>M.Tech, Software Engineering, BITS Pilani, 2016 (work-integrated) · BCA, BIT Mesra, 2012</p>
+        <p>Asia Pacific CEO Award finalist, JPMorgan Chase, 2024 · SAP VP Award, 2016</p>
       </section>
     </div>
   );
