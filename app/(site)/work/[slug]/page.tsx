@@ -44,6 +44,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <dl className="case-facts">
             {c.metric && (<><dt>Result</dt><dd>{c.metric} {c.metricLabel}</dd></>)}
             {c.role && (<><dt>My role</dt><dd>{c.role}</dd></>)}
+            {c.team && (<><dt>Team</dt><dd>{c.team}</dd></>)}
             <dt>Where</dt><dd>{c.org}{c.period ? `, ${c.period}` : ''}</dd>
             <dt>State</dt><dd>{stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd>
           </dl>

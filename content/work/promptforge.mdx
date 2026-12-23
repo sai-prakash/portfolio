@@ -4,10 +4,11 @@ headline: Where did the AI get that number?
 description: A document review platform for commercial banking. The model proposes each value and shows the passage it came from. A person checks it before it becomes reference data.
 org: JPMorgan Chase
 role: Designed and built the extraction, review and evaluation workflow. Mentored two engineers on the project.
-period: ''
+period: Jul 2025 to Jan 2026
+team: 5 people
 state: production
-metric: ''
-metricLabel: ''
+metric: 78%
+metricLabel: less time per document
 hero: workbench
 heroCaption: Try it. Five fields from a fictional agreement. One suggestion is wrong, one has no answer and one page has not been read yet. Recreated for this site with sample data.
 order: 1
@@ -63,6 +64,10 @@ I would run the old and new versions on the same held-out documents and compare 
 
 ## What changed for the team
 
-The commercial bank uses PromptForge to create and verify reference records. The reviewer’s correction serves two purposes. It gives the team a checked answer for the next evaluation and preserves the original error for investigation.
+<BeforeAfter label="Time to process one document" before="90" after="20" unit="min" />
+
+A document used to take about 90 minutes. It now takes about 20. We were a team of five, and I designed and built the workflow.
+
+Speed isn’t the whole result. The commercial bank uses PromptForge to create and verify reference records. The reviewer’s correction serves two purposes. It gives the team a checked answer for the next evaluation and preserves the original error for investigation.
 
 [See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)

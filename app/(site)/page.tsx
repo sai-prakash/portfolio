@@ -14,7 +14,7 @@ export default function Home() {
       <div>
         <p className="eyeline">Sai Prakash · Staff Design Engineer</p>
         <h1>I build tools to <span>check AI’s work.</span></h1>
-        <p className="lede">At JPMorgan Chase, I built a way to trace AI answers to source documents. I also helped teams adopt design lint before publishing. More than 500 designers now use it.</p>
+        <p className="lede">At JPMorgan Chase, I built PromptForge, which cut document processing from 90 minutes to 20. I also built a design linter that 1,000+ designers now use.</p>
         <p className="location">Bengaluru · Open to relocating to the UK or Germany</p>
         <div className="row"><Link className="btn" href="/work/promptforge">Try PromptForge</Link><Link className="btn ghost" href="/cv">One-page CV</Link></div>
       </div>
@@ -27,7 +27,7 @@ export default function Home() {
           <DocumentArt />
           <span className="eyeline">01 / PromptForge · In production</span>
           <h3>Where did the AI get that number?</h3>
-          <p>I built a document review workflow and mentored two engineers. The bank uses reviewed answers to test other systems.</p>
+          <p>I built a review workflow that links every answer to its source. Processing a document went from 90 minutes to 20.</p>
           <span className="under">Explore the review workflow</span>
         </Link>
         <Link className="feature" href="/work/design-systems-for-agents">

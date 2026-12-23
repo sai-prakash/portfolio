@@ -2,7 +2,7 @@
   "facts": [
     {
       "topic": "Current role",
-      "text": "Sai Prakash is a Staff Design Engineer (Vice President) at JPMorgan Chase in Bengaluru, on the Manhattan Design System team. He works on agent-readable documentation, an MCP server for the design system, evaluation of AI-generated UI, and AI-assisted design tooling."
+      "text": "Sai Prakash is a Staff Design Engineer (Vice President) at JPMorgan Chase in Bengaluru, on the Manhattan Design System team. He works on agent-readable documentation, MCP strategy and specifications for the design system, evaluation of AI-generated UI, and AI-assisted design tooling."
     },
     {
       "topic": "Experience",
@@ -10,11 +10,11 @@
     },
     {
       "topic": "Shipped AI products",
-      "text": "Sai designed and built the PromptForge document review workflow and mentored two engineers on the project. The commercial bank uses the reviewed values as reference data. He led interaction design for Liquidity Co-Pilot, where specialists can inspect evidence before deciding."
+      "text": "Sai designed and built the PromptForge document review workflow and mentored two engineers on the project. It cut processing from about 90 minutes to 20 per document, with a team of five, between July 2025 and January 2026. The commercial bank uses the reviewed values as reference data. He led interaction design for Liquidity Co-Pilot, where specialists can inspect evidence before deciding. It cut one recurring task from about 218 minutes to 37, with a team of eleven, between June 2023 and July 2025."
     },
     {
       "topic": "Design systems and agents",
-      "text": "Sai helped teams adopt design lint before publishing. More than 500 designers now use it. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, an MCP specification, and checks that grade generated interfaces. The checks started as a linter that won an internal hackathon."
+      "text": "Sai built a design linter that won an internal hackathon. More than 1,000 designers now use it, and he helped teams adopt it before publishing. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
     },
     {
       "topic": "Roles he is open to",

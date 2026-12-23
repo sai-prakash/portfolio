@@ -153,6 +153,7 @@ export default config({
         org: fields.text({ label: 'Where' }),
         role: fields.text({ label: 'My role' }),
         period: fields.text({ label: 'When' }),
+        team: fields.text({ label: 'Team size' }),
         state: fields.select({
           label: 'Project state',
           options: [

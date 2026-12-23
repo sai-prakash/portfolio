@@ -33,17 +33,17 @@ export default function CV() {
         <div className="cv-job">
           <h3>Staff Design Engineer (Vice President) <span>Manhattan Design System · 2026–present</span></h3>
           <ul>
-            <li>Helped teams adopt design lint before publishing. More than 500 designers now use it.</li>
-            <li>Turned component guidance into tiered specifications and built an MCP server so coding agents can retrieve the rules for a component as they work.</li>
-            <li>Adapted a hackathon-winning linter I built to evaluate AI-generated interfaces against design system rules.</li>
+            <li>Built a design linter that won an internal hackathon. More than 1,000 designers now use it, and I helped teams make it part of their review before publishing.</li>
+            <li>Set the strategy for serving the design system to coding agents. Analysed existing MCP servers and design systems, wrote the specifications and built a prototype server.</li>
+            <li>Extended the linter into checks that grade AI-generated interfaces against design system rules.</li>
             <li>Built an SDK, API and playground for designers to try internal models. Kept responsibility for plugin research and interaction design when engineering took over the codebase.</li>
           </ul>
         </div>
         <div className="cv-job">
           <h3>Software Engineer III <span>Design &amp; AI Engineering · Jan 2023–2026</span></h3>
           <ul>
-            <li>Designed and built <a href="/work/promptforge">PromptForge</a>. Reviewers can inspect the source of an extracted value and correct it before it enters a reference dataset. Mentored two engineers on the project.</li>
-            <li>Led interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a>, putting source evidence beside the proposed answer so a specialist could check it before deciding.</li>
+            <li>Designed and built <a href="/work/promptforge">PromptForge</a>. Reviewers check each extracted value against its source. Processing fell from 90 minutes to 20 per document. Team of 5, where I mentored two engineers. Jul 2025–Jan 2026.</li>
+            <li>Led interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a>, where specialists check the evidence before deciding. A recurring task fell from 218 minutes to 37. Team of 11. Jun 2023–Jul 2025.</li>
             <li>Built a pipeline that translates Figma files into code using Salt design system components.</li>
           </ul>
         </div>

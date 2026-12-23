@@ -27,6 +27,7 @@ export type CaseStudy = {
   org: string;
   role: string;
   period: string;
+  team: string;
   state: 'production' | 'shipped' | 'build' | 'oss';
   metric: string;
   metricLabel: string;
@@ -85,6 +86,7 @@ export function getWork(): CaseStudy[] {
       org: String(data.org ?? ''),
       role: String(data.role ?? ''),
       period: String(data.period ?? ''),
+      team: String(data.team ?? ''),
       state: (data.state ?? 'shipped') as CaseStudy['state'],
       metric: String(data.metric ?? ''),
       metricLabel: String(data.metricLabel ?? ''),

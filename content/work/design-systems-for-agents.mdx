@@ -3,7 +3,7 @@ title: Design systems for agents
 headline: One design system, two kinds of reader
 description: I built an SDK, API and playground so designers could test prompts without opening engineering tickets. For coding agents, I split component guidance into pieces they can request as needed.
 org: JPMorgan Chase, Manhattan Design System
-role: I wrote the MCP specification and handed the plugin code to engineering while retaining ownership of design and research.
+role: Set the MCP strategy, wrote the specifications and built the prototype server. Handed the plugin code to engineering and kept its design and research.
 period: '2026'
 state: build
 metric: ''
@@ -39,6 +39,8 @@ I split each pattern’s documentation into five parts, and the agent starts wit
 
 I used a filter pattern as the reference implementation. An MCP server lets the agent request each part, instead of guessing from training data.
 
+I didn’t start with the server. First I studied existing MCP servers and how other design systems serve coding agents. That analysis became the strategy, then the specifications. I built a prototype server to test whether they held up.
+
 The trade-off is that the agent has to recognise when it needs more. A small first helping only works if it says clearly what has been left out.
 
 ## Then the component changes
@@ -66,7 +68,7 @@ The limit is deliberate. When the system lacks a part, the agent can’t paper o
 | SDK, playground and API server | I built them |
 | Plugin code | Engineering, after a handover from me |
 | Plugin experience and research | Me |
-| MCP audit and specification | Me |
+| MCP strategy, specifications and prototype server | Me |
 
 In the plugin, a score becomes useful when each finding says what is wrong, why it matters and what to do instead.
 
