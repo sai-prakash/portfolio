@@ -1,27 +1,31 @@
 ---
 title: This site
-headline: A portfolio that agents can read and a model can run in.
+headline: A portfolio people can use and agents can read
 description: How this site is built, with Next.js, a Git-based CMS, interactive demos inside articles, and a small language model running in the visitor's browser with WebGPU.
 org: Open source
 role: Designed and built it
-period: 2026
+period: '2026'
 state: oss
-metric: '0'
-metricLabel: server cost for the AI features
-order: 8
+metric: ''
+metricLabel: ''
+order: 6
 status: published
 track: both
 ---
 
 ## Why build it this way
 
-A portfolio about AI and design systems should show both, not describe them. So the site is the demo.
+It is easy to write “I care about accessibility and good documentation” on a portfolio. It is harder to hold the portfolio itself to that. So this site publishes its [design system](/system) and its [accessibility checks](/accessibility), and you can test both.
+
+## Who built it
+
+I did, with AI coding agents. They write a lot of the code. I set the direction, decide what a page may claim and review what ships. The agents also review each other, which catches more than I expected.
 
 ## How it works
 
 - **Next.js on Vercel**, statically generated, with Vercel Analytics and Speed Insights.
-- **Keystatic** for editing. Articles and case studies are MDX files in GitHub; the editor at `/keystatic` commits to the repository. Live demos are React components editors drop into any article.
-- **An in-browser model.** The Ask guide and the [playground](/playground) run a small language model with WebLLM and WebGPU. Questions never leave your device and there's no server bill.
+- **Keystatic** for editing. Articles and case studies are MDX files in GitHub; the editor at `/keystatic` commits to the repository. Every demo is a React component that can be dropped into any page.
+- **An in-browser model.** The Ask guide and the [playground](/playground) run a small language model with WebLLM and WebGPU. Questions stay on your device. Without WebGPU, the guide quotes the site instead.
 - **Built for agents too.** Every page has structured data, and [`/llms.txt`](/llms.txt) gives AI agents a plain-text map of the site.
 
 <Demo name="playground-teaser" />

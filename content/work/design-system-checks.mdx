@@ -1,42 +1,68 @@
 ---
 title: Design system checks
 headline: What a perfect score can miss
-description: I built a linter for the Manhattan Design System and adapted it to evaluate generated interfaces. A separate experiment on this site shows why a form can follow every measured rule and still be unusable.
+description: I built a linter that won an internal hackathon, then turned it into checks for interfaces made by coding agents. This page uses a public example to show where checks like these stop being enough.
 org: JPMorgan Chase, Manhattan Design System
-role: Designed and implemented the checks and built the public demonstration
-period: 2026
+role: Designed and built the checks, and the public example on this page
+period: '2026'
 state: build
-metric: Web
+metric: Web checks
 metricLabel: ready, mobile in progress
+hero: payment-lab
+heroCaption: Try it. This form passes six out of six system checks, and you can’t approve the payment. Built for this site, separate from the bank’s tools.
 order: 2
 status: published
 track: design-engineering
 ---
 
-## A migration problem came first
+## The form that scored six out of six
 
-Our hackathon project inspected existing screens and code for design system violations. The most useful requests came from teams working on applications that had never adopted the system. They needed a way to see where migration work would start.
+This site has its own small design system, and six rules that grade screens against it. Take a working payment form, remove the reference field and the Approve button, and the score stays perfect.
 
-The linter won the internal hackathon. I presented the work to design leadership and extended the idea to generated UI. The web checks are ready. Android and iOS are in development.
+Each rule is doing its job. “Every field has a label” is true when there are no fields. “At most one primary button” is true when there are none. The form follows the system and fails the person.
 
-## Three decisions behind the tooling
+Any team that grades generated interfaces has to deal with that gap. This page is about how I think about it.
 
-1. **Give the agent a small starting point.** I split the [component guidance](/work/agent-readable-design-system) into a registry, a core spec under 12 KB and additional detail retrieved over MCP. A smaller initial context means the agent must recognise when to ask for an edge case.
-2. **Constrain the available components.** My work on the [code agent](/work/design-system-code-agent) included its architecture and multi-screen generation. A fixed catalogue makes unsupported designs visible. It also means the team needs a path for missing components.
-3. **Check the result independently.** A renderer can use the right components while omitting an entire action. The next example isolates that failure with a small public component set.
+## Where it started
 
-<Demo name="tiered-spec" caption="Change the task to inspect which guidance it calls for. This illustrates the retrieval design." />
+At JPMorgan Chase I built a linter for a hackathon. You point it at an app, on screen or in code, and it shows where the design system is being broken. It won. After the first demos, teams started asking for it, mostly for apps that had never used the system and needed somewhere to begin.
 
-## The missing button test
+The same checks turned out to be useful for a newer problem. Coding agents write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there.
 
-In the public playground, I started with a valid payment form. Removing the reference field and the approval button left a perfect system score. The label rule examined only fields that existed. The button rule allowed zero primary actions.
+<Demo name="screen-check" caption="The idea in miniature, with an invented screen and invented rules. Not the production tool." />
 
-<Demo name="payment-lab" caption="Synthetic interface with the same six structural rules as this site’s playground. This experiment is independent of the bank implementation." />
+## Three decisions
 
-## How I test the evaluator
+<Decision area="AI" title="Grade the output, not the model" instead="Pick the best model and trust it." cost="The checks need upkeep every time the design system changes.">
 
-The automated tests vary both controls independently. All four combinations should pass the six existing rules. Only the complete form should pass both task requirements. This makes it possible to catch a regression in the grader without rerunning a model.
+Models, prompts and documentation all change. If the same checks run on whatever comes out, a team can change one thing and see whether the result improved.
 
-The task checks look for recognised labels and component types. A differently worded but valid action can fail. A correctly named button can pass while doing nothing. I test interaction separately by entering a reference, activating the button by keyboard and inspecting the resulting status.
+</Decision>
 
-[Try the playground](/playground) or [read the public evaluation code](https://github.com/sai-prakash/portfolio/blob/main/lib/playground.ts).
+<Decision area="Engineering" title="Work on apps that never used the system" instead="Only check code that already imports our components." cost="Messier input, and more care needed before calling something a violation.">
+
+A tool that only reads tidy code is least useful to the teams with the most to fix.
+
+</Decision>
+
+<Decision area="Design" title="Ask two questions, and never average them" instead="One score out of 100." cost="Someone has to write down what each task needs.">
+
+“Does it follow the system?” and “does it do the job?” are different questions. An average lets a high mark on one hide a failure on the other. The payment form would score 75%, which sounds fine.
+
+</Decision>
+
+<Diagram name="checks" />
+
+## Testing the test
+
+A checker can be wrong too, so it gets its own tests. In the public version, one test builds the payment form in all four combinations: with and without the field, with and without the button. All four must pass the system rules. Only the complete form may pass the task.
+
+If someone later “improves” a rule and that stops being true, the test fails before anyone trusts a new score.
+
+## What it still can’t see
+
+- The task check looks for a label and a component type. A button with a sensible but unexpected name can fail.
+- A button with the right name can pass and do nothing. That is why the example above makes you press it.
+- Neither score says whether the screen is clear, calm or pleasant to use. A person still has to look.
+
+[Try it on other screens in the playground](/playground), or [read the evaluation code](https://github.com/sai-prakash/portfolio/blob/main/lib/playground.ts).

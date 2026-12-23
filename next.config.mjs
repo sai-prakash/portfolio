@@ -2,6 +2,12 @@
 const nextConfig = {
   // Content is read from /content at build time; Keystatic edits those files.
   outputFileTracingIncludes: { '/**': ['./content/**/*'] },
+  // Three short pages became one. Old links keep working.
+  async redirects() {
+    return ['agent-readable-design-system', 'design-system-code-agent', 'designer-model-access'].map((slug) => ({
+      source: `/work/${slug}`, destination: '/work/design-systems-for-agents', permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

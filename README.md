@@ -48,12 +48,8 @@ Drafts show in development and on Vercel preview deployments (set `SHOW_DRAFTS=1
 3. Add `'my-demo': dynamic(() => import('./MyDemo'))` to `DemoRenderer.tsx`.
 4. It appears in the editor's "Live demo" menu.
 
-## Content plan
+## Before publishing
 
-See `content/PLAN.md`: 50 articles across seven clusters, 12 drafted.
-
-## Before going public
-
-- Read every draft and case study; resolve every `EditorNote`.
-- Clear bank work with compliance. Keep the design system checks at the level of outcomes while the patent publication freeze is on.
-- Decide whether the "open to Europe" lines stay while you're employed.
+- Every number, title and date must have a source Sai has confirmed.
+- Product screens are recreated with sample data and labelled as such.
+- `npm run build` and the tests pass, and the preview has been checked on a phone.

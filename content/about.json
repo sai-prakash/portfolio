@@ -1,12 +1,36 @@
 {
   "facts": [
-    { "topic": "Current role", "text": "Sai Prakash is a Staff Design Engineer (Vice President) at JPMorgan Chase in Bengaluru, on the Manhattan Design System team. He works on agent-readable documentation, an MCP server for the design system, evaluation of AI-generated UI, and AI-assisted design tooling." },
-    { "topic": "Experience", "text": "Sai has about fourteen years of experience across design and engineering. He spent eleven years at SAP, moving from UI Developer to Lead Product Designer to Innovation Architect, before joining JPMorgan Chase, where he was a Senior UX Engineer before his current Staff Design Engineer role." },
-    { "topic": "Shipped AI products", "text": "At JPMorgan Chase Sai shipped Liquidity Co-Pilot, an AI assistant that cut a liquidity task from 218 minutes to 37, and PromptForge, an LLM document extraction platform that cut processing from 90 minutes to 20 minutes per document and is now used in the commercial bank to create and verify golden data." },
-    { "topic": "Design systems and agents", "text": "Sai builds the tooling that lets coding agents use a design system properly: tiered specs that agents load as needed, an MCP server, and checks that grade agent-generated code against the system. The checks started as a linter that won an internal hackathon." },
-    { "topic": "Roles he is open to", "text": "Sai is open to conversations about Staff Design Engineer roles focused on applied AI and design systems, in Europe and beyond." },
-    { "topic": "Education", "text": "Sai holds a BCA from BIT Mesra (2012) and an M.Tech in Software Engineering from BITS Pilani (2016), completed while working." },
-    { "topic": "Contact", "text": "The fastest way to reach Sai is email at saiprak@gmail.com. He is also on LinkedIn at linkedin.com/in/prakashsai and GitHub at github.com/sai-prakash." },
-    { "topic": "This website", "text": "This site is built with Next.js and Keystatic. The guide and the playground run a small language model in your browser with WebGPU, with a local search fallback and sample runs." }
+    {
+      "topic": "Current role",
+      "text": "Sai Prakash is a Staff Design Engineer (Vice President) at JPMorgan Chase in Bengaluru, on the Manhattan Design System team. He works on agent-readable documentation, an MCP server for the design system, evaluation of AI-generated UI, and AI-assisted design tooling."
+    },
+    {
+      "topic": "Experience",
+      "text": "Sai has fourteen years of experience across design and engineering. He was at SAP Labs India from August 2012 to January 2023, as Front-end Developer in the Scholar @ SAP programme, Developer Associate, Solution Advisor Specialist, and Lead Design Engineer (official title: Senior UX Design Specialist). He then joined JPMorgan Chase as Software Engineer III in Design & AI Engineering, before his current role."
+    },
+    {
+      "topic": "Shipped AI products",
+      "text": "At JPMorgan Chase Sai worked on Liquidity Co-Pilot, an AI assistant for a liquidity task whose reported time fell from 218 minutes to 37, and built PromptForge, a document extraction and review platform whose reported processing time fell from 90 minutes to 20 per document. The commercial bank uses PromptForge to create and verify reference data."
+    },
+    {
+      "topic": "Design systems and agents",
+      "text": "Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, an MCP specification, and checks that grade generated interfaces. The checks started as a linter that won an internal hackathon."
+    },
+    {
+      "topic": "Roles he is open to",
+      "text": "Sai is open to conversations about Staff Design Engineer roles focused on applied AI and design systems, in Europe and beyond."
+    },
+    {
+      "topic": "Education",
+      "text": "Sai holds a BCA from BIT Mesra (2012) and an M.Tech in Software Engineering from BITS Pilani (2016), completed while working."
+    },
+    {
+      "topic": "Contact",
+      "text": "The fastest way to reach Sai is email at saiprak@gmail.com. He is also on LinkedIn at linkedin.com/in/prakashsai and GitHub at github.com/sai-prakash."
+    },
+    {
+      "topic": "This website",
+      "text": "This site is built with Next.js and Keystatic. The guide and the playground run a small language model in your browser with WebGPU, with a local search fallback and sample runs."
+    }
   ]
 }

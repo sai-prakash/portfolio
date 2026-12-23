@@ -3,6 +3,9 @@ import dynamic from 'next/dynamic';
 import { DEMOS, type DemoName } from './registry';
 
 const map = {
+  'workbench': dynamic(() => import('../case/Workbench')),
+  'clause-trail': dynamic(() => import('../case/ClauseTrail')),
+  'screen-check': dynamic(() => import('../case/ScreenCheck')),
   'evidence-choices': dynamic(() => import('./EvidenceChoices')),
   'time-saved': dynamic(() => import('../TimeSaved')),
   'review-sample': dynamic(() => import('./ReviewSample')),

@@ -1,0 +1,63 @@
+---
+title: Design systems for agents
+headline: One design system, two kinds of reader
+description: Documentation that coding agents can load in small pieces, a way for them to ask for more, and direct access to models for designers.
+org: JPMorgan Chase, Manhattan Design System
+role: Wrote the specification structure and MCP spec, built the designer SDK, playground and API, and work on the code agent
+period: '2026'
+state: build
+metric: ''
+metricLabel: ''
+hero: tiered-spec
+heroCaption: Try it. Pick what the agent is doing and see which parts of the documentation it needs.
+order: 4
+status: published
+track: both
+---
+
+## The new reader has a budget
+
+Component documentation is written for people who scroll. A coding agent doesn’t scroll. It gets a fixed amount of text to work with, and your documentation competes with the task for that space.
+
+Give it the whole design system and there is no room left to think. Give it nothing and it makes up its own components. The work on this page sits between those two.
+
+## Load a little, then ask
+
+I split each pattern’s documentation into five parts, and the agent starts with the smallest:
+
+1. **Registry.** Every component in one line, so the agent can find the right one.
+2. **Core spec.** Props, variants and the rules that always apply, kept under 12 KB.
+3. **Full spec.** Edge cases and states, for when the task needs them.
+4. **Tokens.** Exact values, for when precision matters.
+5. **Contact sheet.** Pictures of every state, for checking the result by eye.
+
+The reference version covers a Filter pattern: 22 edge cases and 52 token bindings. An MCP server lets the agent request each part, instead of guessing from training data.
+
+The trade-off is that the agent has to recognise when it needs more. A small first helping only works if it says clearly what has been left out.
+
+## Build only with real parts
+
+A general code generator will happily invent a component. I work on an in-browser agent that can only use the design system’s real React components, with checks before anything is shown. It generates single screens and flows of several screens today.
+
+The limit is deliberate. When the system lacks a part, the agent can’t paper over the gap, so the gap becomes visible to the people who can fill it.
+
+## Let designers try the model themselves
+
+Designers who wanted to try an idea with a language model had to file an engineering ticket first. Every experiment waited in the same queue as real work. I built an SDK, a playground and an API server so they could test a prompt directly.
+
+A Figma plugin sits on top. I handed its code to engineering and kept its design and research, including how its findings are presented.
+
+| Part | Who looks after it now |
+| --- | --- |
+| SDK, playground and API server | I built them |
+| Plugin code | Engineering, after a handover from me |
+| Plugin experience and research | Me |
+| MCP audit and specification | Me |
+
+What I learned: a score on its own is a verdict. It becomes useful when each finding says what is wrong, why it matters and what to do instead.
+
+## What I don’t know yet
+
+One pattern shows that the structure works. It doesn’t show that it generalises. The test I want to run gives an agent the same tasks twice, once with the full documentation and once in parts, and counts missed requirements as well as text loaded.
+
+I’m building the public version of that kind of test in [ds-bench](/work/ds-bench-de).

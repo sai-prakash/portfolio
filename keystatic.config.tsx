@@ -58,7 +58,19 @@ const components = {
       height: fields.integer({ label: 'Height in pixels', defaultValue: 480 }),
     },
   }),
-  ReviewFlow: block({ label: 'Document review lifecycle', schema: {} }),
+  Diagram: block({
+    label: 'Flow diagram',
+    schema: { name: fields.select({ label: 'Diagram', options: ['promptforge', 'liquidity', 'checks'].map((v) => ({ label: v, value: v })), defaultValue: 'promptforge' }) },
+  }),
+  Decision: wrapper({
+    label: 'Decision',
+    schema: {
+      area: fields.text({ label: 'Area', description: 'Design, Engineering or AI' }),
+      title: fields.text({ label: 'What was decided' }),
+      instead: fields.text({ label: 'The simpler option' }),
+      cost: fields.text({ label: 'What it costs' }),
+    },
+  }),
   BeforeAfter: block({
     label: 'Before / after',
     schema: {
@@ -153,6 +165,8 @@ export default config({
         }),
         metric: fields.text({ label: 'Headline number', description: 'e.g. 83%' }),
         metricLabel: fields.text({ label: 'What the number means' }),
+        hero: fields.select({ label: 'Demo at the top', options: [{ label: 'None', value: '' }, ...Object.entries(DEMOS).map(([value, d]) => ({ label: d.label, value }))], defaultValue: '' }),
+        heroCaption: fields.text({ label: 'Caption under that demo' }),
         order: fields.integer({ label: 'Order on the work page', defaultValue: 10 }),
         status,
         track,
