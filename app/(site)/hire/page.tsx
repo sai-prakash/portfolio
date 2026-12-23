@@ -28,7 +28,7 @@ export default function Hire() {
       <dl className="facts" style={{ maxWidth: '48rem', marginTop: '1.2rem' }}>
         <dt>AI products</dt><dd>I built a workflow for checking an extracted value against a source document and mentored two engineers on PromptForge. <Link href="/work/promptforge">Try the review flow</Link>.</dd>
         <dt>Design systems</dt><dd>I build component specifications, an MCP server and checks for generated UI. <Link href="/playground#method">Inspect the public test cases</Link>.</dd>
-        <dt>Team ownership</dt><dd>I built the SDK, API and playground designers used to try internal models. When engineering took over the plugin code, I kept ownership of its research and interaction design. <Link href="/work/designer-model-access">Read about the handover</Link>.</dd>
+        <dt>Team ownership</dt><dd>I built the SDK, API and playground designers used to try internal models. When engineering took over the plugin code, I kept ownership of its research and interaction design. <Link href="/work/design-systems-for-agents#let-designers-try-the-model-themselves">Read about the handover</Link>.</dd>
       </dl>
       <h2 style={{marginTop:'3rem'}}>Selected work</h2>
       <ProjectList work={getWork().slice(0,4)}/>

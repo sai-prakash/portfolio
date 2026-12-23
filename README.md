@@ -1,4 +1,4 @@
-# saiprakash.design
+# sai-prakash.vercel.app
 
 Portfolio, writing and live demos for Sai Prakash. Next.js on Vercel, content in this repo, edited with Keystatic, with a small language model that runs in the visitor's browser.
 
@@ -10,7 +10,7 @@ npm run dev          # http://localhost:3000, editor at http://localhost:3000/ke
 npm run build        # builds the search index, then the site
 ```
 
-Drafts show in development and on Vercel preview deployments (set `SHOW_DRAFTS=1` for the Preview environment only). Production shows only `status: published`.
+Drafts are visible in local development only. Preview and production builds show only `status: published`. On Node 24 use `npm test`, then `npm run build` and `npm run verify:release` to check the generated routes, search index and CV.
 
 ## How it's put together
 
@@ -29,17 +29,16 @@ Drafts show in development and on Vercel preview deployments (set `SHOW_DRAFTS=1
 
 1. Import `sai-prakash/portfolio` in Vercel. Framework: Next.js. No other settings needed.
 2. Environment variables:
-   - Production: `NEXT_PUBLIC_SITE_URL=https://saiprakash.design`
-   - Preview: `SHOW_DRAFTS=1`
+   - Production: `NEXT_PUBLIC_SITE_URL=https://sai-prakash.vercel.app`
 3. In the project, turn on **Analytics** and **Speed Insights**.
-4. Add the domain `saiprakash.design`.
+4. Verify the production alias and canonical URLs.
 
 ## Turn on the web editor in production
 
 1. Run `npm run dev` and open `http://localhost:3000/keystatic` with `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` in `.env.local`.
 2. Follow Keystatic's prompt to create the GitHub app. It writes `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` into `.env.local`.
 3. Copy those four plus `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` into Vercel's Production environment.
-4. Edit at `https://saiprakash.design/keystatic`. Every save is a commit; Vercel redeploys.
+4. Edit at `https://sai-prakash.vercel.app/keystatic`. Every save is a commit; Vercel redeploys.
 
 ## Add a live demo
 
@@ -48,12 +47,8 @@ Drafts show in development and on Vercel preview deployments (set `SHOW_DRAFTS=1
 3. Add `'my-demo': dynamic(() => import('./MyDemo'))` to `DemoRenderer.tsx`.
 4. It appears in the editor's "Live demo" menu.
 
-## Content plan
+## Before publishing
 
-See `content/PLAN.md`: 50 articles across seven clusters, 12 drafted.
-
-## Before going public
-
-- Read every draft and case study; resolve every `EditorNote`.
-- Clear bank work with compliance. Keep the design system checks at the level of outcomes while the patent publication freeze is on.
-- Decide whether the "open to Europe" lines stay while you're employed.
+- Every number, title and date must have a source Sai has confirmed.
+- Product screens are recreated with sample data and labelled as such.
+- `npm run build` and the tests pass, and the preview has been checked on a phone.

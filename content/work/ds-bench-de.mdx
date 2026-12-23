@@ -1,32 +1,50 @@
 ---
-title: ds-bench-de
-headline: How agent-ready are Germany's public design systems?
-description: An open-source benchmark that tests public design systems, including SAP UI5, Siemens iX and Telekom Scale, on how well coding agents can build with them.
+title: ds-bench
+headline: Do the docs help the agent?
+description: An open-source benchmark that asks whether documentation and MCP servers change what coding agents build with public design systems. Germany comes first.
 org: Open source
 role: Author
-period: 2026
+period: '2026'
 state: oss
 metric: ''
 metricLabel: ''
-order: 7
+order: 5
 status: published
 track: both
 ---
 
-<EditorNote>
-Update with the first results and a link to the leaderboard once it's live. Until then, keep the claims to the method.
-</EditorNote>
+<Callout tone="note">
+**Current status.** The evaluation pipeline has run on prepared examples, including a sign-in task. Model generation remains unmeasured. [Check the recorded scope on GitHub](https://github.com/sai-prakash/ds-bench-de/blob/main/STATUS.md).
+</Callout>
 
-## Why
+## The question
 
-Every design system team now has a new user: the coding agent. Some systems are much easier for agents to use correctly than others, and almost nobody measures it.
+Design system teams have a new user, the coding agent. They write guides for it and ship MCP servers for it. What I can’t find is public evidence that any of this changes what agents build.
 
-## What it does
+I plan to compare the same task under three conditions.
 
-ds-bench-de gives the same set of UI tasks to coding agents working with different public design systems, then grades the output with automated checks: did the agent use the system's components, its tokens, accessible markup? The planned comparison separates component adherence from task completion. No comparative results are reported here.
+1. **Nothing extra.** Just the task and the name of the design system.
+2. **With the docs.** The most relevant pages of the system’s public documentation.
+3. **With the system’s own tools.** Its MCP server, where one exists.
 
-## Systems in scope
+## What I plan to measure
 
-SAP UI5, Siemens iX and Telekom Scale to start, all public design systems from German companies.
+- Does the code build?
+- Does it use the system’s real components, or invent some?
+- Do colours and spacing come from tokens?
+- Does the result work in a browser, with a keyboard and with labels?
 
-[See the repository on GitHub](https://github.com/sai-prakash/ds-bench-de)
+A separate reviewer model can judge visual quality, but its marks stay apart from the measured ones until they have been compared with human ratings.
+
+## Why Germany first
+
+SAP, Siemens, Deutsche Telekom, Deutsche Bahn and Porsche all publish their design systems. That is an unusual amount of good public material in one place. I also spent ten years at SAP, so I know one of them from the inside.
+
+## How I plan to keep it honest
+
+- Run each setup five times and show variation across runs.
+- Publish the failed runs alongside the successful ones.
+- Write down the analysis before running models.
+- If the docs turn out to make no difference, that is the headline.
+
+[Follow the repository on GitHub](https://github.com/sai-prakash/ds-bench-de)

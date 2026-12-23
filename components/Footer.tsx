@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { site } from '@/lib/site';
 import TrackLink from './TrackLink';
-import EggCount from './EggCount';
 
 export default function Footer() {
   return (
@@ -18,8 +17,8 @@ export default function Footer() {
           <TrackLink className="btn ghost" href={site.github} event="cta_github" data={{ where: 'footer' }}>GitHub</TrackLink>
         </div>
         </div>
-        <EggCount />
         <ul className="footer-links">
+          <li><Link href="/hire">Hiring summary</Link></li>
           <li><Link href="/cv">CV</Link></li>
           <li><Link href="/system">Design system</Link></li>
           <li><Link href="/accessibility">Accessibility</Link></li>

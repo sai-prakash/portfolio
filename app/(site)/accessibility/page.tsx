@@ -11,14 +11,14 @@ export const metadata: Metadata = {
 };
 
 const items = [
-  ['Works without a mouse', 'Every control, including the demos and the playground, can be reached and used with a keyboard, in reading order.', '2.1.1 · 2.4.3'],
+  ['Works without a mouse', 'Try Tab to move between controls and Enter to activate the approval button in the playground.', '2.1.1 · 2.4.3'],
   ['Skip link and landmarks', 'The first Tab reaches "Skip to content". Header, navigation, main content and footer are marked up as such.', '2.4.1'],
-  ['Focus you can always see', 'A clear focus ring on every control.', '2.4.7'],
-  ['Contrast, measured', 'Every text colour meets 4.5:1 against its background, in light and dark themes. The audit below measures it live.', '1.4.3'],
-  ['Never colour alone', 'Check results and statuses say Pass, Fail or a word like Draft, so nothing depends on seeing red or green.', '1.4.1'],
+  ['Visible focus', 'A clear focus ring on every control.', '2.4.7'],
+  ['Contrast, measured', 'The target for normal text is 4.5:1 against its background. The audit below samples this page in the active theme.', '1.4.3'],
+  ['Colour and text', 'Check results and statuses say Pass, Fail or a word like Draft, so nothing depends on seeing red or green.', '1.4.1'],
   ['Text that grows', 'Type is set in rem and the layout reflows to one column instead of scrolling sideways.', '1.4.4 · 1.4.10'],
-  ['No dragging required', 'The two-readers seam is a slider you can move with arrow keys.', '2.5.7'],
-  ['Motion and sound on your terms', 'Nothing plays sound on its own; the headline is silent until you turn sound on. If you ask for reduced motion, nothing moves on its own.', '2.2.2 · 2.3.3'],
+  ['No dragging required', 'The payment form uses checkboxes that can be changed with Space.', '2.5.7'],
+  ['Motion and sound on your terms', 'The musical headline in the playground starts muted. The site respects reduced motion preferences.', '2.2.2 · 2.3.3'],
   ['Names, roles and labels', 'Every control has a name, every field a label, every toggle a state.', '4.1.2 · 3.3.2'],
 ];
 
@@ -35,7 +35,7 @@ export default function AccessibilityPage() {
         </ul>
         <div className="aside-sticky">
           <SelfAudit />
-          <p className="small muted">Known limits: the in-browser model needs WebGPU; without it, the guide quotes passages and the playground shows sample runs. Found a problem? Email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <p className="small muted">The local model needs WebGPU. Without it, the guide quotes passages and the playground uses prepared examples. Found a problem? Email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
           {getPost('accessibility-is-a-design-system-feature') && (
             <p className="small"><Link href="/writing/accessibility-is-a-design-system-feature">Why accessibility belongs in the design system</Link></p>
           )}

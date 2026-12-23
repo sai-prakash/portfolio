@@ -1,4 +1,4 @@
-// The playground's tiny design system, the checks that grade agent output, and recorded runs
+// The playground's tiny design system, the checks that grade agent output, and prepared examples
 // for browsers without WebGPU. Kept dependency-free so it can be unit-tested or reused.
 
 export type UINode = { type: string; props?: Record<string, unknown>; children?: UINode[] | string };
@@ -85,7 +85,7 @@ export function parseUI(text: string): UINode | null {
   }
 }
 
-// Recorded examples for browsers without WebGPU. Written to show the loop, graded live by the same checks.
+// Prepared examples for browsers without WebGPU. Written to show the loop, graded live by the same checks.
 export const PRESETS: { prompt: string; attempts: UINode[] }[] = [
   {
     prompt: 'A card to approve a payment, with a reference field',

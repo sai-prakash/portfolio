@@ -1,54 +1,68 @@
 ---
 title: PromptForge
-headline: From 90 to 20 minutes per document
-description: I built a document extraction and review platform for commercial banking. A reviewer can trace each proposed value to the page it came from, correct it and decide what enters the reference dataset.
+headline: Where did the AI get that number?
+description: A document review platform for commercial banking. The model proposes each value and shows the passage it came from. A person checks it before it becomes reference data.
 org: JPMorgan Chase
-role: Product design and implementation of the extraction, review and evaluation workflow
+role: Designed and built the extraction, review and evaluation workflow. Mentored two engineers on the project.
 period: ''
 state: production
-metric: 78%
-metricLabel: less processing time per document
+metric: ''
+metricLabel: ''
+hero: workbench
+heroCaption: Try it. Five fields from a fictional agreement. One suggestion is wrong, one has no answer and one page has not been read yet. Recreated for this site with sample data.
 order: 1
 status: published
 track: both
 ---
 
-## The cost of checking an answer
+## A plausible answer to the wrong question
 
-A model can pull the right number from the wrong clause. If the reviewer has to search the entire document to spot that mistake, the model has saved very little work.
+A model can pull the right kind of number from the wrong clause. In the example above, the agreement says to keep records for 60 days. Payment is due in 30. Both numbers are in the document, so finding a match is a poor test of correctness.
 
-I made the unit of review a single proposed value, paired with its source. The specialist can accept it, change it or leave it unresolved. That last choice matters when the document itself is ambiguous.
+If a reviewer has to search the whole document to notice that, the model has saved very little work. And the stakes are higher than one form. The commercial bank uses these records to test other systems, so a wrong value that slips through becomes the thing other work is measured against.
 
-<Demo name="review-sample" caption="Interactive reconstruction using a fictional clause. Try accepting the suggestion before correcting it." />
+I started with the decision a reviewer has to make before accepting a value.
 
-## How a suggestion becomes a reference record
+## Three decisions
 
-I had to draw a boundary between a model suggestion and a verified answer. I kept the suggestion available after correction so the two could be compared.
+<Decision area="Design" title="Put the evidence beside the answer" instead="A list of answers to compare with the PDF in another window." cost="Every value has to carry its location, so the position of the text matters from the first step.">
 
-<ReviewFlow />
+The unit of review is one proposed value next to the passage it came from. A reviewer can start there and open the surrounding context when a term is ambiguous.
 
-The alternative was an editable form prefilled with extracted values. That would be simpler to build. But overwriting a wrong answer would erase the distinction between what the model proposed and what the reviewer decided.
+This also makes a wrong answer easier to diagnose. If the highlight sits on the wrong clause, I would inspect retrieval first. If it sits on the right clause and the value is still wrong, I would check extraction and parsing. The highlight alone cannot identify the cause.
 
-## What happens if page 47 fails?
+</Decision>
 
-Consider a 100-page scan that runs out of memory during text recognition. Retrying the whole document repeats work. Processing pages separately bounds the work per job, but it creates a new design problem. The interface must distinguish a missing clause from a page that has yet to finish.
+<Decision area="AI" title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
 
-In this example, I would show “99 pages ready, 1 awaiting retry” and let reviewers inspect completed pages. I would hold back any document-wide conclusion until every required page had a result. A retry should replace that page’s output without duplicating existing decisions.
+A person can accept, correct or reject the suggestion. The third choice matters more than it looks.
 
-This is an illustrative failure scenario. The document size and page number are fictional.
+Some documents are ambiguous. “Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact. In the example, a rejected field stays open instead.
 
-## Why corrections matter to engineering
+</Decision>
 
-Imagine the model extracts 60 days instead of 30. There are two different problems to investigate. If the source points at the retention clause, the system selected the wrong evidence. If the source points at the payment clause, the extraction itself needs attention.
+<Decision area="Engineering" title="Keep the wrong answer after it is fixed" instead="An editable form that overwrites the suggestion." cost="Two values to store and explain for every corrected field.">
 
-For a new prompt version, I would run both versions on the same held-out documents, compare field-level errors and inspect the regressions by source. Corrections used to tune a prompt should stay out of that comparison.
+A correction is saved next to the original suggestion. Overwriting would be simpler. It would also erase the only record of where the model fails.
 
-## What changed for the bank
+</Decision>
 
-The commercial bank uses PromptForge to create and verify reference records for testing other systems. A reviewer’s decision has a second use beyond the document in front of them.
+<Diagram name="promptforge" />
 
-<BeforeAfter label="Reported processing time per document" before="90" after="20" unit="min" />
+## A missing page is not a missing clause
 
-The reported figures compare approximate processing times for one document. The 78% is the rounded change from that baseline. It measures time. Establishing accuracy would require a separate comparison against reviewed answers.
+Long scans fail in the middle. If page 6 of a document could not be read, “no governing law found” is a false statement. The honest one is “page 6 is still waiting”.
 
-[See how I designed review for liquidity specialists](/work/liquidity-co-pilot)
+That is why the example holds one field back until its page arrives, and why retrying the page leaves your other decisions alone. The page is fictional. The distinction is one I think every document tool should draw.
+
+## How I would test a new prompt
+
+Corrections are tempting test data. They are also biased, because they only cover documents people have already struggled with. Any correction used to tune a prompt has to stay out of the test for that prompt.
+
+I would run the old and new versions on the same held-out documents and compare them field by field. Then I would read the regressions before the average. A prompt that gains two points overall and starts misreading payment terms is not an improvement.
+
+## What changed for the team
+
+The commercial bank uses PromptForge to create and verify reference records. The reviewer’s correction serves two purposes. It gives the team a checked answer for the next evaluation and preserves the original error for investigation.
+
+[See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)

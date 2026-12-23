@@ -1,8 +1,8 @@
 ---
-title: 'Measure the agent, not the demo: grading AI-generated UI'
-description: Demos of AI-generated UI always look good. How to grade agent output with automated checks so you know whether a new model, prompt or doc change actually helped.
-publishedAt: 2026-11-24
-status: draft
+title: 'Measure the agent, not the demo'
+description: A working demo can hide a broken task. Here is how to grade the output with automated checks, and the mistake that makes a perfect score meaningless.
+publishedAt: 2026-12-24
+status: published
 track: both
 tags:
   - Evaluation
@@ -10,60 +10,63 @@ tags:
   - Design systems
 ---
 
-Every demo of an agent building UI looks good. The screenshot is clean, the presenter is pleased, and nobody opens the code. Then the same agent runs on a real backlog for a month, and the design system team spends its time cleaning up.
+An agent can build a convincing interface with a missing action. The screenshot is clean, the presenter is pleased and nobody opens the code.
 
-The gap between the demo and the month is a measurement problem. If you can't score what the agent produces, you can't tell whether anything you change, a model, a prompt, your docs, makes it better.
+Then someone changes the model, the prompt or the documentation, and asks a fair question: is it better now? Without a measurement, the honest answer is “it felt better”.
 
-## Start with checks, not opinions
+Here is how I would build that measurement, starting with the mistake that is easiest to make.
 
-The first instinct is to have people rate the output. That's slow, inconsistent, and doesn't scale to the hundreds of runs you need to compare two setups. Most of what matters in UI code can be checked automatically:
+## A perfect score on a broken form
 
-- Does it use the system's components, or invent its own?
-- Do colours, spacing and type come from tokens, or are they hard-coded?
-- Does every field have a label? Can every control be reached with a keyboard?
-- Is there at most one primary action? Do the headings follow a sensible order?
-- Do buttons say what they do?
+This payment form passes six design system checks out of six.
 
-<Demo name="checks-compare" caption="Four checks are enough to separate an agent that guessed from one that used the system." />
+<Demo name="payment-lab" caption="Switch the two controls on and off and watch which score moves." />
 
-None of these require taste. They require the rules to be written down precisely, which is a good discipline anyway.
+It has no reference field and no Approve button. Nobody can use it. The checks still pass, because every one of them asks about things that are on the screen. “Every field has a label” is true when there are no fields.
 
-## Build a small, fixed task set
+So there are two questions, and they need two scores:
 
-You need the same tasks every time, or comparisons mean nothing. Twenty to fifty tasks is enough to start, chosen to cover what your teams actually build: a form, a table with filters, an empty state, an error state, a settings page. Write each as the kind of prompt a developer would really type, not a carefully engineered one.
+1. **Does it follow the system?** The same rules for every screen.
+2. **Does it do the job?** What this particular task needs.
 
-Run every task several times. Agents aren't deterministic, and one lucky run tells you little.
+Pool the eight checks and the form passes six, or 75%. Give each category equal weight and the average is 50%. Either hides the useful result. The form meets zero of two task requirements.
 
-## Grade in layers
+## What to check automatically
 
-Not every check is equally important, and not every failure is equally cheap to find. I think about grading in layers, from fastest to slowest:
+Most of the first question needs no opinion at all:
 
-1. **Does it parse and render at all?**
-2. **Static checks** on the code: components, tokens, props.
-3. **Accessibility checks** on the rendered result.
-4. **Visual comparison** against what the system's components look like.
-5. **Human review** of a sample, for the things checks can't see yet.
+- Does the code use real components, or invent its own?
+- Do colours, spacing and type come from tokens?
+- Does every field have a label a screen reader can find?
+- Can every control be reached with a keyboard?
+- Is there at most one primary action, and do headings go in order?
 
-Most of the signal comes from the first three, which run in seconds. Save human review for calibrating the checks, not replacing them.
+The second question needs a short list per task. For a payment form: a reference field, an approve action, a way to say no. Writing that list takes a few minutes. It is also the first moment many teams discover they disagree about what the screen is for.
 
-## Report one number, keep the detail
+## Use the same tasks every time
 
-Leaders want one number: is it getting better? Engineers want to know why. Give both. A pass rate across all checks and tasks goes on the slide; the per-check breakdown goes in the report, because "token usage went up, labels went down" tells you exactly what to fix next.
+Comparisons only mean something if the tasks stay still. Pick a small set that looks like real work: a form, a table with filters, an empty state, an error, a settings page. Write each prompt the way a busy developer would type it.
 
-## What changes when you measure
+Run each task several times. Agents give different answers to the same question, and one lucky run tells you very little.
 
-Three things happened when we started grading agent output on our design system work.
+## Go from cheap to expensive
 
-First, arguments got shorter. "The new prompt is better" became a number we could check.
+Some checks take milliseconds and some take a person’s morning. Run them in that order:
 
-Second, documentation work got prioritised by impact. When the checks showed agents kept failing on one pattern, that pattern's docs went to the top of the list.
+1. Does it build and render?
+2. Does the code follow the rules?
+3. Does the page work in a browser, with a keyboard?
+4. Does it look right next to the real components?
+5. What does a person think of a sample?
 
-Third, we could say no to shiny things. A new model that demos beautifully but scores lower on our tasks doesn't get adopted.
+If step one fails, nobody needs to spend time on step five.
 
-<EditorNote>
-Add one cleared example from the MDS checks work: a change that the numbers proved helped (or didn't).
-</EditorNote>
+## Test the checks too
 
-## Try it
+A check is code, and code has bugs. Keep one screen you know is right and a few you know are wrong, and run them through the checks whenever a rule changes. If the broken payment form ever scores two passes out of two, you want to hear it from a test and not from a customer.
 
-The [playground](/playground) on this site runs a small model in your browser, builds UI from a tiny design system, and grades it with six checks. Feed the failures back and watch the score move. It's a toy, but it's the same loop.
+## What to report
+
+Leaders ask whether it is getting better. Engineers ask why. Give the first group one line per question, never one blended number. Give the second group the list, because “tokens went up, labels went down” tells them what to do next.
+
+You can try the same loop in the [playground](/playground), with a small model running in your own browser. The longer story is in [the case study](/work/design-system-checks).

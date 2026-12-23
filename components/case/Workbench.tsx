@@ -1,0 +1,125 @@
+'use client';
+import { useRef, useState } from 'react';
+
+/* A reviewer's workbench on a fictional agreement. One suggestion cites the wrong clause,
+   one field has no answer in the text, and one page has not been read yet. */
+
+type Passage = { id: string; text: string; value?: string };
+type Page = { n: number; title: string; body: (string | Passage)[][] };
+
+const PAGES: Page[] = [
+  { n: 1, title: 'Parties', body: [['This supply agreement is made between ', { id: 'supplier', text: 'Calder Retail Ltd' }, ' (the supplier) and Northfold Foods (the buyer).'], ['It covers the goods listed in Schedule A and replaces all earlier terms.']] },
+  { n: 4, title: 'Payment and records', body: [['4.1  The supplier sends one invoice per delivery.'], ['4.2  Payment falls due within ', { id: 'pay30', text: '30 days of receipt', value: '30 days' }, ' of a valid invoice.'], ['4.3  The supplier keeps a delivery record for ', { id: 'keep60', text: '60 days', value: '60 days' }, ' and shares it on request.']] },
+  { n: 5, title: 'Liability and renewal', body: [['5.1  Neither party is liable for more than ', { id: 'cap', text: '€2,000,000' }, ' in any contract year.'], ['5.2  Either party may decline renewal by giving ', { id: 'notice', text: 'reasonable notice' }, ' before the term ends.']] },
+  { n: 6, title: 'General', body: [['6.1  This agreement is governed by ', { id: 'law', text: 'the laws of England and Wales' }, '.'], ['6.2  Changes to this agreement must be made in writing.']] },
+];
+
+type Field = { id: string; name: string; page: number; cite?: string; value: string | null };
+const FIELDS: Field[] = [
+  { id: 'supplier', name: 'Supplier', page: 1, cite: 'supplier', value: 'Calder Retail Ltd' },
+  { id: 'term', name: 'Payment term', page: 4, cite: 'keep60', value: '60 days' },
+  { id: 'cap', name: 'Liability cap', page: 5, cite: 'cap', value: '€2,000,000' },
+  { id: 'notice', name: 'Renewal notice', page: 5, cite: 'notice', value: null },
+  { id: 'law', name: 'Governing law', page: 6, cite: 'law', value: 'England and Wales' },
+];
+
+type Decision = { kind: 'approved' | 'corrected' | 'unresolved'; value: string | null };
+
+export default function Workbench() {
+  const [active, setActive] = useState('term');
+  const [done, setDone] = useState<Record<string, Decision>>({});
+  const [read6, setRead6] = useState(false);
+  const [say, setSay] = useState('Start with the payment term. Does the highlighted passage support it?');
+
+  // The pressed button disappears after a decision, so move focus to the message that explains it.
+  const sayRef = useRef<HTMLParagraphElement>(null);
+  const land = () => sayRef.current?.focus();
+
+  const field = FIELDS.find((f) => f.id === active)!;
+  const waiting = field.id === 'law' && !read6;
+  const decision = done[active];
+  const page = PAGES.find((p) => p.n === field.page)!;
+  const cite = decision?.kind === 'corrected' ? 'pay30' : field.cite;
+  const count = Object.keys(done).length;
+  const wrong = done.term?.kind === 'approved';
+  const finished = count === FIELDS.length;
+
+  function open(id: string) {
+    setActive(id);
+    setSay(
+      id === 'law' && !read6 ? 'Page 6 has not been read yet. That is different from a clause that does not exist.'
+        : id === 'notice' && !done.notice ? 'The model found the clause but no number. The text really does not say.'
+        : id === 'term' && !done.term ? 'Does the highlighted passage support this value?' : '',
+    );
+  }
+  function decide(d: Decision, message: string) {
+    setDone({ ...done, [active]: d });
+    setSay(message);
+    land();
+  }
+  function undo() {
+    const { [active]: _, ...rest } = done;
+    setDone(rest);
+    setSay('Decision undone.');
+    land();
+  }
+  function reset() { setDone({}); setRead6(false); setActive('term'); setSay('Reset. Start with the payment term.'); land(); }
+
+  return (
+    <div className="wb">
+      <div className="wb-doc">
+        <div className="wb-pages" role="group" aria-label="Pages of the agreement">
+          {PAGES.map((p) => {
+            const pending = p.n === 6 && !read6;
+            return <button key={p.n} type="button" aria-pressed={page.n === p.n} className={pending ? 'pending' : ''}
+              onClick={() => open(p.n === 5 ? 'cap' : FIELDS.find((f) => f.page === p.n)!.id)}>
+              Page {p.n}{pending ? <small>not read</small> : null}</button>;
+          })}
+        </div>
+        <div className="wb-sheet">
+          <p className="wb-sheet-title">{page.title}</p>
+          {waiting ? (
+            <div className="wb-unread">
+              <p>Text recognition failed on this page.</p>
+              <button type="button" className="cbtn" onClick={() => { setRead6(true); setSay('Page 6 is in. Only that page ran again, and your other decisions are untouched.'); land(); }}>Retry page 6</button>
+            </div>
+          ) : page.body.map((para, i) => (
+            <p key={i}>{para.map((part, j) => typeof part === 'string' ? part : part.id === cite && !(part.id === 'keep60' && active !== 'term')
+              ? <mark key={j}>{part.text}</mark>
+              : part.value && active === 'term' && !decision
+                ? <button key={j} type="button" className="wb-pick" onClick={() => decide({ kind: 'corrected', value: part.value! }, 'Corrected to 30 days, now linked to clause 4.2. The model’s 60 days stays on record beside it.')}>{part.text}</button>
+                : <span key={j}>{part.text}</span>)}</p>
+          ))}
+        </div>
+      </div>
+
+      <div className="wb-side">
+        <ul className="wb-fields" aria-label="Extracted fields">
+          {FIELDS.map((f) => {
+            const d = done[f.id];
+            const pending = f.id === 'law' && !read6;
+            const bad = f.id === 'term' && wrong;
+            const state = d ? (bad ? 'Approved, but wrong' : d.kind === 'approved' ? 'Approved' : d.kind === 'corrected' ? 'Corrected' : 'Left open') : pending ? 'Waiting for page 6' : 'To review';
+            return <li key={f.id}><button type="button" aria-pressed={active === f.id} data-state={bad ? 'bad' : d?.kind ?? (pending ? 'pending' : 'open')} onClick={() => open(f.id)}>
+              <span className="wb-name">{f.name}</span>
+              <span className="wb-value">{pending ? '…' : d?.kind === 'corrected' ? <><s>{f.value}</s> {d.value}</> : f.value ?? 'No value found'}</span>
+              <span className="wb-state">{state}</span>
+            </button></li>;
+          })}
+        </ul>
+        <div className="wb-act">
+          {!waiting && !decision && <>
+            {field.value && <button type="button" className="cbtn solid" onClick={() => decide({ kind: 'approved', value: field.value }, active === 'term'
+              ? 'You approved 60 days. Read the passage again: it is about delivery records. A wrong value has just become reference data.' : `${field.name} approved.`)}>Approve</button>}
+            {active === 'term' && <span className="wb-tip">or click a better passage on the page</span>}
+            <button type="button" className="cbtn" onClick={() => decide({ kind: 'unresolved', value: null }, `${field.name} stays open. It is kept out of the reference data instead of becoming a guess.`)}>Reject, leave open</button>
+          </>}
+          {decision && <button type="button" className="cbtn" onClick={undo}>Undo</button>}
+          {count > 0 && <button type="button" className="cbtn quiet" onClick={reset}>Reset all</button>}
+        </div>
+        <p className="wb-say" role="status" ref={sayRef} tabIndex={-1}>{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${Object.values(done).filter((d) => d.kind !== 'unresolved').length} verified values go into the reference data.`) : say}</p>
+        <div className="wb-tally"><span>Reviewed</span><strong>{count} of {FIELDS.length}</strong></div>
+      </div>
+    </div>
+  );
+}

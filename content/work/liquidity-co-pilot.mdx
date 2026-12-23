@@ -1,40 +1,50 @@
 ---
 title: Liquidity Co-Pilot
-headline: How much evidence belongs beside an AI answer?
-description: I led the research and interaction design for a liquidity review assistant. We moved from autofill to a review flow where the specialist can inspect the source before deciding.
+headline: Which amendment changes the answer?
+description: An AI assistant for a recurring liquidity task. It gathers the material and drafts an answer. The specialist can open the source, disagree and decide.
 org: JPMorgan Chase
-role: Lead product designer working with two product managers, three data scientists and two engineers
+role: Research and interaction design
 period: ''
 state: shipped
-metric: 83%
-metricLabel: less time on the task
-order: 4
+metric: ''
+metricLabel: ''
+hero: clause-trail
+heroCaption: Try it. Switch a document off and watch the answer, its source and its reasoning change. Fictional documents, recreated for this site.
+order: 3
 status: published
 track: both
 ---
 
-## Two people doing the same job
+## Why a specialist might repeat the work
 
-A specialist reviewing an amendment might need to trace a clause back to the original agreement. Experienced analysts wanted to check that trail themselves. Newer analysts worried they might miss a detail among dozens of pages.
+A specialist reviewing a change to an agreement has to reconcile the original terms with later amendments. The assistant can gather those documents and draft an answer. The person signing off still has to know which version applies.
 
-I led the initial research and designed the interaction model. The question was how much of that trail to show before someone asked for it.
+I led the interaction design. My question was how to let a specialist challenge one assumption without reconstructing the whole answer.
 
-## What changed across prototypes
+## Three decisions
 
-**First, we tried autofill.** The proposal was fast to read. Experienced analysts still wanted to verify how it had been derived, so the filled fields left the hardest part of their work intact.
+<Decision area="Design" title="Make it easy to disagree" instead="A confident answer with an Accept button." cost="The assistant has to expose its reasoning, including the parts that look weak.">
 
-**Then we exposed the evidence together.** The dashboard addressed the request for transparency. It also forced newer users to work out which details were relevant before they could start reviewing.
+A signature can change which document governs the decision. I wanted that dependency to be visible. In the example above, the question “what if that amendment isn’t signed?” takes one click.
 
-**I moved the evidence next to the decision.** The assistant gathered information and proposed an answer. The specialist could inspect the supporting material for that answer, then decide whether to accept it. We kept the human responsible for the final judgement.
+</Decision>
 
-<Demo name="evidence-choices" caption="Three ways to present one fictional amendment. Switch views and look for what changed." />
+<Decision area="AI" title="The model prepares, the human approves" instead="Letting high-confidence answers through on their own." cost="Even a routine answer still takes review time.">
 
-## What we measured
+The assistant gathers and drafts. It does not decide. The interface separates a proposal from the specialist’s decision.
 
-<Demo name="time-saved" caption="Move between the two reported times. Intermediate values illustrate the difference." />
+</Decision>
 
-The team reported about 218 minutes before and 37 minutes after the change. This comparison covers the task as a whole. It cannot isolate the contribution of the interaction design from the automation behind it.
+<Decision area="Information" title="Show the evidence when it is asked for" instead="Every document on screen at once." cost="One extra click for people who always want to look.">
 
-## What I carried forward
+More evidence is not the same as more trust. Showing everything moves the work of finding the relevant clause back to the reader. Showing nothing asks them to take it on faith. Try comparing the three views.
 
-I now ask how someone would challenge a proposed answer before drawing the acceptance flow. In [PromptForge](/work/promptforge), that question led to a direct link from an extracted field to its source.
+<Demo name="evidence-choices" caption="One fictional amendment, presented three ways." />
+
+</Decision>
+
+<Diagram name="liquidity" />
+
+## What I took into the next project
+
+I now ask how someone would challenge an answer before I draw the button that accepts it. In [PromptForge](/work/promptforge), that question became the link between every value and its source.

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getWork, getPosts } from '@/lib/content';
 import { PostList } from '@/components/Cards';
 import WorkIndex from '@/components/WorkIndex';
+import { TrailArt } from '@/components/case/Art';
 import ApprovalProbe from '@/components/ApprovalProbe';
 import { DocumentArt, RulesArt } from '@/components/StudyArt';
 
@@ -36,11 +37,18 @@ export default function Home() {
           <p>I turned component guidance into rules a coding agent could use, then built a way to check what it produced.</p>
           <span className="under">Explore the evaluation</span>
         </Link>
+        <Link className="feature" href="/work/liquidity-co-pilot">
+          <TrailArt />
+          <span className="eyeline">03 / Liquidity Co-Pilot · Shipped</span>
+          <h3>Which amendment changes the answer?</h3>
+          <p>I designed a way for a specialist to check the source of a proposed answer before signing off.</p>
+          <span className="under">Trace the evidence</span>
+        </Link>
       </div>
     </section>
     <section className="wrap stories">
-      <h2>How teams used the tools</h2>
-      <WorkIndex work={work.filter(c => ['designer-model-access', 'liquidity-co-pilot'].includes(c.slug))}/>
+      <h2>Design systems and open source</h2>
+      <WorkIndex work={work.filter(c => ['design-systems-for-agents', 'ds-bench-de'].includes(c.slug))}/>
       <p><Link href="/hire">Read the hiring summary</Link></p>
     </section>
     {posts.length > 0 && <section className="wrap stories"><h2>Writing</h2><PostList posts={posts}/><Link href="/writing">All writing</Link></section>}

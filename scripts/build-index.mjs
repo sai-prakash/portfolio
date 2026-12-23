@@ -53,7 +53,7 @@ chunk('article', 'posts', '/writing');
 // Facts a recruiter asks about, from content/about.json
 const about = JSON.parse(fs.readFileSync(path.join(root, 'content', 'about.json'), 'utf8'));
 for (const [i, fact] of about.facts.entries()) {
-  out.push({ id: `about#${i}`, kind: 'about', title: 'About Sai', heading: fact.topic, url: '/hire', text: fact.text });
+  out.push({ id: `about#${i}`, kind: 'about', title: 'About Sai', heading: fact.topic, url: '/about', text: fact.text });
 }
 
 fs.mkdirSync(path.join(root, 'public'), { recursive: true });

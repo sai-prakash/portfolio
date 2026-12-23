@@ -1,8 +1,8 @@
 ---
-title: 'LLM document extraction that people trust: lessons from PromptForge'
-description: What it took to turn an LLM extraction tool into the system a bank uses to create and verify golden data, cutting 90 minutes per document to 20.
-publishedAt: 2026-12-15
-status: draft
+title: Design the check, not the extraction
+description: When a model reads documents, the slow part is deciding whether to believe it. Four design choices that make AI extraction quick to check.
+publishedAt: 2026-12-24
+status: published
 track: applied-ai
 tags:
   - LLM
@@ -10,43 +10,40 @@ tags:
   - Applied AI
 ---
 
-PromptForge started as a way to speed up a slow, manual job: reading long financial documents and turning them into structured, verified data. It took about 90 minutes per document. It now takes about 20, and the tool has become the way the commercial bank creates and verifies golden data, the reference records other systems are tested against.
+Getting a language model to pull a payment term out of a contract is a good afternoon’s work. Getting someone to sign their name under it is the hard part.
 
-<BeforeAfter label="Processing time per document" before="90" after="20" unit="min" />
+If a person has to reread the contract to be sure, the model has only added a step. So the interesting design problem sits after the extraction, in the seconds when someone decides whether to believe it.
 
-The model was never the hard part. Trust was. Here's what earned it.
+Try it from the reviewer’s side. One of these five values is wrong.
 
-## Show where every value came from
+<Demo name="workbench" caption="A fictional agreement with a wrong value, an unanswerable question and a page that failed to load." />
 
-An extracted value with no source is a guess the reviewer has to redo. So every value PromptForge proposes points back to the place in the document where it was found. A reviewer can check it in seconds, which is the whole time saving.
+## 1. Show where it came from
 
-If you build one thing into an extraction tool, build this.
+The wrong value above is 60 days, a real number from a real clause about something else. On its own it looks fine. Beside its source, it takes a moment to spot.
 
-## Make correcting faster than doing it by hand
+Two different things have to be right: the value, and the passage it points to. A right value with the wrong source is luck. Treat it as an error.
 
-Reviewers will always find errors. The question is what it costs them. If fixing a wrong value takes longer than typing the right one from scratch, people stop using the tool for exactly the documents where it would help most. Corrections should be one action, in place, with the source still visible.
+## 2. Allow “the document doesn’t say”
 
-## Treat corrections as data
+“Reasonable notice” has no number in it. If the form only accepts an answer, someone will supply one, and it will look just like the values that came from the text.
 
-Every correction is a labelled example: here's what the model said, here's what was right. Captured properly, corrections become the evaluation set that tells you whether a new prompt or model is better, and the examples that make it better. The review step and the improvement loop are the same thing.
+An empty field with a reason is useful information. A tidy guess is a problem that surfaces months later.
 
-## Design for the accountable person
+## 3. Don’t confuse missing with not read
 
-The people reviewing extracted data are accountable for it. The interface has to respect that: the model proposes, the person decides, and the record shows who approved what. Hiding the model's uncertainty to make the product look smarter is the fastest way to lose that audience.
+Long scans fail in places. If page 6 hasn’t been read, “no governing law found” is false. The screen should say which pages are still waiting, and hold back any conclusion that depends on them.
 
-## Measure the boring baseline
+Retrying that page should also leave everything else alone. Nobody trusts a tool that quietly discards twenty minutes of review.
 
-The 90-minute number mattered. We measured how long the job took before anything changed, on real documents, so the improvement was a fact rather than a feeling. That's what turned a promising project into a product.
+## 4. Keep the mistake
 
-<EditorNote>
-Add (if cleared): your role, the number of documents or teams, and one specific design decision you made in the review UI. Keep document types generic.
-</EditorNote>
+When someone fixes a value, save the old one too. The pair shows where the model goes wrong, and it costs one extra column.
 
-## What I'd tell a team starting now
+Then be careful with it. Corrections come from the documents people struggled with, so they are not a fair sample. And a correction you used to improve a prompt can’t also be used to test it.
 
-- Start with the review experience, not the model.
-- Pick a baseline metric and measure it before you build.
-- Store every correction from day one.
-- Ship to the accountable users first and earn your way outward.
+## Measure the boring thing first
 
-Read the [PromptForge case study](/work/promptforge).
+Before building a review tool like [PromptForge](/work/promptforge), time the current process. Include the time spent checking answers. Then repeat the measurement on comparable documents and report accuracy separately.
+
+Then measure accuracy separately. Faster is easy to demonstrate, and it is not the same as right.

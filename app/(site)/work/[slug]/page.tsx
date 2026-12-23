@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getCase, getWork, stateLabel } from '@/lib/content';
 import Mdx from '@/components/Mdx';
 import HireBox from '@/components/HireBox';
+import DemoRenderer from '@/components/demos/DemoRenderer';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 
@@ -24,27 +25,42 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+// Same rule rehype-slug uses, for the plain headings these pages have.
+const anchor = (h: string) => h.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
+
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
   const c = getCase((await params).slug);
   if (!c) notFound();
+  const all = getWork();
+  const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
+  const headings = [...c.body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
   return (
     <article>
-      <header className="wrap article-head">
-        <p className="label"><Link href="/work">Work</Link> / {c.org}</p>
+      <header className="wrap case-head">
+        <p className="label"><Link href="/work">Work</Link> / {c.title}</p>
         <h1>{c.headline || c.title}</h1>
-        <p className="lede">{c.description}</p>
-        <dl className="facts" style={{ maxWidth: '40rem', marginTop: '1.6rem' }}>
-          <dt>Project</dt><dd>{c.title}</dd>
-          {c.role && (<><dt>My role</dt><dd>{c.role}</dd></>)}
-          {c.period && (<><dt>When</dt><dd>{c.period}</dd></>)}
-          <dt>State</dt><dd>{stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd>
-          {c.metric && (<><dt>Result</dt><dd>{c.metric} {c.metricLabel}</dd></>)}
-        </dl>
+        <div className="case-intro">
+          <p className="lede">{c.description}</p>
+          <dl className="case-facts">
+            {c.metric && (<><dt>Result</dt><dd>{c.metric} {c.metricLabel}</dd></>)}
+            {c.role && (<><dt>My role</dt><dd>{c.role}</dd></>)}
+            <dt>Where</dt><dd>{c.org}{c.period ? `, ${c.period}` : ''}</dd>
+            <dt>State</dt><dd>{stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd>
+          </dl>
+        </div>
       </header>
-      <div className="wrap layout-article">
+      {c.hero && <div className="wrap case-hero"><DemoRenderer name={c.hero} caption={c.heroCaption} /></div>}
+      <div className="wrap case-body">
+        <nav className="case-toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>{headings.map((h) => <li key={h}><a href={`#${anchor(h)}`}>{h}</a></li>)}</ol>
+        </nav>
         <Mdx source={c.body} />
-        <aside className="aside-sticky" aria-label="Contact"><HireBox where={`case:${c.slug}`} /></aside>
       </div>
+      <div className="wrap"><div className="case-next">
+        <Link className="next-link" href={`/work/${next.slug}`}><span>Next: {next.title}</span><strong>{next.headline || next.title}</strong></Link>
+        <aside aria-label="Contact"><HireBox where={`case:${c.slug}`} /></aside>
+      </div></div>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, headline: c.headline, description: c.description, author: { '@type': 'Person', name: site.name, url: site.url }, url: `${site.url}/work/${c.slug}` }} />
     </article>
   );

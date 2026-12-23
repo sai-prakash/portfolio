@@ -30,7 +30,7 @@ export default function PlaygroundPage() {
       <p className="lede">Use the prepared examples or run a model locally with WebGPU. Six rules check the design system. Each preset has separate task requirements. Custom prompts receive only the system checks.</p>
       <Playground />
     </section>
-    <section className="khero khero-grid play-corner" aria-label="Kolam and sound experiment">
+    <section id="kolam" className="khero khero-grid play-corner" aria-label="Kolam and sound experiment">
       <div><p className="eyeline">Playground / 04 · Kolam and sound</p>
       <HeadlineStrings />
       <p className="lede">A kolam is a drawing made by looping lines around dots. Here each dot changes a constraint. Try making one continuous loop, then listen to the pattern.</p>

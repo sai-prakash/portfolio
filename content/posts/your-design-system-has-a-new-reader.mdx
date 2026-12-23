@@ -1,8 +1,8 @@
 ---
-title: Your design system has a new reader, and it doesn't scroll
-description: Coding agents now read your design system docs more often than people do. What changes when the reader is a model with a context window, and where to start.
-publishedAt: 2026-11-17
-status: draft
+title: Your design system has a new reader, and it doesn’t scroll
+description: Coding agents read design system documentation too, with a fixed budget of text. What changes when you write for them, and three places to start.
+publishedAt: 2026-12-24
+status: published
 track: design-engineering
 tags:
   - Design systems
@@ -10,54 +10,48 @@ tags:
   - Documentation
 ---
 
-For years, design system documentation had one audience: a designer or engineer with a browser open, scrolling. We wrote for them. Long pages, live examples, a "Do" and a "Don't" side by side.
+Design system documentation has always been written for one kind of reader: someone with a browser open, scrolling. So we write long pages with live examples and a “do” next to a “don’t”.
 
-That reader hasn't gone away. But in most teams I talk to, a second reader now opens the docs far more often: the coding agent. Every time someone asks Copilot, Claude Code or Cursor to "add a filter bar to this page", the agent has to decide which components to use. Either it reads your system, or it guesses.
+There is a second reader now. When a developer asks a coding agent to “add a filter bar to this page”, the agent has to choose components. Either it reads your system or it guesses.
 
-Mostly, today, it guesses.
+## What a guess looks like
 
-## What guessing looks like
+Without your documentation, an agent falls back on what it saw in training: common libraries, utility classes, a `div` that behaves like a button. The result can look fine in a screenshot.
 
-When an agent doesn't have your design system in front of it, it falls back on what it saw in training: generic React, Tailwind utility classes, a `div` with an `onClick`. The output looks fine in a screenshot. Then you look at the code.
+<Demo name="screen-check" caption="Run the check on an ordinary-looking screen. The rules here are invented for the example." />
 
-<Demo name="checks-compare" caption="Same prompt, with and without the system in context." />
+People make all of these mistakes too. The difference is speed. Nobody can review interface code as fast as an agent can write it.
 
-Hard-coded colours that ignore your tokens. Buttons that aren't buttons, so they can't be reached with a keyboard. Inputs that rely on placeholder text instead of a label. None of this is new. Agents just produce it faster than any review process can catch it.
+## How it reads
 
-## The agent reads differently
+A person skims, follows links and looks at pictures. An agent gets a fixed budget of text, and your documentation shares it with the task. Three things follow.
 
-A person skims, follows links and looks at pictures. An agent gets a context window, a fixed budget of text, and everything you give it competes for that space. Three things follow:
+**Size matters.** A forty-page guide pasted into the conversation pushes out the work itself. The agent needs the least text that leads to the right choice.
 
-- **Size matters.** A 40-page component guide pasted into context crowds out the actual task. The agent needs the smallest amount of documentation that lets it make the right choice.
-- **Structure beats prose.** "Use the primary variant sparingly" is advice to a person. "At most one primary Button per view" is a rule an agent can follow and a check can verify.
-- **Examples are instructions.** Agents copy patterns. One correct example of a form with labelled fields teaches more than a paragraph about accessibility.
+**Rules beat advice.** “Use the primary button sparingly” makes sense to a person. “At most one primary button per view” can be followed by an agent and tested by a script.
 
-## Where to start
+**Examples are instructions.** Agents copy what they see. One correct form with labelled fields does more than a paragraph about labels, and one careless example does more damage.
 
-You don't need to rewrite everything. In my experience, three changes do most of the work.
+## Three places to start
 
-### 1. Write a one-line registry
+### 1. Write one line per component
 
-Every component, one line: what it's for and when to use it instead of its neighbours. This is what the agent reads first to pick the right part. It also turns out to be the page people ask for most.
+Say what it is for and when to use its neighbour instead. That list is the first thing the agent should read, because choosing the wrong component is the mistake nothing later can fix. People tend to like this page too.
 
-### 2. Split each component's docs into tiers
+### 2. Split the documentation into parts
 
-A small core (props, variants, the rules that are always true) that fits in a few kilobytes, and a full spec with edge cases and states that the agent loads only when the task needs it. I wrote about this in [tiered specs for coding agents](/writing/tiered-specs-for-coding-agents).
+Keep a small core for each component: its options and the rules that always apply. Put edge cases, states and long examples in a second part that is loaded only when needed.
 
-### 3. Turn guidance into checks
+<Demo name="tiered-spec" caption="Pick a task and see which parts it calls for." />
 
-Every rule you can state precisely, you can check automatically. "Every field has a label." "Colours come from tokens." "At most one primary action." Once the rules are checks, you can grade what agents produce, and you can tell whether a change to your docs actually helped. That's the subject of [measure the agent, not the demo](/writing/measure-the-agent-not-the-demo).
+The core has to say what it leaves out. An agent that doesn’t know there is an edge case won’t ask about it.
 
-<Callout tone="key">
-The test of agent-ready documentation isn't whether it reads well. It's whether an agent given only that documentation builds the screen correctly.
-</Callout>
+### 3. Turn rules into checks
 
-## People benefit too
+Any rule you can state exactly, you can test automatically. Once you do, you can answer the question that matters most: did rewriting the documentation change what the agent builds? I wrote about that in [Measure the agent, not the demo](/writing/measure-the-agent-not-the-demo).
 
-Everything above helps human readers as well. A registry is faster to scan. A short core spec is easier to remember. Rules written as checks end arguments in code review. Writing for the agent has made our docs better for people, not worse.
+## Is it worth it for people?
 
-<EditorNote>
-Add one concrete moment from MDS work (public level): e.g. the first time an agent used the registry and picked the right component unprompted. Keep names and numbers cleared.
-</EditorNote>
+I think so. A one-line list is quicker to scan. A short core is easier to remember. A rule that can be tested ends a lot of arguments in code review.
 
-The design system used to be a library people visited. It's becoming an interface that software calls. The teams that treat it that way will get agents that build on-system by default.
+What I can’t tell you yet is how much each of these helps an agent, in numbers, across different design systems. I haven’t found good public evidence, so I’m building [a benchmark to find out](/work/ds-bench-de).

@@ -30,6 +30,8 @@ export type CaseStudy = {
   state: 'production' | 'shipped' | 'build' | 'oss';
   metric: string;
   metricLabel: string;
+  hero: string;
+  heroCaption: string;
   order: number;
   status: 'draft' | 'published';
   track: Track;
@@ -86,6 +88,8 @@ export function getWork(): CaseStudy[] {
       state: (data.state ?? 'shipped') as CaseStudy['state'],
       metric: String(data.metric ?? ''),
       metricLabel: String(data.metricLabel ?? ''),
+      hero: String(data.hero ?? ''),
+      heroCaption: String(data.heroCaption ?? ''),
       order: Number(data.order ?? 10),
       status: (data.status ?? 'draft') as CaseStudy['status'],
       track: (data.track ?? 'both') as Track,
