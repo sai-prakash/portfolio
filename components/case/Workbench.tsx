@@ -42,6 +42,7 @@ export default function Workbench() {
   const cite = decision?.kind === 'corrected' ? 'pay30' : field.cite;
   const count = Object.keys(done).length;
   const wrong = done.term?.kind === 'approved';
+  const verified = Object.values(done).filter(d => d.kind !== 'unresolved').length;
   const finished = count === FIELDS.length;
 
   function open(id: string) {
@@ -76,6 +77,7 @@ export default function Workbench() {
               Page {p.n}{pending ? <small>not read</small> : null}</button>;
           })}
         </div>
+        {active === 'term' && !decision && <p className="wb-question"><strong>Is payment due in 60 days?</strong> Compare the highlighted source with clause 4.2. Select the correct phrase to change the payment term.</p>}
         <div className="wb-sheet">
           <p className="wb-sheet-title">{page.title}</p>
           {waiting ? (
@@ -117,7 +119,7 @@ export default function Workbench() {
           {decision && <button type="button" className="cbtn" onClick={undo}>Undo</button>}
           {count > 0 && <button type="button" className="cbtn quiet" onClick={reset}>Reset all</button>}
         </div>
-        <p className="wb-say" role="status" ref={sayRef} tabIndex={-1}>{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${Object.values(done).filter((d) => d.kind !== 'unresolved').length} verified values go into the reference data.`) : say}</p>
+        <p className="wb-say" role="status" ref={sayRef} tabIndex={-1}>{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${verified} verified ${verified === 1 ? 'value goes' : 'values go'} into the reference data.`) : say}</p>
         <div className="wb-tally"><span>Reviewed</span><strong>{count} of {FIELDS.length}</strong></div>
       </div>
     </div>

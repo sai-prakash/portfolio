@@ -7,7 +7,10 @@ let cache: Promise<{ docs: Passage[]; tf: Map<string, number>[]; df: Map<string,
 
 function load() {
   cache ??= fetch('/search-index.json')
-    .then((r) => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error('Search index unavailable');
+      return r.json();
+    })
     .then((docs: Passage[]) => {
       const tf = docs.map((d) => {
         const m = new Map<string, number>();
@@ -18,13 +21,27 @@ function load() {
       for (const m of tf) for (const w of m.keys()) df.set(w, (df.get(w) ?? 0) + 1);
       const avg = tf.reduce((s, m) => s + [...m.values()].reduce((a, b) => a + b, 0), 0) / Math.max(1, tf.length);
       return { docs, tf, df, avg };
+    }).catch(error => {
+      cache = null;
+      throw error;
     });
   return cache;
 }
 
 /** BM25 over the site's own passages. Small enough to run in the browser instantly. */
 export async function retrieve(query: string, k = 4): Promise<Passage[]> {
+  // Avoid guessing eligibility from prose about relocation or product approvals.
+  if (/\b(visas?|sponsor(?:ship|ed|ing)?|work permits?|work authori[sz]ation|right to work|salary|compensation|his notice period|start date)\b/i.test(query)) return [];
+  if (/\b(cv|résumé|resume|curriculum vitae)\b/i.test(query)) {
+    return [{ id: 'cv', kind: 'cv', title: 'One-page CV', heading: 'One-page CV', url: '/cv',
+      text: 'Open the one-page CV below for work history, skills and a downloadable PDF.' }];
+  }
   const { docs, tf, df, avg } = await load();
+  if (/\b(personally|himself|own(?:ed|ership)?|contribut(?:ed|ion)|responsible)\b/i.test(query)
+      && /\b(build|built|shipped|role|contribution|responsible|promptforge)\b/i.test(query)
+      && !/\b(liquidity|sap|systems?|plugin|agent|benchmark)\b/i.test(query)) {
+    return docs.filter(d => d.kind === 'about' && d.heading === 'Shipped AI products').slice(0, k);
+  }
   const q = tok(query);
   const N = docs.length, k1 = 1.4, b = 0.75;
   const scored = docs.map((d, i) => {

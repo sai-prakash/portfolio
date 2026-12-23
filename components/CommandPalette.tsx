@@ -46,7 +46,12 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
       { id: 'theme', group: 'Actions', label: 'Toggle dark theme', run: toggleTheme },
       { id: 'agent', group: 'Actions', label: 'Toggle agent view', run: toggleAgentView },
       { id: 'ask', group: 'Actions', label: 'Ask the guide about Sai', run: () => openAsk() },
-      { id: 'pdf', group: 'Actions', label: 'Save CV as PDF', run: () => router.push('/cv') },
+      { id: 'pdf', group: 'Actions', label: 'Save CV as PDF', run: () => {
+        const link = document.createElement('a');
+        link.href = '/Sai-Prakash-CV.pdf';
+        link.download = 'Sai-Prakash-CV.pdf';
+        link.click();
+      } },
     );
     return list;
   }, [cases, hasPosts, router]);

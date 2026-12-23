@@ -82,7 +82,14 @@ export default function AskSai() {
     setInput('');
     setBusy(true);
     try { track('ai_question', { mode: model === 'ready' ? 'model' : 'search' }); } catch {}
-    const hits = await retrieve(q, 4);
+    let hits: Passage[];
+    try {
+      hits = await retrieve(q, 4);
+    } catch {
+      setMsgs(m => [...m, { role: 'user', text: q }, { role: 'bot', text: 'Search is unavailable. Try again or email Sai at saiprak@gmail.com.' }]);
+      setBusy(false);
+      return;
+    }
     setMsgs((m) => [...m, { role: 'user', text: q }]);
     if (model !== 'ready' || !hits.length) {
       setMsgs((m) => [...m, { role: 'bot', text: extractive(q, hits), sources: hits.slice(0, 3), mode: 'search' }]);

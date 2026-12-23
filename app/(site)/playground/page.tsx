@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import HeadlineStrings from '@/components/HeadlineStrings';
 import Kolam from '@/components/Kolam';
 import ControlStudy from '@/components/ControlStudy';
 import Playground from '@/components/Playground';
-import PaymentLab from '@/components/demos/PaymentLab';
+import PaymentLab, { LinkedPaymentLab } from '@/components/demos/PaymentLab';
 
 export const metadata: Metadata = {
   title: 'Playground · Evaluating generated interfaces',
@@ -18,10 +19,10 @@ export default function PlaygroundPage() {
       <div>
         <p className="eyeline">Playground / 01</p>
         <h1 className="h-big">A perfect score on a broken form</h1>
-        <p className="lede" style={{marginTop:'1rem'}}>This sample passes all six system rules without an approval button. Restore both controls. Try approving with an empty reference, then enter a fictional one and press Tab and Enter.</p>
+        <p className="lede" style={{marginTop:'1rem'}}>Remove either control and all six system rules still pass. Turn both controls on to test the form. Try approving with an empty reference, then enter a fictional one and press Tab and Enter.</p>
         <a href="#method">See the results across three examples</a>
       </div>
-      <PaymentLab />
+      <Suspense fallback={<PaymentLab />}><LinkedPaymentLab /></Suspense>
     </div>
     <ControlStudy />
     <section id="generate" className="stories">
