@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import GithubSlugger from 'github-slugger';
 import { getCase, getWork, stateLabel } from '@/lib/content';
 import Mdx from '@/components/Mdx';
 import HireBox from '@/components/HireBox';
@@ -25,15 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-// Same rule rehype-slug uses, for the plain headings these pages have.
-const anchor = (h: string) => h.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
   const c = getCase((await params).slug);
   if (!c) notFound();
   const all = getWork();
   const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
-  const headings = [...c.body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+  const anchors = new GithubSlugger();
+  const headings = [...c.body.matchAll(/^## (.+)$/gm)].map((m) => ({ title: m[1].trim(), id: anchors.slug(m[1].trim()) }));
   return (
     <article>
       <header className="wrap case-head">
@@ -53,7 +53,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <div className="wrap case-body">
         <nav className="case-toc" aria-label="On this page">
           <p>On this page</p>
-          <ol>{headings.map((h) => <li key={h}><a href={`#${anchor(h)}`}>{h}</a></li>)}</ol>
+          <ol>{headings.map((h) => <li key={h.id}><a href={`#${h.id}`}>{h.title}</a></li>)}</ol>
         </nav>
         <Mdx source={c.body} />
       </div>

@@ -166,3 +166,8 @@ html { scroll-padding-top: 8rem; }
   .site-header .brand {font-size:1rem}
   .site-header .cmd-btn {padding-inline:.55rem}
 }
+.wi-meta .pill {flex:none;white-space:nowrap}
+@media(max-width:760px){
+  .wi-meta {flex-wrap:wrap;gap:.6rem}
+  .wi-metric small {display:block;margin:.25rem 0 0;max-width:none}
+}

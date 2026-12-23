@@ -24,7 +24,7 @@ export default function ControlStudy() {
     <details><summary>Inspect every test case</summary>
       {groups.map(({name, trials}) => <div key={name}><h3>{name}</h3><ul>{trials.map(({missing, systemPass, taskPass}) =>
         <li key={missing.join() || 'intact'}>{missing.length ? 'Removed ' + missing.join(', ') : 'Intact'} · System {systemPass ? 'passed' : 'failed'} · Task {taskPass ? 'passed' : 'failed'}</li>)}</ul></div>)}
-      <p>Run <code>node --test tests/playground.test.mjs</code> with Node 24. <a href="https://github.com/sai-prakash/portfolio/blob/review/staff-portfolio/tests/playground.test.mjs">Read the assertions on GitHub</a>.</p>
+      <p>Run <code>node --test tests/playground.test.mjs</code> with Node 24. <a href="https://github.com/sai-prakash/portfolio/blob/dd0936411f99512a25d4853a7ae6df226ebc88db/tests/playground.test.mjs">Read the assertions on GitHub</a>.</p>
     </details>
   </section>;
 }

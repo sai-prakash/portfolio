@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import GithubSlugger from 'github-slugger';
 
 const root = process.cwd();
 const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
@@ -32,16 +33,18 @@ function chunk(kind, dir, urlBase) {
     const title = String(data.title);
     const intro = [data.headline, data.description].filter(Boolean).join(' ');
     if (intro) out.push({ id: `${slug}#intro`, kind, title, heading: title, url, text: intro });
+    const anchors = new GithubSlugger();
     const sections = content.split(/\n(?=## )/);
     for (const s of sections) {
       const m = s.match(/^## (.+)/);
       const heading = m ? m[1].trim() : title;
+      const sectionUrl = m ? url + '#' + anchors.slug(heading) : url;
       const text = clean(m ? s.slice(m[0].length) : s);
       if (text.split(' ').length < 12) continue;
       // split long sections into ~180-word passages
       const words = text.split(' ');
       for (let i = 0; i < words.length; i += 180) {
-        out.push({ id: `${slug}#${out.length}`, kind, title, heading, url: url + (m ? '#' + heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : ''), text: words.slice(i, i + 200).join(' ') });
+        out.push({ id: `${slug}#${out.length}`, kind, title, heading, url: sectionUrl, text: words.slice(i, i + 200).join(' ') });
       }
     }
   }

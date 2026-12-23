@@ -33,8 +33,9 @@ for (const [dir, prefix] of [['work','work'], ['posts','writing']]) {
   }
 }
 for (const passage of JSON.parse(index)) {
-  const route = passage.url.split('#')[0];
+  const [route, anchor] = passage.url.split('#');
   assert.ok(pages.includes(route), 'Missing search result ' + route);
+  if (anchor) assert.ok(page(route).includes('id="' + anchor + '"'), 'Missing heading ' + passage.url);
 }
 assert.match(page('/cv'), /href="\/Sai-Prakash-CV.pdf"/);
 assert.match(page('/hire'), /href="mailto:/);

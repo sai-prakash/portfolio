@@ -33,7 +33,7 @@ export default function Home() {
         <Link className="feature" href="/work/design-system-checks">
           <RulesArt />
           <span className="eyeline">02 / Design system checks · In development</span>
-          <h3>Teaching a coding agent the design system</h3>
+          <h3>What a perfect score can miss</h3>
           <p>I turned component guidance into rules a coding agent could use, then built a way to check what it produced.</p>
           <span className="under">Explore the evaluation</span>
         </Link>
