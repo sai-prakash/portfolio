@@ -20,15 +20,6 @@ const FLOWS: Record<string, { label: string; steps: Step[]; back?: string }> = {
       { t: 'Decide', d: 'The specialist accepts it or sends it back.', who: 'person' },
     ],
   },
-  checks: {
-    label: 'Two questions, two scores',
-    steps: [
-      { t: 'Generate', d: 'An agent builds a screen from a prompt.', who: 'model' },
-      { t: 'Does it follow the system?', d: 'Components, tokens, labels, headings. The same rules for every screen.' },
-      { t: 'Does it do the job?', d: 'The fields and actions this task needs. Written per task.' },
-      { t: 'Look', d: 'A person uses the screen, because both scores can be right and the screen still wrong.', who: 'person' },
-    ],
-  },
 };
 const who = { person: 'Person', model: 'Model' };
 

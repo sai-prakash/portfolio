@@ -74,7 +74,7 @@ const components = {
   }),
   Diagram: block({
     label: 'Flow diagram',
-    schema: { name: fields.select({ label: 'Diagram', options: ['promptforge', 'liquidity', 'checks'].map((v) => ({ label: v, value: v })), defaultValue: 'promptforge' }) },
+    schema: { name: fields.select({ label: 'Diagram', options: ['promptforge', 'liquidity'].map((v) => ({ label: v, value: v })), defaultValue: 'promptforge' }) },
   }),
   Decision: wrapper({
     label: 'Decision',

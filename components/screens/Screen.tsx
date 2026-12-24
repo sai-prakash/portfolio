@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { paymentExample, PRESETS, runChecks, taskChecks } from '@/lib/playground';
 import './screens.css';
 
 /* Screens redrawn from memory for this site. The layout and behaviour follow the real product as
@@ -120,15 +121,31 @@ function Jobs() {
   );
 }
 
+// Scored by the playground's own checks, so the picture can't drift from the code.
+const FORMS = [true, false].map((complete) => {
+  const sample = paymentExample(complete, complete);
+  const system = runChecks(sample), task = taskChecks(sample, PRESETS[0].prompt);
+  const count = (list: { ok: boolean }[]) => `${list.filter((c) => c.ok).length} of ${list.length}`;
+  return { complete, system: count(system), task: count(task) };
+});
+
 function Scores() {
-  const row = (n: number, ok: number) => Array.from({ length: n }, (_, i) => <i key={i} data-ok={i < ok} />);
   return (
     <div className="scores">
-      <div className="scr scores-form"><b>Approve payment</b><p>To</p><span>Northfold Foods</span><p>Amount</p><span>€1,250.00</span><div className="scores-gap">No reference field</div><div className="scores-gap">No approve button</div></div>
-      <dl>
-        <div><dt>Does it follow the design system?</dt><dd>6 of 6 <span>{row(6, 6)}</span></dd></div>
-        <div><dt>Can someone approve the payment?</dt><dd>0 of 2 <span>{row(2, 0)}</span></dd></div>
-      </dl>
+      {FORMS.map((f) => (
+        <div key={String(f.complete)}>
+          <div className="scr scores-form">
+            <b>Approve payment</b>
+            <p>Amount</p><span>€2,400</span>
+            {f.complete ? <div className="scores-field">Reference</div> : <div className="scores-gap">No reference field</div>}
+            {f.complete ? <div className="scr-btns"><i data-main="true">Approve</i></div> : <div className="scores-gap">No approve button</div>}
+          </div>
+          <dl>
+            <div><dt>Follows the design system</dt><dd>{f.system}</dd></div>
+            <div data-key={!f.complete}><dt>Lets someone approve</dt><dd>{f.task}</dd></div>
+          </dl>
+        </div>
+      ))}
     </div>
   );
 }
@@ -138,7 +155,7 @@ const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
   week: { alt: 'On a tablet, a three-day schedule of shop visits with travel time between them and a count of finished visits and tasks. On a phone, the next visit with its four tasks, two of them done.', draw: <Week /> },
   pitch: { alt: 'A list of things a rep can include in a short pitch, each with a switch. The spring offer, last month’s sales and last night’s stock are on. The shelf plan is off.', draw: <Pitch /> },
   jobs: { alt: 'Two ways to split the work. With one job for each document, one stuck page stops the rest of that document. With one job for each page, every other page is finished and only the stuck page is tried again.', draw: <Jobs /> },
-  scores: { alt: 'A payment form with no reference field and no approve button. It passes six of six design system checks and none of the two task checks.', draw: <Scores /> },
+  scores: { alt: `Two payment forms. The complete one passes ${FORMS[0].system} design system checks and ${FORMS[0].task} task checks. The other has no reference field and no approve button. It passes ${FORMS[1].system} design system checks and ${FORMS[1].task} task checks.`, draw: <Scores /> },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);
 

@@ -34,7 +34,7 @@ The same checks turned out to be useful for a newer problem. AI tools write inte
 
 [Try the payment form in the playground](/playground). It passes every system check even when both the reference field and approval button are missing. A rule asking whether every field has a label has nothing to flag when no fields exist.
 
-<Screen name="scores" caption="The same form, asked two different questions." />
+<Screen name="scores" caption="A complete form and an incomplete one, scored by the same checks you can run in the playground. The design system can’t tell them apart." />
 
 ## How I separated the checks
 
@@ -55,8 +55,6 @@ A tool that only reads tidy code is least useful to the teams with the most to f
 “Does it follow the system?” and “does it do the job?” are different questions. Pool the checks and the form passes six of eight, or 75%. Report the two scores separately and the failure is obvious. It meets zero of two task requirements.
 
 </Decision>
-
-<Diagram name="checks" />
 
 ## Testing the test
 

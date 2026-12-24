@@ -103,16 +103,18 @@
 .jobs-key i { width: 0.9rem; }
 @container (max-width: 640px) { .jobs { grid-template-columns: 1fr; gap: 2.2rem; } }
 
-.scores { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.8rem clamp(1.6rem, 6cqi, 4.5rem); align-items: center; }
+.scores { display: grid; grid-template-columns: repeat(2, minmax(0, 19rem)); gap: 2.2rem clamp(1.6rem, 6cqi, 4.5rem); }
+.scores > div { display: grid; grid-template-rows: 1fr auto; }
 .scores-form { padding: 1.1rem 1.2rem 1.2rem; }
 .scores-form > b { font-size: var(--fs-m); }
 .scores-form p { margin-top: 0.7rem; color: var(--ink-2); }
 .scores-form > span { font-size: var(--fs-m); }
-.scores-gap { margin-top: 0.7rem; padding: 0.55rem 0.8rem; border: 1.5px dashed var(--ink-2); border-radius: var(--r-inset); color: var(--ink-2); }
-.scores dl { display: grid; gap: 1.6rem; }
-.scores dt { color: var(--ink-2); font-size: var(--fs-m); }
-.scores dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.2rem; font-size: var(--fs-2xl); letter-spacing: -0.024em; }
-.scores dd span { display: flex; gap: 6px; }
-.scores dd i { width: 1.1rem; height: 1.1rem; border: 1.5px solid var(--ink); border-radius: var(--r-small); }
-.scores dd i[data-ok='true'] { background: var(--ink); }
-@container (max-width: 600px) { .scores { grid-template-columns: 1fr; } }
+.scores-field, .scores-gap { margin-top: 0.7rem; padding: 0.55rem 0.8rem; border: 1.5px solid var(--ink-2); border-radius: var(--r-inset); color: var(--ink-2); }
+.scores-gap { border-style: dashed; }
+.scores dl { margin-top: 1rem; font-size: var(--fs-m); }
+.scores dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); }
+.scores dt { color: var(--ink-2); }
+.scores dd { font-weight: 600; white-space: nowrap; }
+.scores [data-key='true'] { background: var(--sheet-mark); color: var(--sheet-ink); border-color: var(--sheet-mark); border-radius: var(--r-small); }
+.scores [data-key='true'] dt { color: var(--sheet-ink); }
+@container (max-width: 560px) { .scores { grid-template-columns: 1fr; } }
