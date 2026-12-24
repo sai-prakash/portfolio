@@ -7,7 +7,7 @@ import PrintButton from '@/components/PrintButton';
 export const metadata = pageMetadata(
   '/cv',
   'CV · Staff Design Engineer',
-  'Sai Prakash’s one-page CV. Design engineering, AI review tools and design systems at JPMorgan Chase and SAP Labs India.',
+  'Sai Prakash’s CV. Design engineering, AI review tools and design systems at JPMorgan Chase and SAP Labs India.',
 );
 
 const host = site.url.replace(/^https?:\/\//, '');
@@ -52,10 +52,27 @@ export default function CV() {
         <div className="cv-job">
           <h3>Senior UX Design Specialist <span>Lead design engineer · 2022–Jan 2023</span></h3>
           <ul><li>Led design through beta for <a href="/work/sap-field-sales">a mobile app for field sales teams</a> that brought route planning, scheduling and visit reporting together. Reworked the daily schedule from a dashboard, then a map, into a single timeline.</li></ul>
+        </div>
+        <div className="cv-job">
           <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · 2018–2022</span></h3>
+          <ul>
+            <li>Built a code-based living style guide and design system that automated the handoff from design to engineering for mobile apps.</li>
+            <li>Architected a content platform (MongoDB, Express, React, Node) that gave sales teams in Asia Pacific, EMEA and North America one way to tell customer success stories.</li>
+            <li>Architected a COVID certificate validation system connected to SAP SuccessFactors. Used micro-frontends to deliver it on an urgent deadline.</li>
+            <li>Ran workshops and built prototypes with customers across Asia Pacific and Japan.</li>
+          </ul>
+        </div>
+        <div className="cv-job">
           <h3>Developer Associate <span>Software Engineering · 2014–2018</span></h3>
+          <ul>
+            <li>Built and ran the internal platform that hosted the design system. Worked as the link between visual design and more than 12 engineering teams.</li>
+            <li>Built interfaces for SAP BusinessObjects, SAP’s analytics product.</li>
+            <li>Built working AR and VR prototypes for banking customers.</li>
+          </ul>
+        </div>
+        <div className="cv-job">
           <h3>Front-end Developer <span>Scholar @ SAP programme · Aug 2012–2014</span></h3>
-          <p>Across these three roles I prototyped with customers in Asia Pacific and Japan, built BusinessObjects interfaces and contributed to SAP’s living style guide.</p>
+          <ul><li>Built real-time dashboards for algorithmic trading in D3.js and YUI, and tuned them to stay fast with dense, live data.</li></ul>
         </div>
       </section>
       <section aria-labelledby="cv-skills">

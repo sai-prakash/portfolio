@@ -93,17 +93,17 @@ html { scroll-padding-top: 8rem; }
   .study table {font-size:var(--fs-s)}
 }
 @media print {
-  .cv {width:100%;font-size:10.4pt;line-height:1.38}
+  .cv {width:100%;font-size:11pt;line-height:1.45}
   .cv-head h1 {font-size:24pt}
   .cv-role {font-size:13pt}
   .cv-job h3 span,.cv-contact {color:#444}
   .cv-job h3 span {display:inline;font:normal 10pt var(--f-text)}
   .cv-job h3 span::before {content:" · "}
-  .cv section {margin-top:.95rem}
-  .cv-job {margin-top:.65rem}
+  .cv section {margin-top:1.3rem}
+  .cv-job {margin-top:.9rem;break-inside:avoid}
   .cv-job h3+h3,.cv-job p {margin-top:.46rem}
   .cv p {margin-bottom:.35rem}
-  .cv h2 {color:#17191e;border-color:#bbb;padding-bottom:.15rem}
+  .cv h2 {break-after:avoid;color:#17191e;border-color:#bbb;padding-bottom:.15rem}
   .cv h3 {font:700 11.2pt/1.28 var(--f-text)}
   .cv .cv-contact a,.cv section a {text-decoration:underline;color:#17191e}
 }
