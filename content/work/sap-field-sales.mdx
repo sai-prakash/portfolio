@@ -49,6 +49,21 @@ We built it with SAP’s mobile kit and its design system, Fiori. I designed wit
 
 </Decision>
 
+## The kit showed parts the app couldn’t build
+
+We drew screens with SAP’s design kits for iOS and Android. The app was built with a third thing: a mobile kit that turns one description into both. The three didn’t match. A part could be in the drawing and missing from the app, or have a detail line on Android that iOS didn’t have.
+
+The only way to find out was to build each part, install it on both phones and compare. Then we changed the design and started again.
+
+Two things helped:
+
+- **Requests an engineer could act on.** We wrote up each part we needed. A request named the closest existing part, what had to differ, how it should behave and why. The timeline row needed an extra line for how long a visit lasts, because people in our tests were working it out in their heads.
+- **A design kit that tells the truth.** I made the case for design parts that match what the mobile kit can really show on each phone, so a designer finds the limit while drawing and not after building.
+
+Some limits stayed. When I reviewed a finished part, I kept a list of what to fix, what to accept and who would look into it.
+
+This is why I now work on design systems. My [linter](/work/design-system-checks) and my work on [design systems for AI agents](/work/design-systems-for-agents) ask the same question: does the guidance match what the code can do?
+
 ## How the offline example works
 
 The example at the top keeps three facts: whether there is a signal, how many visits are finished and how many have been sent. Everything else on the screen is worked out from those, so the phone and the office can’t disagree about what is waiting.

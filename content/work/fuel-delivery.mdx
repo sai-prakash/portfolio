@@ -1,0 +1,65 @@
+---
+title: Fuel delivery
+headline: Five phones, one delivery, no arguments about what happened
+summary: One shared timeline for a disputed fuel delivery
+description: When a customer says a fuel delivery is wrong, a truck waits while five people work out why. I designed a prototype that gives each of them their own app and all of them the same timeline.
+org: SAP India
+role: Designed the prototype for each person in the delivery
+period: '2020'
+team: ''
+state: prototype
+metric: ''
+metricLabel: ''
+result: ''
+hero: delivery
+heroCaption: Report a problem as the customer, then follow it from phone to phone. The delivery is made up, and the example is rebuilt for this site.
+order: 5
+status: published
+track: design-engineering
+---
+
+## The paper version
+
+Proof of delivery was a signed piece of paper that travelled with the truck. If the fuel looked wrong or some was missing, people had to phone each other to find out why.
+
+A customer, a driver, a transport company, a depot manager and a quality expert each knew part of the story. Nobody could see all of it, or whose turn it was.
+
+## What I chose
+
+<Decision title="One timeline for everyone" instead="A status in each app." cost="People see each other’s answers, so each app has to be clear about who said what.">
+
+Each person has different work, so each one gets a different screen. The history underneath is the same for all of them.
+
+</Decision>
+
+<Decision title="Say whose turn it is" instead="Send everyone a notification." cost="The order of steps has to be agreed before anything is built.">
+
+If everyone is told, everyone assumes someone else will act. Here, one person can move the delivery forward and the others can see who that is.
+
+</Decision>
+
+<Decision title="Keep the truck until it is settled" instead="Let the driver leave and sort it out later." cost="A truck standing still costs money.">
+
+Once the truck leaves, nobody can check the fuel. The app tells the driver to stay until the depot answers.
+
+</Decision>
+
+## How the example works
+
+I rebuilt the idea as a short list of stages. Each one names who acts next, what they may do and whether the truck has to wait.
+
+No screen stores “it’s the driver’s turn”. Each one plays the same events in the same order and works it out. That way, five phones can’t disagree.
+
+<CodeFrom file="lib/dispute.ts" name="play" caption="An event from the wrong person changes nothing, and neither does a second copy. From" />
+
+A second copy sounds unlikely until a driver presses Send in a place with a weak signal. The app tries again, and the same answer arrives twice.
+
+## What a real one would still need
+
+- **Events that arrive in the wrong order.** Two phones can both be offline. A server has to decide the order.
+- **Someone who never answers.** Each stage needs a time limit and a person to pass it to.
+- **A way to correct a mistake.** The history should gain a new line, not lose an old one.
+
+## Where it ended
+
+This was a prototype for a customer, not a finished product. I don’t have results from real deliveries, so I don’t claim any.

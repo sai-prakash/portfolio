@@ -28,7 +28,7 @@ export type CaseStudy = {
   role: string;
   period: string;
   team: string;
-  state: 'production' | 'shipped' | 'beta' | 'build' | 'oss';
+  state: 'production' | 'shipped' | 'beta' | 'build' | 'oss' | 'experiment' | 'prototype';
   /** What it is, in plain words. Used wherever the project is a link. */
   summary: string;
   /** What came of it, in words. */
@@ -141,6 +141,8 @@ export const stateLabel: Record<CaseStudy['state'], string> = {
   beta: 'Taken to beta',
   build: 'In build',
   oss: 'Open source',
+  experiment: 'The experiment is new',
+  prototype: 'Prototype',
 };
 
 export function formatDate(d: string) {

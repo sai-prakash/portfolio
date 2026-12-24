@@ -26,17 +26,18 @@ try {
     assert.ok(await page.getByRole('link', { name: 'Try PromptForge' }).isVisible());
     await press('Check the source');
     assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
-    await sample.locator('summary').press('Enter');
-    await press('Run checks');
-    assert.match(await sample.locator('.sample-checks').innerText(), /Fail/);
+    const feature = page.locator('.eng-feature');
+    const saved = async () => (await page.waitForTimeout(80), JSON.parse(await feature.getByLabel('Data behind the example').innerText()));
+    await feature.getByRole('switch', { name: 'Show the work' }).press('Space');
+    assert.equal((await saved()).decision, null);
     await press('Use clause 4.2');
-    assert.doesNotMatch(await sample.locator('.sample-checks').innerText(), /Fail/);
     assert.match(await sample.getByRole('status').innerText(), /Corrected to 30 days/);
-    const decision = JSON.parse(await sample.locator('pre code').first().innerText());
-    assert.equal(decision.proposal.paragraphId, 'keep60');
-    assert.equal(decision.decision.paragraphId, 'pay30');
+    assert.equal((await saved()).proposal.paragraphId, 'keep60');
+    assert.equal((await saved()).decision.paragraphId, 'pay30');
+    await press('Run the tests');
+    assert.match(await feature.locator('.work').getByRole('status').innerText(), /5 of 5 passed/);
     await press('Reset example');
-    assert.equal(JSON.parse(await sample.locator('pre code').first().innerText()).decision, null);
+    assert.equal((await saved()).decision, null);
     // A stray key press must not change the page.
     await page.keyboard.press('a');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');
@@ -78,6 +79,25 @@ try {
     assert.match(await check.innerText(), /1 issue found/);
     await work.getByRole('button', { name: 'Run the tests' }).press('Enter');
     assert.match(await work.getByRole('status').innerText(), /6 of 6 passed/);
+
+    await visit('/work/fuel-delivery');
+    const phones = page.locator('.dl');
+    await phones.getByRole('radio', { name: /Lab/ }).check();
+    assert.match(await phones.getByRole('status').innerText(), /Waiting for the customer/);
+    for (const name of ['Pick up the customer’s phone', 'Report a problem', 'Pick up the driver’s phone', 'Send my answer', 'Pick up the carrier’s phone', 'Pass it to the depot', 'Pick up the depot’s phone', 'Ask the lab to test it', 'Pick up the lab’s phone', 'The fuel is not fine']) {
+      assert.match(await phones.innerText(), /Has to wait/);
+      await press(name);
+    }
+    assert.match(await phones.innerText(), /Can leave/);
+
+    await visit('/work/price-dashboard');
+    const chart = page.locator('.pc');
+    assert.match(await chart.getByRole('status').innerText(), /hiding a crash/);
+    await chart.getByRole('radio', { name: /Lowest and highest/ }).check();
+    for (let i = 0; i < 4; i++) {
+      assert.match(await chart.getByRole('status').innerText(), /crash to 61 is on the chart/);
+      await press('Move the crash');
+    }
 
     await visit('/work/promptforge');
     await page.locator('.wb-pick').press('Enter');

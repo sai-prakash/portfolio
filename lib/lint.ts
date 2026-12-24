@@ -2,6 +2,7 @@
    a fix for each. The system and its rules are made up. The checking is real: edit the code and see. */
 export const TOKENS = { '--action': '#1f6feb', '--danger': '#b3261e', '--text': '#17191e', '--surface': '#ffffff' } as const;
 export const SPACE = [4, 8, 12, 16, 24, 32] as const;
+const STEPS: readonly number[] = SPACE;
 const PARTS = ['Heading', 'TextField', 'Switch', 'Button'];
 const INSTEAD: Record<string, string> = { button: 'Button', input: 'TextField', h1: 'Heading', h2: 'Heading' };
 
@@ -49,7 +50,7 @@ export function lint(source: string): Finding[] {
       add('colour', el.at + m.index, m[0], 'A fixed colour won’t change with the theme.', `var(${nearestToken(m[0])})`);
 
     for (const m of (tag.match(/style="[^"]*"/) ? tag : '').matchAll(/\b(\d+)px/g))
-      if (!SPACE.includes(Number(m[1]) as 4)) add('spacing', el.at + m.index, m[0], `The steps are ${SPACE.join(', ')}.`, `${nearestSpace(Number(m[1]))}px`);
+      if (!STEPS.includes(Number(m[1]))) add('spacing', el.at + m.index, m[0], `Spacing comes in set steps: ${SPACE.join(', ')}.`, `${nearestSpace(Number(m[1]))}px`);
 
     if (!PARTS.includes(el.tag)) {
       const part = /toggle|switch/i.test(el.attrs.class ?? '') ? 'Switch' : INSTEAD[el.tag] ?? 'Heading';

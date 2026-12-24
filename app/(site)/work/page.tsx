@@ -12,7 +12,7 @@ export const metadata = pageMetadata(
 );
 
 /** The sketch that stands for each lead project: the version that worked. */
-const art: Record<string, string> = { 'liquidity-co-pilot': 'short', promptforge: 'promptforge', 'design-system-checks': 'linter', 'sap-field-sales': 'devices' };
+const art: Record<string, string> = { 'liquidity-co-pilot': 'short', promptforge: 'promptforge', 'design-system-checks': 'linter', 'sap-field-sales': 'devices', 'price-dashboard': 'prices', 'fuel-delivery': 'delivery' };
 
 export default function WorkPage() {
   const work = getWork();

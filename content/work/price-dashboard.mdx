@@ -1,0 +1,45 @@
+---
+title: Price dashboards
+headline: The chart that hides a crash
+summary: Drawing 100,000 prices without losing the one that matters
+description: At SAP I built live trading dashboards that handled more than 100,000 data points. A screen has room for about a thousand, so something has to go. This experiment shows what goes missing.
+org: SAP Labs India
+role: Front-end developer
+period: '2012 to 2014'
+team: ''
+state: experiment
+metric: ''
+metricLabel: ''
+result: ''
+hero: price-chart
+heroCaption: Below are 100,000 made-up prices with one crash, three points long. The chart starts by keeping every 100th point. Change what it keeps, then move the crash.
+order: 5
+status: published
+track: design-engineering
+---
+
+## Why it matters
+
+I built dashboards for algorithmic trading in D3.js and YUI, and tuned them to handle more than 100,000 live data points. That code belongs to SAP, so this page is a new experiment on the same kind of problem.
+
+Someone looking at a price chart is often looking for the odd moment. Keeping every 100th point makes a chart that loads quickly, looks right and leaves that moment out. Nothing on the screen says so.
+
+## Keep the extremes, not the average
+
+Averaging each column wouldn’t help either. Three low prices among a hundred normal ones barely move the average.
+
+A column of pixels can show a range, so the better question is how low and how high the price went inside it. Keeping those two points draws twice as many as the first method. It is still about 2,000 instead of 100,000, and no peak or drop can disappear.
+
+<CodeFrom file="lib/series.ts" name="lowAndHigh" caption="The two points kept for each column. From" />
+
+Order matters too. If the high came before the low, the line has to visit them that way round, or the chart shows a rise where the price fell.
+
+## What it costs
+
+- It reads every point each time. For live prices, only the newest column needs recounting.
+- It answers “how far did the price go?” It can’t answer “how long did it stay there?”. One bad point and a minute of trouble can look the same.
+- The line looks thicker where the price moves a lot. That is honest, but someone has to explain it.
+
+## What I took with me
+
+A chart can be fast, tidy and wrong. I ask the same thing of an AI answer now: what did it leave out, and does the screen say so? That question runs through [PromptForge](/work/promptforge).

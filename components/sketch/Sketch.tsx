@@ -27,6 +27,23 @@ const ART: Record<string, { label: string; draw: ReactNode; view?: string }> = {
       <path className="sk-text thin" d={cells.map(([x, y]) => words(x + 9, [[y + 12, 46], [y + 22, 37], [y + 32, 47], [y + 42, 29]])).join('')} />
     </>,
   },
+  delivery: {
+    label: 'Five phones in a row, joined to one timeline, with one phone marked as next',
+    draw: <>
+      <path className="sk-mark" d="M150 34h40v66h-40z" />
+      <path className="sk-line" d={[26, 88, 150, 212, 274].map((x) => box(x, 34, 40, 66, 1.4)).join('')} />
+      <path className="sk-text" d={[26, 88, 150, 212, 274].map((x) => words(x + 9, [[52, 22], [64, 16]])).join('')} />
+      <path className="sk-trace" d="M46 104C50 150 90 172 160 172M108 104C112 146 140 168 164 170M170 104V168M232 104C228 146 200 168 176 170M294 104C290 150 250 172 180 172" />
+      <path className="sk-line" d="M40 186H300" /><circle className="sk-dot" cx="80" cy="186" r="4.5" /><circle className="sk-dot" cx="125" cy="186" r="4.5" /><circle className="sk-dot" cx="170" cy="186" r="4.5" />
+    </>,
+  },
+  prices: {
+    label: 'A price line with one sudden drop, marked in yellow',
+    draw: <>
+      <path className="sk-mark" d="M196 40h22v156h-22z" />
+      <path className="sk-line thin" d="M26 84l14-9 13 12 15-17 14 10 13-15 15 18 14-8 13 11 15-13 14 9 13-7 15 8 10 4 5 94 6-96 12-6 14 11 13-14 15 9 14-8 13 10 14-7" />
+    </>,
+  },
   short: {
     label: 'One short answer, joined by a dashed line to the clause it came from',
     draw: <>

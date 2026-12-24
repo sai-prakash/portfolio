@@ -187,6 +187,8 @@ export default config({
             { label: 'Taken to beta', value: 'beta' },
             { label: 'In build', value: 'build' },
             { label: 'Open source', value: 'oss' },
+            { label: 'Experiment on older work', value: 'experiment' },
+            { label: 'Prototype', value: 'prototype' },
           ],
           defaultValue: 'shipped',
         }),

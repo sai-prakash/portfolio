@@ -139,7 +139,7 @@
 @keyframes sc-pop { from { transform: scale(0.3); opacity: 0; } }
 .sc-panel { padding: clamp(1.1rem, 2.6vw, 1.7rem); display: flex; flex-direction: column; gap: 0.9rem; align-items: flex-start; border-left: 1px solid var(--line); }
 .sc-lead { font: 500 var(--fs-h)/1.2 var(--f-display); }
-.prose .sc-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 0.3rem; }
+.sc-list, .prose .sc-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 0.3rem; }
 .sc-list li { margin: 0; }
 .sc-list button { width: 100%; min-height: 44px; display: flex; gap: 0.7rem; align-items: center; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 1.5px solid transparent; border-radius: var(--r-inset); padding: 0.35rem 0.6rem; cursor: pointer; }
 .sc-list button:hover { background: var(--paper-2); }
@@ -148,7 +148,7 @@
 .sc-detail { width: 100%; display: grid; gap: 0.7rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
 .sc-code span { display: block; font-size: var(--fs-s); color: var(--ink-2); font-weight: 600; margin-bottom: 0.2rem; }
 .prose .sc-code code, .sc-code code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--kumkum-wash); color: var(--ink); padding: 0.55rem 0.7rem; border-radius: var(--r-inset); font-size: var(--fs-s); line-height: 1.5; }
-.prose .sc-code.ok code { background: var(--pass-wash); }
+.sc-code.ok code, .prose .sc-code.ok code { background: var(--pass-wash); }
 /* One screen lives above its own source, the way they do in an editor. */
 .sc-edit { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 1rem clamp(1.1rem, 2.6vw, 1.7rem) 1.2rem; display: grid; gap: 0.5rem; }
 .sc-edit label { font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); }
@@ -219,3 +219,31 @@
 
 .pf-jumps { display: flex; gap: .25rem 1.25rem; flex-wrap: wrap; margin-top: 1rem; font-size: var(--fs-m); }
 .pf-jumps a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* 100,000 prices */
+.pc { font-size: var(--fs-m); line-height: 1.5; }
+.pc p { margin: 0; }
+.pc-keep { border: 0; margin: 0; padding: 1rem clamp(1.1rem, 2.6vw, 1.7rem); display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; }
+.pc-keep legend { float: left; width: 100%; padding: 0; font-weight: 700; }
+.pc-keep label { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
+.pc-keep input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); }
+.pc-sheet { background: var(--sheet); border-block: 1px solid var(--line); }
+.pc-sheet canvas { display: block; width: 100%; height: clamp(190px, 28vw, 300px); }
+.pc-read { padding: 1.1rem clamp(1.1rem, 2.6vw, 1.7rem) 1.3rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
+.pc-read > div { flex: 1 1 20rem; min-height: 4.8rem; }
+.pc-read .sc-lead { margin-bottom: 0.3rem; }
+
+/* One delivery, five phones */
+.dl-people { border: 0; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dl .dl-people label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.8rem; border-radius: var(--r-inset); clear: none; }
+.dl .dl-people label + label { margin: 0; }
+.dl .dl-people label + label::before { content: none; }
+.dl .dl-people label:has(:checked) { border-color: var(--ink); font-weight: 600; }
+.dl .dl-people input { margin: 0; }
+.dl .dl-people span { background: var(--sheet-mark); color: var(--sheet-ink); font-size: var(--fs-s); font-weight: 600; padding: 0 0.4rem; border-radius: var(--r-small); }
+.dl-phone { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-inset); padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: 0.7rem; align-content: start; min-height: 13.5rem; }
+.dl-log, .prose .dl-log { list-style: none; margin: 0; padding: 0; width: 100%; }
+.dl-log li { position: relative; margin: 0; padding: 0 0 0.8rem 1.5rem; }
+.dl-log li::before { content: ''; position: absolute; left: 0; top: 0.42rem; width: 0.7rem; height: 0.7rem; border-radius: var(--r-control); background: var(--ink); }
+.dl-log li:not(:last-child)::after { content: ''; position: absolute; left: 0.28rem; top: 1.3rem; bottom: -0.2rem; border-left: 2px dashed var(--ink-2); }
+.dl-log li[data-next]::before { background: var(--haldi); box-shadow: 0 0 0 2px var(--ink); }

@@ -3,12 +3,41 @@
 import { applyFixes, lint, nearestSpace, nearestToken, SAMPLE } from './lint.ts';
 import { START, VISITS, finish, setSignal, visitState, waiting } from './day.ts';
 import { decide } from './clause.ts';
+import { CRASH_LENGTH, CRASH_PRICE, POINTS, everyNth, lowAndHigh, lowest, makeSeries } from './series.ts';
+import { STAGES, play, type Event } from './dispute.ts';
+import { decisionRecord, passages } from './review-example.ts';
 import { APPS, V1, V2, answer, check, migrate } from './badge-release.ts';
 
 export type Proof = { name: string; run: () => boolean };
 const times = <T,>(n: number, f: (x: T) => T, x: T): T => (n ? times(n - 1, f, f(x)) : x);
 
+const cited = (id: string) => passages.find((p) => p.id === id);
+const spots = Array.from({ length: 200 }, (_, i) => 137 + i * 499);
+
+const LONG: Event[] = [{ by: 'Customer', move: 'dispute' }, { by: 'Driver', move: 'answer' }, { by: 'Carrier', move: 'forward' }, { by: 'Depot', move: 'test' }, { by: 'Lab', move: 'fail' }];
+
 export const PROOFS: Record<string, Proof[]> = {
+  review: [
+    { name: 'The cited paragraph exists and really does say 60 days', run: () => { const p = decisionRecord('proposed').proposal; return cited(p.paragraphId)?.days === p.days; } },
+    { name: 'It is still the wrong clause. Matching the number isn’t enough.', run: () => cited(decisionRecord('proposed').proposal.paragraphId)?.clause !== '4.2' },
+    { name: 'Nothing counts as decided until a person decides', run: () => decisionRecord('proposed').decision === null && decisionRecord('checking').decision === null },
+    { name: 'The correction points at the payment clause', run: () => cited(decisionRecord('corrected').decision?.paragraphId ?? '')?.clause === '4.2' },
+    { name: 'The first suggestion is kept after it is corrected', run: () => decisionRecord('corrected').proposal.days === 60 },
+  ],
+  delivery: [
+    { name: 'The truck waits at every step until it is settled', run: () => LONG.every((_, i) => play(LONG.slice(0, i)).held) && !play(LONG).held },
+    { name: 'The wrong person can’t move it forward', run: () => play([{ by: 'Driver', move: 'accept' }]).stage === 'arrived' },
+    { name: 'Sending the same answer twice counts once', run: () => { const p = play([LONG[0], LONG[1], LONG[1]]); return p.stage === 'answered' && p.ignored.length === 1; } },
+    { name: 'The same events always give the same result', run: () => JSON.stringify(play(LONG)) === JSON.stringify(play([...LONG])) },
+    { name: 'Nobody can get stuck: every open step has a person and a move', run: () => Object.values(STAGES).every((s) => (s.turn === null) === (Object.keys(s.moves).length === 0)) },
+  ],
+  'price-chart': [
+    { name: 'Lowest and highest always shows the crash, in 200 different places', run: () => spots.every((s) => lowest(lowAndHigh(makeSeries(s).prices, 1000)) === CRASH_PRICE) },
+    { name: 'Every 100th point misses it in most of them', run: () => spots.filter((s) => lowest(everyNth(makeSeries(s).prices, 1000)) === CRASH_PRICE).length < 10 },
+    { name: 'It draws at most two points for each column', run: () => lowAndHigh(makeSeries().prices, 1000).length === 2000 },
+    { name: 'The points stay in the order they happened', run: () => lowAndHigh(makeSeries().prices, 1000).every((d, i, all) => !i || d.at >= all[i - 1].at) },
+    { name: 'The crash is three points in 100,000', run: () => makeSeries().prices.filter((p) => p === CRASH_PRICE).length === CRASH_LENGTH && makeSeries().prices.length === POINTS },
+  ],
   'screen-check': [
     { name: 'Finds one problem of each kind in the sample', run: () => lint(SAMPLE).map((f) => f.rule).filter((r, i, a) => a.indexOf(r) === i).sort().join() === 'colour,component,label,spacing' },
     { name: 'Fixing everything leaves nothing to find', run: () => lint(applyFixes(SAMPLE, lint(SAMPLE))).length === 0 },

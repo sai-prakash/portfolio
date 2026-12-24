@@ -6,6 +6,8 @@ export const DEMOS = {
   'rep-day': { label: 'A sales rep’s day with no signal', source: 'lib/day.ts', show: ['finish', 'setSignal'] },
   'clause-trail': { label: 'Argue with a proposed answer', source: 'lib/clause.ts', show: ['decide'] },
   'badge-release': { label: 'Release a breaking change to a component', source: 'lib/badge-release.ts', show: ['check', 'migrate'] },
+  'delivery': { label: 'Settle a disputed delivery from five phones', source: 'lib/dispute.ts', show: ['play'], also: ['STAGES'] },
+  'price-chart': { label: 'Draw 100,000 prices without hiding a crash', source: 'lib/series.ts', show: ['everyNth', 'lowAndHigh'] },
   'screen-check': { label: 'Check a sample screen', source: 'lib/lint.ts', show: ['lint', 'applyFixes'] },
   'checks-compare': { label: 'Same prompt, two agents (checks)' },
   'payment-lab': { label: 'Compare system checks with task requirements' },

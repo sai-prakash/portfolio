@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
 import Link from 'next/link';
-import { site } from '@/lib/site';
 import ReviewSample from '@/components/ReviewSample';
+import ShowWork from '@/components/work/ShowWork';
+import { readSource } from '@/components/work/source';
 import Sketch from '@/components/sketch/Sketch';
 import './engineering.css';
 
@@ -9,6 +9,9 @@ const cases = [
   { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', role: 'Tooling and evaluation',
     title: 'How can a broken form pass every check?',
     detail: 'Over 1,000 designers have used the linter I built. In a separate experiment, I removed the approval button and tested which rules caught it.' },
+  { slug: 'price-dashboard', art: 'prices', name: 'SAP price dashboards', role: 'Front-end engineering',
+    title: 'How does a chart hide a crash?',
+    detail: 'I built live trading dashboards that handled more than 100,000 data points. Try an experiment that shows what a tidy chart can leave out.' },
   { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', role: 'Research and interaction design',
     title: 'Which amendment changes the answer?',
     detail: 'I led research and interaction design for a banking assistant. See why our first two prototypes failed and how a specialist can challenge the answer.' },
@@ -18,10 +21,6 @@ const cases = [
 ];
 
 export default function Home() {
-  // Show the implementation from the same checkout as the interactive example.
-  const file = readFileSync('lib/review-example.ts', 'utf8');
-  const logic = file.slice(file.indexOf('export function decisionRecord'), file.indexOf('export function advance')).trim();
-  const revision = process.env.VERCEL_GIT_COMMIT_SHA || 'main';
   return (
     <div className="wrap engineer">
       <header className="eng-intro">
@@ -35,7 +34,9 @@ export default function Home() {
           <span>Bengaluru · Open to the UK and Germany</span>
         </div>
       </header>
-      <section className="feature" aria-labelledby="feature-name">
+      <section className="eng-feature" aria-labelledby="feature-name">
+        <ShowWork name="review" source={readSource('lib/review-example.ts', ['decisionRecord', 'advance'])}>
+        <div className="eng-feature-top">
         <div>
           <p className="kicker" id="feature-name">Featured build · PromptForge</p>
           <h2>The right number in the wrong clause.</h2>
@@ -47,8 +48,10 @@ export default function Home() {
         </div>
         <div className="sample-frame" id="review" tabIndex={-1}>
           <p className="kicker">Try it · Fictional agreement</p>
-          <ReviewSample logic={logic} source={`${site.github}/portfolio/blob/${revision}/lib/review-example.ts`} />
+          <ReviewSample />
         </div>
+        </div>
+        </ShowWork>
       </section>
       <section className="more-builds" aria-labelledby="selected">
         <h2 id="selected">Selected work</h2>

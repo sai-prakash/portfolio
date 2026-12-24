@@ -6,11 +6,12 @@ import { site } from '@/lib/site';
 
 export type Source = { file: string; code: string; href: string };
 
-export function readSource(file: string, names: readonly string[]): Source {
-  const text = fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+export function readSource(file: string, names: readonly string[], values: readonly string[] = []): Source {
+  const text = fs.readFileSync(path.join(/* turbopackIgnore: true */ process.cwd(), file), 'utf8');
   let first = 0;
-  const parts = names.map((name) => {
-    const m = text.match(new RegExp(`(?:^/\\*\\*(?:(?!\\*/)[\\s\\S])*\\*/\\n)?^export function ${name}\\b[\\s\\S]*?^}$`, 'm'));
+  const parts = [...values, ...names].map((name) => {
+    const start = values.includes(name) ? 'const' : 'function';
+    const m = text.match(new RegExp(`(?:^/\\*\\*(?:(?!\\*/)[\\s\\S])*\\*/\\n)?^export ${start} ${name}\\b[\\s\\S]*?^};?$`, 'm'));
     if (!m) throw new Error(`${file} has no exported function called ${name}`);
     first ||= text.slice(0, m.index).split('\n').length;
     return m[0].replace(/^export /gm, '');
@@ -21,5 +22,5 @@ export function readSource(file: string, names: readonly string[]): Source {
 
 export function workFor(name: string): Source | undefined {
   const demo = DEMOS[name as DemoName];
-  return demo && 'show' in demo ? readSource(demo.source, demo.show) : undefined;
+  return demo && 'show' in demo ? readSource(demo.source, demo.show, 'also' in demo ? demo.also : []) : undefined;
 }
