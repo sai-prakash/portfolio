@@ -22,14 +22,21 @@ try {
     const press = name => page.getByRole('button', { name, exact: true }).press('Enter');
 
     await visit('/');
-    const evidence = page.locator('.evidence');
-    assert.match(await evidence.getByRole('status').innerText(), /15 business days, from the 2019 agreement/);
-    await press('Show the amendment');
-    assert.match(await evidence.getByRole('status').innerText(), /now 10 business days, from the 2021 amendment/);
-    assert.ok(await evidence.locator('svg:visible').getByText('Amendment, 2021').isVisible());
-    assert.equal(await evidence.locator('svg:visible').count(), 1, 'One drawing at a time');
-    await press('Hide the amendment');
-    assert.match(await evidence.getByRole('status').innerText(), /15 business days/);
+    const sample = page.locator('.sample');
+    assert.ok(await page.getByRole('link', { name: 'Try PromptForge' }).isVisible());
+    await press('Check the source');
+    assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
+    await sample.locator('summary').press('Enter');
+    await press('Run checks');
+    assert.match(await sample.locator('.sample-checks').innerText(), /Fail/);
+    await press('Use clause 4.2');
+    assert.doesNotMatch(await sample.locator('.sample-checks').innerText(), /Fail/);
+    assert.match(await sample.getByRole('status').innerText(), /Corrected to 30 days/);
+    const decision = JSON.parse(await sample.locator('pre code').first().innerText());
+    assert.equal(decision.proposal.paragraphId, 'keep60');
+    assert.equal(decision.decision.paragraphId, 'pay30');
+    await press('Reset example');
+    assert.equal(JSON.parse(await sample.locator('pre code').first().innerText()).decision, null);
     // A stray key press must not change the page.
     await page.keyboard.press('a');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');

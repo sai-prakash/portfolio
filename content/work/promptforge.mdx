@@ -1,7 +1,7 @@
 ---
 title: PromptForge
-headline: Where did the AI get that number?
-description: PromptForge links each proposed value to the passage it came from. Reviewers can correct a wrong answer, and a page that fails can be read again on its own.
+headline: PromptForge — tracing an AI answer to its source
+description: I designed and built the review workflow for a document extraction tool. Our team gave every paragraph an ID so a reviewer could jump from a proposed value to the exact passage behind it.
 org: JPMorgan Chase
 role: Designed and built the review workflow. Mentored two engineers.
 period: Jul 2025 to Jan 2026
@@ -17,40 +17,18 @@ heroCaption: Five values from a made-up agreement. One suggestion is wrong, one 
 order: 2
 status: published
 track: both
-summary: A tool I built that links every AI answer to its source
+summary: PromptForge — building a document review tool
 result: From 90 minutes to 20 per document
 art: promptforge
 ---
 
-## A plausible answer to the wrong question
+## How a citation reaches the screen
 
-A model can pull the right kind of number from the wrong clause. In the example above, the agreement says to keep records for 60 days. Payment is due in 30. Both numbers are in the document, so finding a match is a poor test of correctness.
+Our team saved each paragraph’s text and position on the page under a unique ID. We required the model to return that ID with its answer. The interface could then look up the position and highlight the passage on the original page.
 
-The commercial bank uses these records to test other systems. A wrong value that slips through becomes the thing other work is measured against. So I started with the decision a reviewer has to make before accepting a value.
+An ID tells us *where* the answer came from. It can’t tell us whether the passage answers the question. The example cites a real 60-day period for keeping records. Payment is due in 30 days.
 
-## What I chose, and what I gave up
-
-<Decision title="Put the evidence beside the answer" instead="A list of answers to compare with the PDF in another window." cost="Every value has to carry its location, so the position of the text matters from the first step.">
-
-The unit of review is one proposed value next to the passage it came from. A reviewer can start there and open the surrounding context when a term is ambiguous.
-
-</Decision>
-
-<Decision title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
-
-A person can accept, correct or reject the suggestion. The third choice matters more than it looks.
-
-“Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact. In the example, a rejected field stays open instead.
-
-</Decision>
-
-<Decision title="Keep the wrong answer after it is fixed" instead="An editable form that overwrites the suggestion." cost="Two values to store and explain for every corrected field.">
-
-A correction is saved next to the original suggestion. Overwriting would be simpler. It would also erase the only record of where the model fails.
-
-</Decision>
-
-<Diagram name="promptforge" />
+The bank uses reviewed values to test other systems. I kept the original proposal alongside the reviewer’s decision so the team could investigate a mistake after correcting it.
 
 ## When big documents stalled
 
@@ -76,7 +54,26 @@ I don’t have a clean before-and-after measurement for this change, so I won’
 
 Long scans fail in the middle. If page 6 of a document could not be read, “no governing law found” is a false statement. The honest one is “page 6 is still waiting”.
 
-The example above works the same way. It holds one value back until its page arrives, and retrying the page leaves your other decisions alone. 
+The example above works the same way. It holds one value back until its page arrives, and retrying the page leaves your other decisions alone.
+
+## What I chose, and what I gave up
+
+<Decision title="Put the evidence beside the answer" instead="A list of answers to compare with the PDF in another window." cost="Every value has to carry its location, so the position of the text matters from the first step.">
+
+The unit of review is one proposed value next to the passage it came from. A reviewer can start there and open the surrounding context when a term is ambiguous.
+
+</Decision>
+
+<Decision title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
+
+A person can accept, correct or reject the suggestion. The third choice matters more than it looks.
+
+“Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact. In the example, a rejected field stays open instead.
+
+</Decision>
+
+<Diagram name="promptforge" />
+
 ## What changed for the team
 
 <BeforeAfter label="Processing one document, before and with PromptForge" before="90" after="20" unit="min" />

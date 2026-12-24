@@ -216,3 +216,6 @@
 @media (max-width: 800px) { .br { grid-template-columns: 1fr; } .br-panel { order: -1; border-left: 0; border-bottom: 1px solid var(--line); } }
 .prose .sc-asks, .sc-asks { margin: 0; padding-left: 1.1rem; }
 .sc-asks li { margin: 0 0 0.3rem; }
+
+.pf-jumps { display: flex; gap: .25rem 1.25rem; flex-wrap: wrap; margin-top: 1rem; font-size: var(--fs-m); }
+.pf-jumps a { display: inline-flex; align-items: center; min-height: 44px; }
