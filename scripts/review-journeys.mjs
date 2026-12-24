@@ -26,14 +26,17 @@ try {
     assert.ok(await page.getByRole('link', { name: 'Try PromptForge' }).isVisible());
     await press('Check the source');
     assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
-    await press('Use clause 4.2');
-    assert.match(await sample.getByRole('status').innerText(), /Corrected to 30 days/);
     await sample.locator('summary').press('Enter');
-    const decision = JSON.parse(await sample.locator('pre code').innerText());
+    await press('Run checks');
+    assert.match(await sample.locator('.sample-checks').innerText(), /Fail/);
+    await press('Use clause 4.2');
+    assert.doesNotMatch(await sample.locator('.sample-checks').innerText(), /Fail/);
+    assert.match(await sample.getByRole('status').innerText(), /Corrected to 30 days/);
+    const decision = JSON.parse(await sample.locator('pre code').first().innerText());
     assert.equal(decision.proposal.paragraphId, 'keep60');
     assert.equal(decision.decision.paragraphId, 'pay30');
     await press('Reset example');
-    assert.equal(JSON.parse(await sample.locator('pre code').innerText()).decision, null);
+    assert.equal(JSON.parse(await sample.locator('pre code').first().innerText()).decision, null);
     // A stray key press must not change the page.
     await page.keyboard.press('a');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');

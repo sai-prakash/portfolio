@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import Link from 'next/link';
 import { site } from '@/lib/site';
 import ReviewSample from '@/components/ReviewSample';
@@ -17,13 +18,16 @@ const cases = [
 ];
 
 export default function Home() {
+  // Show the implementation from the same checkout as the interactive example.
+  const file = readFileSync('lib/review-example.ts', 'utf8');
+  const logic = file.slice(file.indexOf('export function decisionRecord'), file.indexOf('export function advance')).trim();
   const revision = process.env.VERCEL_GIT_COMMIT_SHA || 'main';
   return (
     <div className="wrap engineer">
-      <header className="intro">
+      <header className="eng-intro">
         <p className="kicker">Sai Prakash · Staff Design Engineer</p>
         <h1>I make AI show its work.</h1>
-        <p>I build document review tools and design system checks at JPMorgan Chase. I design the interface and write the code that helps people catch mistakes.</p>
+        <p>At JPMorgan Chase, I design and build tools that help banking teams verify AI answers and designers catch mistakes before publishing.</p>
         <div className="actions">
           <a className="btn" href="#review">Try PromptForge</a>
           <Link href="/work/promptforge">Read the case study</Link>
@@ -43,7 +47,7 @@ export default function Home() {
         </div>
         <div className="sample-frame" id="review" tabIndex={-1}>
           <p className="kicker">Try it · Fictional agreement</p>
-          <ReviewSample source={`${site.github}/portfolio/blob/${revision}/lib/review-example.ts`} />
+          <ReviewSample logic={logic} source={`${site.github}/portfolio/blob/${revision}/lib/review-example.ts`} />
         </div>
       </section>
       <section className="more-builds" aria-labelledby="selected">

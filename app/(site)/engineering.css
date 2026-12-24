@@ -5,8 +5,8 @@
   line-height: 1.45;
   margin: 0 0 .9rem;
 }
-.engineer .intro { padding-block: clamp(1.5rem,3vw,3rem) clamp(2rem,4vw,4rem); }
-.engineer h1 { font-size: clamp(2.65rem,6.2vw,5.2rem); line-height: 1.02; letter-spacing: -.045em; }
+.engineer .eng-intro { padding-block: clamp(1.5rem,3vw,3rem) clamp(2rem,4vw,4rem); }
+.engineer h1 { font-size: var(--fs-hero); line-height: 1.02; letter-spacing: -.045em; }
 .engineer h1 + p { margin: 1.1rem 0 1.4rem; max-width: 43rem; font-size: var(--fs-h); line-height: 1.45; color: var(--ink-2); }
 .engineer .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; font-size: var(--fs-m); }
 .engineer .actions span { color: var(--ink-2); font-size: var(--fs-s); margin-left: auto; }
@@ -19,7 +19,7 @@
   padding-block: clamp(1.7rem, 3vw, 3rem);
   border-block: 1px solid var(--line);
 }
-.engineer .feature h2 { font-size: clamp(2rem, 3.7vw, 3rem); letter-spacing: -.035em; line-height: 1.07; }
+.engineer .feature h2 { font-size: var(--fs-2xl); letter-spacing: -.035em; line-height: 1.07; }
 .engineer .feature h2 + p { margin: 1rem 0 1.4rem; color: var(--ink-2); max-width: 35rem; }
 .engineer .outcome { color: var(--ink-2); font-size: var(--fs-m); margin: 0 0 .75rem; }
 .engineer .outcome strong { display: block; font-size: var(--fs-h); font-weight: 600; color: var(--ink); }
@@ -28,7 +28,7 @@
 .engineer .sample {
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: clamp(.9rem,2vw,1.5rem);
   font-size: var(--fs-m);
   line-height: 1.4;
@@ -38,10 +38,10 @@
 .sample-top, .sample-page > div { font-size: var(--fs-s); font-weight: 550; color: var(--ink-2); }
 .sample-top span:first-child { color: var(--ink); font-weight: 650; }
 .sample-value { justify-content: flex-start; margin: .1rem 0 .85rem; }
-.sample-value strong { font-size: 2rem; font-weight: 550; letter-spacing: -.035em; }
+.sample-value strong { font-size: var(--fs-2xl); font-weight: 550; letter-spacing: -.035em; }
 .sample-value del { color: var(--ink-2); }
 .sample-value span { margin-left: auto; font-variant-numeric: tabular-nums; }
-.sample-page { background: var(--card); border-radius: 6px; border: 1px solid var(--line); padding: clamp(.75rem,1.4vw,1.1rem); box-shadow: 0 3px 5px #1111, 0 7px 0 -3px var(--card), 0 8px 0 -3px var(--line); }
+.sample-page { background: var(--card); border-radius: var(--r-inset); border: 1px solid var(--line); padding: clamp(.75rem,1.4vw,1.1rem); box-shadow: 0 3px 5px color-mix(in srgb, var(--ink) 7%, transparent), 0 7px 0 -3px var(--card), 0 8px 0 -3px var(--line); }
 .sample-page > div { padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
 .sample-page p { display:grid; grid-template-columns: auto 1fr; gap:.7rem; margin:.65rem 0 0; }
 .sample-page b { font-size: .9em; font-weight: 500; color: var(--ink-2); }
@@ -57,7 +57,7 @@
 .sample details { margin-top:.75rem; }
 .sample summary { cursor:pointer; min-height: 44px; padding-block: .6rem; font-weight: 600; text-decoration: underline; text-underline-offset:.23em; }
 .sample details p { margin-top:.55rem; }
-.sample pre { background: var(--night); color: var(--on-night); padding: 1rem; font-size: var(--fs-s); line-height: 1.55; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sample pre { background: var(--night); color: var(--on-night); padding: 1rem; font-size: var(--fs-s); line-height: 1.55; border-radius: var(--r-inset); white-space: pre-wrap; overflow-wrap: anywhere; }
 .engineer .more-builds { padding-top: clamp(2.8rem,6vw,5.5rem); }
 .engineer .more-builds h2, .engineer .lab h2 { font-size: var(--fs-2xl); }
 .engineer .project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: clamp(1.4rem,5vw,4.5rem); align-items: center; color: var(--ink); text-decoration: none; padding-block: clamp(2rem,4vw,3rem); border-bottom: 1px solid var(--line); }
@@ -80,3 +80,12 @@
   @keyframes resolveValue { from { opacity: .3; transform: translateY(5px); } }
   @keyframes showPassage { from { background-size: 0% 100%; background-repeat: no-repeat; } to { background-size: 100% 100%; background-repeat: no-repeat; } }
 }
+
+.sample details h3 { font-size: var(--fs-m); margin: 1.4rem 0 .4rem; }
+.sample .sample-checks { margin-block: 1rem; }
+.sample .sample-checks ul { padding: 0; list-style: none; }
+.sample .sample-checks li { padding: .45rem 0; border-top: 1px solid var(--line); }
+.sample .sample-checks b { display: inline-block; min-width: 2.5em; }
+.sample details pre code { font-size: inherit; font-family: var(--f-mono); }
+.sample pre { overflow: auto; }
+.sample pre code { white-space: pre-wrap; }
