@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { APPS, V1, V2, answer, check, migrate, registryLine, uses, type App, type Decision, type Status } from '@/lib/badge-release';
+import { useWork } from '../work/ShowWork';
 import StatusBadge from '../ds/StatusBadge';
 
 type Stage = 'before' | 'released' | 'migrated';
@@ -16,6 +17,10 @@ export default function BadgeRelease() {
   const spec = stage === 'before' ? V1 : V2;
   const broken = check(apps, spec);
   const q = questions[0];
+  useWork(
+    stage === 'before' ? [] : stage === 'released' ? ['if (u.prop !== spec.prop)'] : !q ? ['return u.dynamic ||'] : [q.dynamic ? 'else if (u.dynamic)' : 'What did it mean?'],
+    { version: spec.version, breaks: broken.length, moved, ...(q && { asking: { file: q.file, line: q.line + 1, code: q.source } }) },
+  );
 
   useEffect(() => { if (acted.current) lead.current?.focus({ preventScroll: true }); }, [stage, questions.length]);
   const act = (f: () => void) => { acted.current = true; f(); };

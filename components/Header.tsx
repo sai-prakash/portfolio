@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const links = [{ href: '/work', label: 'Work' }, { href: '/about', label: 'About' }, { href: '/cv', label: 'CV' }, { href: '/hire', label: 'Contact' }];
+const links = [{ href: '/work', label: 'Work' }, { href: '/playground', label: 'Playground' }, { href: '/about', label: 'About' }, { href: '/cv', label: 'CV' }, { href: '/hire', label: 'Contact' }];
 
 export default function Header() {
   const path = usePathname();

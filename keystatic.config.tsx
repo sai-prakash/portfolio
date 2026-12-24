@@ -72,6 +72,14 @@ const components = {
       caption: fields.text({ label: 'Caption' }),
     },
   }),
+  CodeFrom: block({
+    label: 'Code from the site',
+    schema: {
+      file: fields.text({ label: 'File', description: 'For example lib/lint.ts' }),
+      name: fields.text({ label: 'Function', description: 'Must be exported from that file' }),
+      caption: fields.text({ label: 'Caption' }),
+    },
+  }),
   Diagram: block({
     label: 'Flow diagram',
     schema: { name: fields.select({ label: 'Diagram', options: ['promptforge', 'liquidity'].map((v) => ({ label: v, value: v })), defaultValue: 'promptforge' }) },

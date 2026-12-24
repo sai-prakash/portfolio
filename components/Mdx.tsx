@@ -8,6 +8,8 @@ import Decision from './case/Decision';
 import Diagram from './case/Diagram';
 import Sketch from './sketch/Sketch';
 import Screen from './screens/Screen';
+import CodeFrom from './work/CodeFrom';
+import { workFor } from './work/source';
 import { getPost } from '@/lib/content';
 
 const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
@@ -40,7 +42,7 @@ function A({ href = '', children, ...rest }: { href?: string; children?: ReactNo
 
 const components = {
   a: A,
-  Demo: ({ name, caption }: { name: string; caption?: string }) => <DemoRenderer name={name} caption={caption} />,
+  Demo: ({ name, caption }: { name: string; caption?: string }) => <DemoRenderer name={name} caption={caption} work={workFor(name)} />,
   Embed: ({ src, title, height = 480 }: { src: string; title: string; height?: number }) => (
     <figure>
       <iframe className="embed" src={src} title={title} height={height} loading="lazy"
@@ -52,6 +54,7 @@ const components = {
   Decision,
   Diagram,
   Screen,
+  CodeFrom,
   Sketch: ({ name, caption }: { name: string; caption?: string }) => (
     <figure className="case-sketch"><Sketch name={name} />{caption && <figcaption>{caption}</figcaption>}</figure>
   ),

@@ -37,6 +37,9 @@ try {
     assert.equal(await page.locator('.tries del').count(), 2);
     await page.getByRole('checkbox', { name: /Amendment 1/ }).press('Space');
     await page.locator('.ct-value', { hasText: '15 business days' }).waitFor();
+    const why = page.locator('.case-hero');
+    await why.getByRole('switch', { name: 'Show the work' }).press('Space');
+    assert.match((await why.locator('[data-ran]').allInnerTexts()).join(), /did: 'not in force'/);
     await visit('/work/sap-field-sales');
     assert.equal(await page.locator('.tries li').count(), 3);
     await press('Finish this visit');
@@ -52,6 +55,22 @@ try {
     assert.match(await panel.innerText(), /6 uses/);
     await press('Roll back to version 1');
     await panel.getByText('Release version 2').waitFor();
+
+    await visit('/work/design-system-checks');
+    const check = page.locator('.sc');
+    const work = page.locator('.case-hero .work');
+    await page.locator('.case-hero').getByRole('switch', { name: 'Show the work' }).press('Space');
+    await press('Run the check');
+    assert.match(await check.getByRole('status').innerText(), /5 issues found/);
+    assert.ok(await check.getByRole('status').evaluate(el => el === document.activeElement), 'Focus follows the result');
+    assert.match(await work.locator('[data-ran]').innerText(), /add\('spacing'/);
+    await press('Fix all 5');
+    await press('Delete the Send button');
+    assert.match(await check.innerText(), /Still nothing to find[\s\S]*Nobody can send money/);
+    await check.getByRole('textbox').fill('<button>Pay</button>');
+    assert.match(await check.innerText(), /1 issue found/);
+    await work.getByRole('button', { name: 'Run the tests' }).press('Enter');
+    assert.match(await work.getByRole('status').innerText(), /6 of 6 passed/);
 
     await visit('/work/promptforge');
     await page.locator('.wb-pick').press('Enter');

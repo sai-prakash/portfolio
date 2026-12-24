@@ -9,7 +9,7 @@ state: shipped
 metric: 1,000+
 metricLabel: designers have used the linter since launch
 hero: screen-check
-heroCaption: Run the check on a sample screen. Choose a finding to see the code and the suggested change.
+heroCaption: This one is small but real. Run it, fix the screen, then try to fool it.
 order: 3
 status: published
 track: design-engineering
@@ -30,9 +30,21 @@ That number tells me how many people tried it. It doesn’t tell me how many cam
 
 The same checks turned out to be useful for a newer problem. AI tools write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there. These newer checks work on web today. Android and iOS are in progress.
 
+## How a finding becomes a fix
+
+The example above is a small public version made for this site, with invented rules. It isn’t the code we use at work, but it shows the part that matters.
+
+It gives every problem an exact position: where it starts, where it ends and what belongs there. A list of complaints still leaves the work to a person. A list of positions can be applied.
+
+That creates a trap. Fix the first problem and everything after it moves, so the second fix lands in the wrong place. The way out is to start at the end of the file and work backwards. A change never moves what comes before it.
+
+<CodeFrom file="lib/lint.ts" name="applyFixes" caption="The whole fixer, from" />
+
+It also has clear limits. It reads simple, flat markup, and it would miss a colour built from two variables. A linter for real apps needs a proper parser.
+
 ## What happens when an action disappears?
 
-[Try the payment form in the playground](/playground). It passes every system check even when both the reference field and approval button are missing. A rule asking whether every field has a label has nothing to flag when no fields exist.
+Deleting the Send button in the example above fools the check, because it only looks at parts that exist. The same thing happens with interfaces written by AI. [The payment form in the playground](/playground) passes every system check even when both the reference field and approval button are missing. A rule asking whether every field has a label has nothing to flag when no fields exist.
 
 <Screen name="scores" caption="A complete form and an incomplete one, scored by the same checks you can run in the playground. The design system can’t tell them apart." />
 

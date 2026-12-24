@@ -14,7 +14,6 @@ const css = [...walk('app/(site)', '.css'), ...walk('components', '.css')];
 
 // Exceptions, each with a reason. Adding one should be an argument, not a reflex.
 const allowed = [
-  { match: /\.sc-send\b/, why: 'The review demo teaches that this blue is hard-coded.' },
   { match: /mask/, why: 'Mask gradients need any opaque colour. It is never seen.' },
 ];
 

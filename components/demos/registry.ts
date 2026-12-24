@@ -1,11 +1,12 @@
 // Metadata only (no React imports) so Keystatic's config can list demos.
 // To add a demo: build it in components/demos/, add it here, and map it in DemoRenderer.tsx.
+// `show` lists the functions that “Show the work” opens. They are read from `source` when the site is built.
 export const DEMOS = {
   'workbench': { label: 'Review a fictional agreement', source: 'components/case/Workbench.tsx' },
-  'rep-day': { label: 'A sales rep’s day with no signal', source: 'components/case/RepDay.tsx' },
-  'clause-trail': { label: 'Argue with a proposed answer', source: 'components/case/ClauseTrail.tsx' },
-  'badge-release': { label: 'Release a breaking change to a component', source: 'lib/badge-release.ts' },
-  'screen-check': { label: 'Check a sample screen', source: 'components/case/ScreenCheck.tsx' },
+  'rep-day': { label: 'A sales rep’s day with no signal', source: 'lib/day.ts', show: ['finish', 'setSignal'] },
+  'clause-trail': { label: 'Argue with a proposed answer', source: 'lib/clause.ts', show: ['decide'] },
+  'badge-release': { label: 'Release a breaking change to a component', source: 'lib/badge-release.ts', show: ['check', 'migrate'] },
+  'screen-check': { label: 'Check a sample screen', source: 'lib/lint.ts', show: ['lint', 'applyFixes'] },
   'checks-compare': { label: 'Same prompt, two agents (checks)' },
   'payment-lab': { label: 'Compare system checks with task requirements' },
   'contrast-checker': { label: 'Token contrast checker' },

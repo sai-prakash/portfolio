@@ -5,7 +5,7 @@
 .site-header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2rem 1.5rem; padding-block: clamp(1.1rem, 2.4vw, 1.9rem); font-size: var(--fs-m); }
 .site-header a { display: inline-block; padding-block: 0.6rem; color: var(--ink); text-decoration: none; }
 .site-header .brand { font-weight: 600; }
-.site-header ul { display: flex; gap: clamp(1.15rem, 3vw, 1.9rem); margin: 0; padding: 0; list-style: none; }
+.site-header ul { display: flex; flex-wrap: wrap; column-gap: clamp(0.95rem, 3vw, 1.9rem); margin: 0; padding: 0; list-style: none; }
 .site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; }
 .site-footer { border-top: 1px solid var(--line); padding-block: clamp(2.4rem, 5vw, 4rem) calc(2.5rem + var(--bar-h, 0px)); font-size: var(--fs-m); }
 .footer-mail { margin: 0 0 1.6rem; font-size: var(--fs-2xl); line-height: 1.2; letter-spacing: -0.024em; overflow-wrap: anywhere; }

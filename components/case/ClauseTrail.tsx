@@ -1,21 +1,19 @@
 'use client';
 import { useState } from 'react';
+import { DOCS, decide } from '@/lib/clause';
+import { useWork } from '../work/ShowWork';
 
 /* An answer you can argue with. The reader decides which documents are in force and the
    answer, its source and its reasoning follow. Every document is fictional. */
-const DOCS = [
-  { id: 'base', name: 'Agreement', when: '2019', text: 'Section 5. Notice period: 15 business days.', job: 'Sets the period' },
-  { id: 'a1', name: 'Amendment 1', when: '2021', text: 'Section 5 is replaced. Notice period: 10 business days.', job: 'Replaces it' },
-  { id: 'a2', name: 'Amendment 2', when: '2023', text: 'Notices may be delivered by email.', job: 'Changes delivery, not the period' },
-] as const;
-
 export default function ClauseTrail() {
   const [on, setOn] = useState<Record<string, boolean>>({ base: true, a1: true, a2: true });
   const [why, setWhy] = useState(false);
   const [end, setEnd] = useState('');
-  const answer = !on.base ? null : on.a1 ? '10 business days' : '15 business days';
-  const source = !on.base ? '' : on.a1 ? 'Amendment 1, replacing section 5' : 'Agreement, section 5';
-  const decides = !on.base ? '' : on.a1 ? 'a1' : 'base';
+  const { answer: found, steps } = decide(on);
+  const answer = found?.value;
+  const decides = found?.from ?? '';
+  const source = decides === 'a1' ? 'Amendment 1, replacing section 5' : 'Agreement, section 5';
+  useWork([...new Set(steps.map((s) => `did: '${s.did}'`))], { answer: found, steps });
   function toggle(id: string) { setOn({ ...on, [id]: !on[id] }); setEnd(''); }
 
   return (

@@ -8,6 +8,7 @@ import Sketch from '@/components/sketch/Sketch';
 import Tries, { hasTries } from '@/components/sketch/Tries';
 import { DEMOS, type DemoName } from '@/components/demos/registry';
 import DemoRenderer from '@/components/demos/DemoRenderer';
+import { workFor } from '@/components/work/source';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 
@@ -36,6 +37,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const demo = DEMOS[c.hero as DemoName];
   const revision = process.env.VERCEL_GIT_COMMIT_SHA || 'main';
   const source = demo && 'source' in demo ? demo.source : '';
+  const work = workFor(c.hero);
   const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
   return (
     <article>
@@ -54,8 +56,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <section id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero" aria-labelledby="try">
           <h2 id="try">Try it</h2>
           <p>{c.heroCaption}</p>
-          <DemoRenderer name={c.hero} />
-          {source && <p className="case-code"><a href={`${site.github}/portfolio/blob/${revision}/${source}`}>Read the code for this example</a></p>}
+          <DemoRenderer name={c.hero} work={work} />
+          {source && !work && <p className="case-code"><a href={`${site.github}/portfolio/blob/${revision}/${source}`}>Read the code for this example</a></p>}
         </section>
       )}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}

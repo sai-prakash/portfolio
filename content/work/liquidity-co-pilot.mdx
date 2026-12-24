@@ -48,6 +48,16 @@ The assistant gathers the documents and proposes an answer. The screen always sh
 
 <Diagram name="liquidity" />
 
+## How the example decides
+
+The rule fits in a few lines. Read the documents oldest first, and let a later one replace an earlier one only when it says so.
+
+<CodeFrom file="lib/clause.ts" name="decide" caption="The rule behind the example at the top, made for this site. From" />
+
+The line I care about most is the one that refuses to answer. An amendment without its agreement still contains a number, and showing that number would look like an answer.
+
+Real agreements don’t arrive this tidy. That is why the assistant drafts and a person decides.
+
 ## What changed
 
 <BeforeAfter label="One recurring liquidity review, before and with the assistant" before="218" after="37" unit="min" />

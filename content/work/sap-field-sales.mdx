@@ -49,6 +49,17 @@ We built it with SAP’s mobile kit and its design system, Fiori. I designed wit
 
 </Decision>
 
+## How the offline example works
+
+The example at the top keeps three facts: whether there is a signal, how many visits are finished and how many have been sent. Everything else on the screen is worked out from those, so the phone and the office can’t disagree about what is waiting.
+
+<CodeFrom file="lib/day.ts" name="finish, setSignal" caption="Finishing a visit never asks about the signal first. From" />
+
+I rebuilt it for this site, and it leaves out the two hardest parts of working offline:
+
+- **The reply gets lost.** The office received the report, but the phone never heard back, so it sends the report again. Each report needs its own ID, so that the second copy is ignored.
+- **Two people change the same visit.** Someone has to decide which change wins, and that is a question about the work, not only about the code.
+
 ## Where it ended
 
 I took the design through beta and then left SAP for JPMorgan Chase. I don’t have results from after that, so I don’t claim any.

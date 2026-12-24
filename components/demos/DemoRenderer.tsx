@@ -1,6 +1,8 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { DEMOS, type DemoName } from './registry';
+import ShowWork from '../work/ShowWork';
+import type { Source } from '../work/source';
 
 const map = {
   'workbench': dynamic(() => import('../case/Workbench')),
@@ -16,13 +18,13 @@ const map = {
   'playground-teaser': dynamic(() => import('./PlaygroundTeaser')),
 } satisfies Record<DemoName, unknown>;
 
-export default function DemoRenderer({ name, caption }: { name: string; caption?: string }) {
+export default function DemoRenderer({ name, caption, work }: { name: string; caption?: string; work?: Source }) {
   const Comp = map[name as DemoName];
   const label = DEMOS[name as DemoName]?.label;
   if (!Comp) return <p className="callout warn">Unknown demo “{name}”. Add it to components/demos/registry.ts.</p>;
   return (
     <figure className="demo" aria-label={label}>
-      <Comp />
+      {work ? <ShowWork name={name} source={work}><Comp /></ShowWork> : <Comp />}
       {caption ? <figcaption className="demo-caption">{caption}</figcaption> : null}
     </figure>
   );

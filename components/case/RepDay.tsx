@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useWork } from '../work/ShowWork';
 import { START, VISITS, finish, setSignal, visitState, waiting, type Day } from '@/lib/day';
 
 const LABEL = { sent: 'Sent to the office', waiting: 'Saved on this phone', next: 'Next visit', later: '' };
@@ -7,15 +8,19 @@ const LABEL = { sent: 'Sent to the office', waiting: 'Saved on this phone', next
 export default function RepDay() {
   const [day, setDay] = useState<Day>(START);
   const [said, setSaid] = useState('');
+  const [ran, setRan] = useState<string[]>([]);
   const left = waiting(day);
+  useWork(ran, { ...day, waiting: left });
 
   function done() {
     const next = finish(day);
     setDay(next);
+    setRan(['const done = day.done + 1', 'sent: day.signal ? done']);
     setSaid(`${VISITS[day.done].shop} finished. ${next.signal ? 'The report has been sent.' : 'The report is saved on the phone.'}`);
   }
   function signal(on: boolean) {
     setDay(setSignal(day, on));
+    setRan(['sent: signal ? day.done']);
     setSaid(on ? (left ? `Signal is back. ${left} ${left === 1 ? 'report' : 'reports'} sent.` : 'Signal is back. Nothing was waiting.') : 'No signal. You can keep working.');
   }
 
@@ -41,7 +46,7 @@ export default function RepDay() {
         <div className="rd-row">
           {day.done < VISITS.length
             ? <button type="button" className="cbtn solid" onClick={done}>Finish this visit</button>
-            : <button type="button" className="cbtn" onClick={() => { setDay({ ...START, signal: day.signal }); setSaid('A new day. Nothing is finished yet.'); }}>Start the day again</button>}
+            : <button type="button" className="cbtn" onClick={() => { setDay({ ...START, signal: day.signal }); setRan([]); setSaid('A new day. Nothing is finished yet.'); }}>Start the day again</button>}
         </div>
       </div>
       <div className="ct-answer">
