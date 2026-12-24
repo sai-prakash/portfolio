@@ -22,13 +22,13 @@ art: linter
 
 The linter started as a hackathon project. You point it at an app, on screen or in code, and it shows where the design system is being broken. It won, and after the first demos teams began asking for it. Most of them had apps that had never used the system and needed somewhere to begin.
 
-Over 1,000 designers have used it since launch. I also helped teams make it part of their last review before publishing.
-
-That number tells me how many people tried it. It doesn’t tell me how many came back, or whether their work got better. For that I’d need to track repeat use, which findings designers act on, and which problems still reach users.
+I helped teams add the linter to their final check before publishing. Over 1,000 designers have used it since launch. That counts people who tried it. To measure whether the review helps, I’d track which teams return, which findings they resolve and which problems still reach users.
 
 ## Then AI started writing interfaces
 
 The same checks turned out to be useful for a newer problem. AI tools write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there. These newer checks work on web today. Android and iOS are in progress.
+
+I sat down with one team and mapped how they took a change from development to review. We identified where problems surfaced late, then ran the evaluator on their own AI-generated code. They kept using it after that first review.
 
 ## How a finding becomes a fix
 
@@ -72,7 +72,7 @@ A tool that only reads tidy code is least useful to the teams with the most to f
 
 A checker can be wrong too, so it gets its own tests. In the public version, one test builds the payment form in all four combinations: with and without the field, with and without the button. All four must pass the system rules. Only the complete form may pass the task.
 
-I extended the test to a newsletter form and an account summary. All 13 incomplete examples passed the system rules. The task checks flagged every omission in this prepared set. [Inspect the cases and the test code](/playground#method).
+For this site, I extended the test to a newsletter form and an account summary. All 13 incomplete examples passed the system rules. The task checks flagged every omission in this prepared set. [Inspect the cases and the test code](/playground#method).
 
 ## What it still can’t see
 

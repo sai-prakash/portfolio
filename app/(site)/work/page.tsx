@@ -11,27 +11,47 @@ export const metadata = pageMetadata(
   'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system linter, and a mobile app for field sales at SAP.',
 );
 
-/** The sketch that stands for each lead project: the version that worked. */
-const art: Record<string, string> = { 'liquidity-co-pilot': 'short', promptforge: 'promptforge', 'design-system-checks': 'linter', 'sap-field-sales': 'devices', 'price-dashboard': 'prices', 'fuel-delivery': 'delivery', 'tyre-portal': 'tyres', 'theme-manager': 'themes', 'story-library': 'library' };
+const art: Record<string, string> = {
+  promptforge: 'promptforge',
+  'design-system-checks': 'linter',
+  'liquidity-co-pilot': 'short',
+  'tyre-portal': 'tyres',
+};
+
+const studies = new Set(['design-systems-for-agents', 'price-dashboard']);
+const notes = new Set(['ds-bench-de', 'this-site']);
 
 export default function WorkPage() {
   const work = getWork();
+  const sections = [
+    { id: 'technical', title: 'Engineering studies', items: work.filter(c => studies.has(c.slug)) },
+    { id: 'sap', title: 'More work at SAP', items: work.filter(c => !art[c.slug] && !studies.has(c.slug) && !notes.has(c.slug)) },
+    { id: 'methods', title: 'Research and site notes', items: work.filter(c => notes.has(c.slug)) },
+  ];
+
   return (
     <div className="wrap page-head page-end">
-      <h1>Work</h1>
-      <p>Explore the tools I built and the interactions I designed. The examples use fictional data and reconstructed screens.</p>
+      <h1>Selected work</h1>
+      <p>Start with <Link href="/work/promptforge">PromptForge</Link> to see how I built an AI review tool, or try the <Link href="/work/price-dashboard">100,000-point chart</Link> to see what a fast interface can hide.</p>
+      <p className="small muted">The interactive examples use fictional data and reconstructed screens.</p>
       <ol className="work-leads">
-        {work.filter((c) => art[c.slug]).map((c) => (
+        {work.filter(c => art[c.slug]).map(c => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
             <Sketch name={art[c.slug]} />
-            <div><h2>{c.slug === 'promptforge' ? 'PromptForge' : c.summary}</h2><p>{c.description}</p>{c.result && <p className="is-result">{c.result}</p>}</div>
+            <div>
+              <h2>{c.slug === 'promptforge' ? 'PromptForge' : c.summary}</h2>
+              <p>{c.slug === 'promptforge' ? 'I designed and wrote most of the code for a tool that turns checked answers from loan documents into test data. Try correcting an answer, then see how a better score can hide a new mistake.' : c.description}</p>
+              {c.result && <p className="is-result">{c.slug === 'promptforge' ? 'Used by 15+ projects. Processing fell from about 90 to 20 minutes per document.' : c.result}</p>}
+            </div>
           </Link></li>
         ))}
       </ol>
-      <section className="block" aria-labelledby="rest">
-        <h2 id="rest">For the people who build design systems</h2>
-        <div style={{ marginTop: '1.4rem' }}><ProjectRows work={work.filter((c) => !art[c.slug])} /></div>
-      </section>
+      {sections.map(({ id, title, items }) => items.length > 0 && (
+        <section key={id} className="block" aria-labelledby={id}>
+          <h2 id={id}>{title}</h2>
+          <div style={{ marginTop: '1.4rem' }}><ProjectRows work={items} /></div>
+        </section>
+      ))}
     </div>
   );
 }
