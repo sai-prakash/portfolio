@@ -85,6 +85,13 @@ export function getPost(slug: string) {
   return getPosts().find((p) => p.slug === slug);
 }
 
+// Keep Work and the next-project links in the same editorial order.
+const featuredOrder: Record<string, number> = {
+  promptforge: 1,
+  'design-system-checks': 2,
+  'liquidity-co-pilot': 3,
+};
+
 export function getWork(): CaseStudy[] {
   return readDir('work')
     .map(({ slug, data, content }) => ({
@@ -107,7 +114,7 @@ export function getWork(): CaseStudy[] {
       metricLabel: String(data.metricLabel ?? ''),
       hero: String(data.hero ?? ''),
       heroCaption: String(data.heroCaption ?? ''),
-      order: Number(data.order ?? 10),
+      order: featuredOrder[slug] ?? Number(data.order ?? 10),
       status: (data.status ?? 'draft') as CaseStudy['status'],
       track: (data.track ?? 'both') as Track,
       body: content,

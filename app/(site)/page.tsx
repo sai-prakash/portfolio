@@ -1,32 +1,70 @@
 import Link from 'next/link';
-import { getWork } from '@/lib/content';
-import { QUOTES } from '@/lib/quotes';
-import Evidence from '@/components/sketch/Evidence';
-import ProjectRows from '@/components/ProjectRows';
+import { site } from '@/lib/site';
+import ReviewSample from '@/components/ReviewSample';
+import Sketch from '@/components/sketch/Sketch';
+import './engineering.css';
 
-const others = ['promptforge', 'design-system-checks', 'sap-field-sales'];
+const cases = [
+  { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', role: 'Tooling and evaluation',
+    title: 'How can a broken form pass every check?',
+    detail: 'Over 1,000 designers have used the linter I built. In a separate experiment, I removed the approval button and tested which rules caught it.' },
+  { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', role: 'Research and interaction design',
+    title: 'Which amendment changes the answer?',
+    detail: 'I led research and interaction design for a banking assistant. See why our first two prototypes failed and how a specialist can challenge the answer.' },
+  { slug: 'sap-field-sales', art: 'devices', name: 'SAP Field Sales', role: 'Mobile product design',
+    title: 'A day that starts on a tablet and ends on a phone',
+    detail: 'I led design through beta for a field sales app. A rep can finish a visit offline and see which reports are waiting to sync.' },
+];
 
 export default function Home() {
-  const work = getWork();
+  const revision = process.env.VERCEL_GIT_COMMIT_SHA || 'main';
   return (
-    <div className="wrap home">
-      <h1>I make AI show its work.</h1>
-      <p className="home-who">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase in Bengaluru. I build tools for people who verify AI answers. I’m ready to move to the UK or Germany. <Link href="/cv">Read my CV</Link></p>
-
-      <section className="home-lead" aria-labelledby="lead">
-        <h2 id="lead">A review that took 218 minutes now takes 37.</h2>
-        <p>It’s a recurring check of amended bank agreements. I led research and interaction design, so specialists can trace each answer to its clause.</p>
-        <Evidence />
-        <noscript><p>The 2021 amendment replaces the original notice period of 15 business days with 10 business days.</p></noscript>
-        <p className="home-note">Rebuilt with a made-up agreement. <Link href="/work/liquidity-co-pilot">Read how it took three tries</Link></p>
+    <div className="wrap engineer">
+      <header className="intro">
+        <p className="kicker">Sai Prakash · Staff Design Engineer</p>
+        <h1>I make AI show its work.</h1>
+        <p>I build document review tools and design system checks at JPMorgan Chase. I design the interface and write the code that helps people catch mistakes.</p>
+        <div className="actions">
+          <a className="btn" href="#review">Try PromptForge</a>
+          <Link href="/work/promptforge">Read the case study</Link>
+          <Link href="/cv">View CV</Link>
+          <span>Bengaluru · Open to the UK and Germany</span>
+        </div>
+      </header>
+      <section className="feature" aria-labelledby="feature-name">
+        <div>
+          <p className="kicker" id="feature-name">Featured build · PromptForge</p>
+          <h2>The right number in the wrong clause.</h2>
+          <p>I designed and built a review workflow that links each AI suggestion to its source. Reviewers can correct a value without losing the original error.</p>
+          <p className="outcome"><strong>From 90 to 20 minutes</strong>per document, from intake through human verification</p>
+          <div className="actions">
+            <Link href="/work/promptforge#when-big-documents-stalled">How we handled failed scans</Link>
+          </div>
+        </div>
+        <div className="sample-frame" id="review" tabIndex={-1}>
+          <p className="kicker">Try it · Fictional agreement</p>
+          <ReviewSample source={`${site.github}/portfolio/blob/${revision}/lib/review-example.ts`} />
+        </div>
       </section>
-
-      <section className="home-more" aria-labelledby="more">
-        <h2 id="more" className="visually-hidden">More work</h2>
-        <ProjectRows work={others.flatMap((s) => work.find((c) => c.slug === s) ?? [])} />
+      <section className="more-builds" aria-labelledby="selected">
+        <h2 id="selected">Selected work</h2>
+        {cases.map(c => (
+          <Link className="project" key={c.slug} href={`/work/${c.slug}`}>
+            <div className="project-art" aria-hidden="true"><Sketch name={c.art} /></div>
+            <div>
+              <p className="kicker">{c.name} · {c.role}</p>
+              <h3>{c.title}</h3>
+              <p>{c.detail}</p>
+              <span>Read the case study</span>
+            </div>
+          </Link>
+        ))}
       </section>
-
-      <figure className="quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}</figcaption></figure>
+      <section className="lab" aria-labelledby="play">
+        <h2 id="play">Test the interface yourself</h2>
+        <p>Remove a required field, run the checks and try to approve a payment.</p>
+        <div className="actions"><Link className="btn" href="/playground">Open the playground</Link><Link href="/work">All projects</Link></div>
+      </section>
     </div>
   );
 }

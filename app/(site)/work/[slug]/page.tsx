@@ -48,6 +48,14 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <div><dt>When</dt><dd>{c.period}. {stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd></div>
           {c.result && <div className="is-result"><dt>Result</dt><dd>{c.result}</dd></div>}
         </dl>
+        {c.slug === 'promptforge' && (
+          <nav aria-label="Inside PromptForge" className="pf-jumps">
+            <a href="#example">Try the review</a>
+            <a href="#how-a-citation-reaches-the-screen">Source mapping</a>
+            <a href="#when-big-documents-stalled">Failed scans</a>
+            <a href="#what-changed-for-the-team">Measurement</a>
+          </nav>
+        )}
         {hasTries(c.art) && <Tries name={c.art} />}
       </header>
       {c.hero && (

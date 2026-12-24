@@ -19,12 +19,12 @@ export default function WorkPage() {
   return (
     <div className="wrap page-head page-end">
       <h1>Work</h1>
-      <p>The real screens belong to the companies I made them for, so I’ve redrawn the ideas and used made-up data.</p>
+      <p>Explore the tools I built and the interactions I designed. The examples use fictional data and reconstructed screens.</p>
       <ol className="work-leads">
         {work.filter((c) => art[c.slug]).map((c) => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
             <Sketch name={art[c.slug]} />
-            <div><h2>{c.summary}</h2><p>{c.description}</p>{c.result && <p className="is-result">{c.result}</p>}</div>
+            <div><h2>{c.slug === 'promptforge' ? 'PromptForge' : c.summary}</h2><p>{c.description}</p>{c.result && <p className="is-result">{c.result}</p>}</div>
           </Link></li>
         ))}
       </ol>
