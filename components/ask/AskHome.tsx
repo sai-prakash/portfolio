@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
 import type { Passage } from '@/lib/ask/find';
@@ -107,7 +108,7 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
     setBusy(false);
   }
 
-  const choose = (w: Who) => { start('who'); setWho(w); tellDot({ who: w }); requestAnimationFrame(() => out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })); };
+  const choose = (w: Who) => { flushSync(() => { start('who'); setWho(w); }); tellDot({ who: w }); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); };
   const openFolder = (i: number) => { if (view === 'folder' && folder === i) return reset(); start('folder'); setFolder(i); tellDot({ note: 'opened' }); };
   const gaps = shown.filter((p) => p.component === 'Need' && p.how === 'none') as Extract<Part, { component: 'Need' }>[];
   const active = view !== 'rest';

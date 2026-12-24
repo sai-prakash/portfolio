@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { drawRoad, GROUND } from './line';
 import * as toys from './toys';
@@ -16,16 +16,22 @@ export default function Road({ stops }: { stops: Stop[] }) {
   const walk = useRef<(i: number, focus?: boolean) => void>(() => {});
   const [at, setAt] = useState(0);
   const [there, setThere] = useState(false);
+  const follow = useRef(false);
+  /* “Walk on” takes keyboard focus to the new title in the same step that shows it, unless someone has moved on. */
+  useLayoutEffect(() => {
+    if (!there || !follow.current) return; follow.current = false;
+    const now = document.activeElement; if (now === document.body || title.current?.parentElement?.contains(now)) title.current?.focus({ preventScroll: true });
+  }, [there]);
 
   useEffect(() => {
     const c = canvas.current!, x = c.getContext('2d')!, road = drawRoad(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const swatch = document.createElement('i'); swatch.hidden = true; document.body.append(swatch); let look = { card: '', ink: '', soft: '', line: '', mark: '' };
     const colours = () => { const get = (v: string) => { swatch.style.color = `var(--${v})`; return getComputedStyle(swatch).color; }; look = { card: get('card'), ink: get('ink'), soft: get('ink-2'), line: get('line'), mark: get('haldi') }; };
     colours(); const theme = new MutationObserver(colours); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); const scheme = matchMedia('(prefers-color-scheme: dark)'); scheme.addEventListener('change', colours);
-    let pos = 0, want = 0, going = false, toy: Toy | null = null, frame = 0, last = 0, seen = true, focus = false, stop = 0, drag: null | { x: number; pos: number; far: number } = null;
+    let pos = 0, want = 0, going = false, toy: Toy | null = null, frame = 0, last = 0, seen = true, stop = 0, drag: null | { x: number; pos: number; far: number } = null;
     const endToy = () => { toy?.end?.(); toy = null; box.current?.replaceChildren(); };
-    const arrive = () => { setThere(true); const b = box.current!; b.replaceChildren(); toy = TOYS[stops[stop].file]?.({ box: b, still, colours: () => look }) ?? null; if (focus) { focus = false; requestAnimationFrame(() => { const now = document.activeElement; if (now === document.body || title.current?.parentElement?.contains(now)) title.current?.focus({ preventScroll: true }); }); } };
-    walk.current = (i, f = false) => { stop = i; focus = f; want = road.stops[i]; going = true; endToy(); setAt(i); setThere(false); tellDot({ note: 'tried' }); wake(); };
+    const arrive = () => { setThere(true); const b = box.current!; b.replaceChildren(); toy = TOYS[stops[stop].file]?.({ box: b, still, colours: () => look }) ?? null; };
+    walk.current = (i, f = false) => { stop = i; follow.current = f; want = road.stops[i]; going = true; endToy(); setAt(i); setThere(false); tellDot({ note: 'tried' }); wake(); };
     const far = [...Array(40)].map((_, i) => [i * 170 + (i * 73) % 60, 30 + (i * 47) % 46, 70 + (i * 31) % 60]);
     const draw = (now: number) => {
       frame = 0; if (!seen || document.hidden) return; const ms = Math.min(50, now - last || 16); last = now;

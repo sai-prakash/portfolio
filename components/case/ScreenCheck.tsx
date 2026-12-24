@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { SAMPLE, TOKENS, applyFixes, lint, read, unread, type Element, type Finding } from '@/lib/lint';
 import { useWork } from '../work/ShowWork';
 
@@ -44,7 +45,7 @@ export default function ScreenCheck() {
   );
 
   // Pressing one of these removes the button that was pressed, so focus moves to the new result.
-  const act = (f: () => void) => { f(); requestAnimationFrame(() => lead.current?.focus({ preventScroll: true })); };
+  const act = (f: () => void) => { flushSync(f); lead.current?.focus({ preventScroll: true }); };
   const fix = (list: Finding[]) => act(() => setCode(applyFixes(code, list)));
   const removeSend = () => act(() => setCode(code.split('\n').filter((l) => !/<button/i.test(l)).join('\n')));
 
