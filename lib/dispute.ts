@@ -1,5 +1,5 @@
 /* One delivery, five people, one list of events. Nobody stores "whose turn is it": it is worked out
-   from what has happened so far, so five screens can't disagree about it. The delivery is made up. */
+   from what has happened so far, so screens with the same events always agree. The delivery is made up. */
 export const PEOPLE = ['Customer', 'Driver', 'Carrier', 'Depot', 'Lab'] as const;
 export type Person = (typeof PEOPLE)[number];
 export type Move = 'accept' | 'dispute' | 'answer' | 'forward' | 'release' | 'test' | 'pass' | 'fail';

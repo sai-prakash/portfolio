@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { paymentExample, PRESETS, runChecks, taskChecks } from '@/lib/playground';
+import { passages, proposal } from '@/lib/review-example';
 import './screens.css';
 
 /* Screens redrawn from memory for this site. The layout and behaviour follow the real product as
@@ -150,11 +151,33 @@ function Scores() {
   );
 }
 
+function Row() {
+  return (
+    <div className="rows2">
+      <div><p>What the kit had</p><div className="scr rows2-row"><span>09:00</span><div><b>Harbour Grocers</b><span>Check the shelf display</span></div></div></div>
+      <div><p>What we asked for</p><div className="scr rows2-row"><span>09:00<mark>45 min</mark></span><div><b>Harbour Grocers</b><span>Check the shelf display</span></div><mark>›</mark></div></div>
+    </div>
+  );
+}
+
+const cited = passages.find((p) => p.id === proposal.paragraphId)!;
+function Trace() {
+  return (
+    <ol className="trace">
+      <li><p>1. The model answers</p><div className="scr"><span>Payment due</span><b>{proposal.days} days</b><span>Paragraph <mark>{proposal.paragraphId}</mark></span></div></li>
+      <li><p>2. We look up that paragraph</p><div className="scr"><span>Saved when the file was read</span><b><mark>{cited.id}</mark></b><span>Page {cited.page}, clause {cited.clause}, and where it sits on the page</span></div></li>
+      <li><p>3. The page shows it</p><div className="scr"><span>Clause {cited.clause}</span><b className="trace-text">{cited.before}<mark>{cited.days} days</mark>{cited.after}</b><span>A real quote, but not about payment</span></div></li>
+    </ol>
+  );
+}
+
 const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
   liquidity: { alt: 'A review screen in three parts. On the left, a list of documents with how many answers are checked in each. In the middle, questions with proposed answers. The notice period is open and shows its history: 15 days in 2019, replaced by 10 days in 2021. On the right, the amendment with the 10 days highlighted.', draw: <Liquidity /> },
   week: { alt: 'On a tablet, a three-day schedule of shop visits with travel time between them and a count of finished visits and tasks. On a phone, the next visit with its four tasks, two of them done.', draw: <Week /> },
   pitch: { alt: 'A list of things a rep can include in a short pitch, each with a switch. The spring offer, last month’s sales and last night’s stock are on. The shelf plan is off.', draw: <Pitch /> },
   jobs: { alt: 'Two ways to split the work. With one job for each document, one stuck page stops the rest of that document. With one job for each page, every other page is finished and only the stuck page is tried again.', draw: <Jobs /> },
+  row: { alt: 'Two versions of one row on a timeline. The first shows a start time, a shop and a task. The second adds how long the visit lasts and an arrow that shows the row can be opened.', draw: <Row /> },
+  trace: { alt: `Three steps. The model answers ${proposal.days} days and names paragraph ${proposal.paragraphId}. That paragraph is looked up and found on page ${cited.page}, clause ${cited.clause}. The page then highlights ${cited.days} days in a clause about delivery records, so the quote is real but it isn’t about payment.`, draw: <Trace /> },
   scores: { alt: `Two payment forms. The complete one passes ${FORMS[0].system} design system checks and ${FORMS[0].task} task checks. The other has no reference field and no approve button. It passes ${FORMS[1].system} design system checks and ${FORMS[1].task} task checks.`, draw: <Scores /> },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);

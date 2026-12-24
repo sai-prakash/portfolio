@@ -17,7 +17,7 @@ export default function Delivery() {
   const go = (f: () => void) => { moved.current = true; f(); };
   useEffect(() => { if (moved.current) box.current?.focus({ preventScroll: true }); }, [events, me]);
 
-  useWork([`  ${now.stage}: {`, ...(now.history.length ? ['history.push(event)'] : [])], { stage: now.stage, turn: now.turn, truckWaits: now.held, events: now.history.map((e) => `${e.by}: ${e.move}`) });
+  useWork([`  ${now.stage}: {`, ...(events.length ? [play(events.slice(0, -1)).ignored.length < now.ignored.length ? 'ignored.push(event)' : 'history.push(event)'] : [])], { stage: now.stage, turn: now.turn, truckWaits: now.held, events: now.history.map((e) => `${e.by}: ${e.move}`), copiesIgnored: now.ignored.length });
 
   const end = now.stage === 'delivered' ? 'Delivered. The truck can go.' : 'The fuel goes back. The truck can go.';
   return (
@@ -35,6 +35,7 @@ export default function Delivery() {
           <div className="br-row">
             {mine && Object.keys(STAGES[now.stage].moves).map((m, i) => <button key={m} type="button" className={i ? 'cbtn' : 'cbtn solid'} onClick={() => go(() => setEvents([...events, { by: me, move: m as Move }]))}>{BUTTON[m as Move]}</button>)}
             {!mine && now.turn && <button type="button" className="cbtn solid" onClick={() => go(() => setMe(now.turn!))}>Pick up the {now.turn.toLowerCase()}’s phone</button>}
+            {now.turn && events.length > 0 && <button type="button" className="cbtn" onClick={() => setEvents([...events, now.history[now.history.length - 1]])}>Send that again</button>}
             {!now.turn && <button type="button" className="cbtn" onClick={() => go(() => { setEvents([]); setMe('Customer'); })}>Start again</button>}
           </div>
         </div>
@@ -50,6 +51,7 @@ export default function Delivery() {
           {now.history.map((e, i) => <li key={i}><strong>{e.by}</strong> {DONE[e.move]}</li>)}
           {now.turn && <li data-next>Next: <strong>{now.turn}</strong></li>}
         </ol>
+        {now.ignored.length > 0 && <p className="dl-copy" role="status">{now.ignored.length === 1 ? 'One copy' : `${now.ignored.length} copies`} arrived and changed nothing.</p>}
       </div>
     </div>
   );

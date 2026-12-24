@@ -37,6 +37,14 @@ export function nearestSpace(px: number) {
   return [...SPACE].sort((a, b) => Math.abs(a - px) - Math.abs(b - px))[0];
 }
 
+/** Moves the placeholder into a label. With no words to use, it says so instead of inventing some. */
+const withLabel = (el: Element, tag: string) => tag.replace(/\s+(?:label|placeholder)="[^"]*"/g, '').replace(`<${el.tag}`, `<${el.tag} label="${el.attrs.placeholder?.trim() || 'Name this field'}"`);
+
+/** Text that looks like code but couldn't be read. No findings there doesn't mean no problems. */
+export function unread(source: string) {
+  return read(source).reduceRight((rest, el) => rest.slice(0, el.at) + rest.slice(el.end), source).trim();
+}
+
 export function lint(source: string): Finding[] {
   const found: Finding[] = [];
   const add = (rule: string, at: number, text: string, why: string, put: string) =>
@@ -56,8 +64,8 @@ export function lint(source: string): Finding[] {
       const part = /toggle|switch/i.test(el.attrs.class ?? '') ? 'Switch' : INSTEAD[el.tag] ?? 'Heading';
       const name = el.text || el.attrs.placeholder || '';
       add('component', el.at, code, 'This isn’t from the library, so it may miss keyboard support.', part === 'Button' || part === 'Heading' ? `<${part}>${name}</${part}>` : `<${part} label="${name}" />`);
-    } else if (['TextField', 'Switch'].includes(el.tag) && !el.attrs.label) {
-      add('label', el.at, tag, 'A placeholder disappears as soon as someone types.', tag.includes('placeholder=') ? tag.replace('placeholder=', 'label=') : tag.replace(el.tag, `${el.tag} label=""`));
+    } else if (['TextField', 'Switch'].includes(el.tag) && !el.attrs.label?.trim()) {
+      add('label', el.at, tag, 'A placeholder disappears as soon as someone types.', withLabel(el, tag));
     }
   }
   return found.sort((a, b) => a.at - b.at);

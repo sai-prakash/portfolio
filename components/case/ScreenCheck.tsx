@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { SAMPLE, TOKENS, applyFixes, lint, read, type Element, type Finding } from '@/lib/lint';
+import { SAMPLE, TOKENS, applyFixes, lint, read, unread, type Element, type Finding } from '@/lib/lint';
 import { useWork } from '../work/ShowWork';
 
 /* The idea behind the linter, on an invented screen with invented rules. The screen is drawn from
@@ -34,12 +34,13 @@ export default function ScreenCheck() {
   const found = ran ? lint(code) : [];
   const at = Math.min(pick, found.length - 1);
   const x: Finding | undefined = found[at];
+  const missed = unread(code);
   const canSend = parts.some((p) => /^button$/i.test(p.tag));
   const holds = (el: Element, f: Finding) => f.at >= el.at && f.at < el.end;
 
   useWork(
     !ran ? [] : x ? [`add('${x.rule}'`] : ['return found.sort'],
-    !ran ? { findings: 'Run the check first' } : { findings: found.length, ...(x && { chosen: { rule: x.rule, line: x.line, found: x.found, use: x.fix.put } }) },
+    !ran ? { findings: 'Run the check first' } : { read: parts.length, skipped: missed.length > 0, findings: found.length, ...(x && { chosen: { rule: x.rule, line: x.line, found: x.found, use: x.fix.put } }) },
   );
 
   // Pressing one of these removes the button that was pressed, so focus moves to the new result.
@@ -66,7 +67,7 @@ export default function ScreenCheck() {
           <ul className="sc-asks"><li>Do the colours come from the system?</li><li>Is the spacing on the scale?</li><li>Are these library components?</li><li>Does every field have a label?</li></ul>
           <button type="button" className="cbtn solid" onClick={() => act(() => setRan(true))}>Run the check</button>
         </> : <>
-          <p className="sc-lead" role="status" ref={lead} tabIndex={-1}>{x ? `${found.length} ${found.length === 1 ? 'issue' : 'issues'} found` : canSend ? 'Nothing left to find' : 'Still nothing to find'}</p>
+          <p className="sc-lead" role="status" ref={lead} tabIndex={-1}>{x ? `${found.length} ${found.length === 1 ? 'issue' : 'issues'} found` : missed || !parts.length ? 'I couldn’t check this' : canSend ? 'Nothing left to find' : 'Still nothing to find'}</p>
           {x && <>
             <ol className="sc-list">
               {found.map((f, n) => <li key={n}><button type="button" aria-pressed={at === n} onClick={() => setPick(n)}><b>{n + 1}</b>{TITLE[f.rule]}</button></li>)}
@@ -81,11 +82,15 @@ export default function ScreenCheck() {
               {found.length > 1 && <button type="button" className="cbtn" onClick={() => fix([x])}>Fix only this one</button>}
             </div>
           </>}
-          {!x && canSend && <>
+          {(missed || !parts.length) && <>
+            <p>{missed ? 'Some of the code isn’t a complete element, so the check skipped it. That isn’t the same as passing.' : 'There’s no code left to read.'}</p>
+            {!x && <button type="button" className="cbtn" onClick={() => act(() => { setCode(SAMPLE); setPick(0); })}>Start again</button>}
+          </>}
+          {!x && !missed && canSend && <>
             <p>This screen now follows every rule. Try deleting its most important part.</p>
             <button type="button" className="cbtn solid" onClick={removeSend}>Delete the Send button</button>
           </>}
-          {!x && !canSend && <>
+          {!x && !missed && parts.length > 0 && !canSend && <>
             <p>Nobody can send money from this screen, and the check didn’t notice. It asks whether each part is right. It never asks whether a part is missing.</p>
             <button type="button" className="cbtn" onClick={() => act(() => { setCode(SAMPLE); setPick(0); })}>Start again</button>
           </>}

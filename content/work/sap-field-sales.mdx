@@ -45,7 +45,7 @@ Reps could put together a short sales presentation in the app before a visit. I 
 
 <Decision title="One design for both phones" instead="Separate apps for iOS and Android." cost="We gave up some of what makes each platform feel like itself.">
 
-We built it with SAP’s mobile kit and its design system, Fiori. I designed with the same parts the engineers built with, so there was less to translate.
+We built it with SAP’s mobile kit and its design system, Fiori. Design and code both started from SAP’s own parts, but they didn’t always match. The next section explains why.
 
 </Decision>
 
@@ -57,16 +57,19 @@ The only way to find out was to build each part, install it on both phones and c
 
 Two things helped:
 
-- **Requests an engineer could act on.** We wrote up each part we needed. A request named the closest existing part, what had to differ, how it should behave and why. The timeline row needed an extra line for how long a visit lasts, because people in our tests were working it out in their heads.
+- **Requests an engineer could act on.** We wrote up each part we needed. A request named the closest existing part, what had to differ, how it should behave and why. The timeline row needed an extra line for how long a visit lasts, so that people didn’t have to work it out in their heads. Our tests showed it was worth asking for.
+
+<Screen name="row" caption="One visit on the timeline, before and after we asked for the extra line and the arrow. Redrawn for this site with a made-up shop." />
+
 - **A design kit that tells the truth.** I made the case for design parts that match what the mobile kit can really show on each phone, so a designer finds the limit while drawing and not after building.
 
 Some limits stayed. When I reviewed a finished part, I kept a list of what to fix, what to accept and who would look into it.
 
-This is why I now work on design systems. My [linter](/work/design-system-checks) and my work on [design systems for AI agents](/work/design-systems-for-agents) ask the same question: does the guidance match what the code can do?
+My [linter](/work/design-system-checks) and my work on [design systems for AI agents](/work/design-systems-for-agents) come back to the same question: does the guidance match what the code can do?
 
 ## How the offline example works
 
-The example at the top keeps three facts: whether there is a signal, how many visits are finished and how many have been sent. Everything else on the screen is worked out from those, so the phone and the office can’t disagree about what is waiting.
+The example at the top keeps three facts: whether there is a signal, how many visits are finished and how many have been sent. Everything else on the screen is worked out from those, so both sides of the example always match.
 
 <CodeFrom file="lib/day.ts" name="finish, setSignal" caption="Finishing a visit never asks about the signal first. From" />
 

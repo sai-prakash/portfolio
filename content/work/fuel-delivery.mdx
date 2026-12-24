@@ -2,9 +2,9 @@
 title: Fuel delivery
 headline: Five phones, one delivery, no arguments about what happened
 summary: One shared timeline for a disputed fuel delivery
-description: When a customer says a fuel delivery is wrong, a truck waits while five people work out why. I designed a prototype that gives each of them their own app and all of them the same timeline.
+description: When a customer says a fuel delivery is wrong, a truck waits while five people work out why. I designed five prototype apps, one for each of them, that all show the same timeline.
 org: SAP India
-role: Designed the prototype for each person in the delivery
+role: Designed all five apps and the timeline they share
 period: '2020'
 team: ''
 state: prototype
@@ -12,7 +12,7 @@ metric: ''
 metricLabel: ''
 result: ''
 hero: delivery
-heroCaption: Report a problem as the customer, then follow it from phone to phone. The delivery is made up, and the example is rebuilt for this site.
+heroCaption: Report a problem as the customer, then follow it from phone to phone. Try sending a message twice. The delivery is made up, and the example is rebuilt for this site.
 order: 5
 status: published
 track: design-engineering
@@ -48,11 +48,11 @@ Once the truck leaves, nobody can check the fuel. The app tells the driver to st
 
 I rebuilt the idea as a short list of stages. Each one names who acts next, what they may do and whether the truck has to wait.
 
-No screen stores “it’s the driver’s turn”. Each one plays the same events in the same order and works it out. That way, five phones can’t disagree.
+No screen stores “it’s the driver’s turn”. Each one plays the same events in the same order and works it out. So phones that have the same events always show the same next step. A phone that has been offline can be behind until it catches up.
 
 <CodeFrom file="lib/dispute.ts" name="play" caption="An event from the wrong person changes nothing, and neither does a second copy. From" />
 
-A second copy sounds unlikely until a driver presses Send in a place with a weak signal. The app tries again, and the same answer arrives twice.
+A second copy sounds unlikely until a driver presses Send in a place with a weak signal. The app tries again, and the same answer arrives twice. In the example, press “Send that again” to see what happens.
 
 ## What a real one would still need
 

@@ -77,8 +77,10 @@ try {
     assert.match(await check.innerText(), /Still nothing to find[\s\S]*Nobody can send money/);
     await check.getByRole('textbox').fill('<button>Pay</button>');
     assert.match(await check.innerText(), /1 issue found/);
+    await check.getByRole('textbox').fill('<Button>Send');
+    assert.match(await check.innerText(), /couldn’t check this/);
     await work.getByRole('button', { name: 'Run the tests' }).press('Enter');
-    assert.match(await work.getByRole('status').innerText(), /6 of 6 passed/);
+    assert.match(await work.getByRole('status').innerText(), /8 of 8 passed/);
 
     await visit('/work/fuel-delivery');
     const phones = page.locator('.dl');
@@ -87,6 +89,7 @@ try {
     for (const name of ['Pick up the customer’s phone', 'Report a problem', 'Pick up the driver’s phone', 'Send my answer', 'Pick up the carrier’s phone', 'Pass it to the depot', 'Pick up the depot’s phone', 'Ask the lab to test it', 'Pick up the lab’s phone', 'The fuel is not fine']) {
       assert.match(await phones.innerText(), /Has to wait/);
       await press(name);
+      if (name === 'Send my answer') { await press('Send that again'); assert.match(await phones.innerText(), /One copy arrived and changed nothing/); }
     }
     assert.match(await phones.innerText(), /Can leave/);
 

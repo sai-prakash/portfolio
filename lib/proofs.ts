@@ -1,6 +1,6 @@
 /* The tests behind each example. The same list runs in CI (tests/proofs.test.mjs) and in the page,
    when a visitor presses "Run the tests". */
-import { applyFixes, lint, nearestSpace, nearestToken, SAMPLE } from './lint.ts';
+import { applyFixes, lint, nearestSpace, nearestToken, SAMPLE, unread } from './lint.ts';
 import { START, VISITS, finish, setSignal, visitState, waiting } from './day.ts';
 import { decide } from './clause.ts';
 import { CRASH_LENGTH, CRASH_PRICE, POINTS, everyNth, lowAndHigh, lowest, makeSeries } from './series.ts';
@@ -44,6 +44,8 @@ export const PROOFS: Record<string, Proof[]> = {
     { name: 'Picks the closest colour, not the first', run: () => nearestToken('#b52a22') === '--danger' && nearestToken('#fefefe') === '--surface' },
     { name: 'Picks the closest step in both directions', run: () => nearestSpace(13) === 12 && nearestSpace(22) === 24 },
     { name: 'Ignores pixels that aren’t in a style', run: () => lint('<Heading>Move 13px left</Heading>').length === 0 },
+    { name: 'A label made of spaces doesn’t count', run: () => lint('<TextField label="  " />')[0]?.rule === 'label' },
+    { name: 'Says when it couldn’t read something', run: () => unread('<Button>Send') !== '' && unread(SAMPLE) === '' },
     { name: 'Stays silent when the Send button is deleted. This is what it can’t see.', run: () => lint('<Heading>Send money</Heading>').length === 0 },
   ],
   'rep-day': [

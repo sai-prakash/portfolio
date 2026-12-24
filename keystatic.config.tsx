@@ -68,7 +68,7 @@ const components = {
   Screen: block({
     label: 'Redrawn screen or diagram',
     schema: {
-      name: fields.select({ label: 'Which one', options: ['liquidity', 'week', 'pitch', 'jobs', 'scores'].map((v) => ({ label: v, value: v })), defaultValue: 'liquidity' }),
+      name: fields.select({ label: 'Which one', options: ['liquidity', 'week', 'pitch', 'jobs', 'scores', 'row', 'trace'].map((v) => ({ label: v, value: v })), defaultValue: 'liquidity' }),
       caption: fields.text({ label: 'Caption' }),
     },
   }),

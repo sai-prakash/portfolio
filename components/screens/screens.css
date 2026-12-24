@@ -118,3 +118,18 @@
 .scores [data-key='true'] { background: var(--sheet-mark); color: var(--sheet-ink); border-color: var(--sheet-mark); border-radius: var(--r-small); }
 .scores [data-key='true'] dt { color: var(--sheet-ink); }
 @container (max-width: 560px) { .scores { grid-template-columns: 1fr; } }
+
+.rows2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem clamp(1.2rem, 3cqi, 2.4rem); }
+.rows2 > div > p, .trace p { font-weight: 600; font-size: var(--fs-m); margin-bottom: 0.6rem; }
+.rows2-row { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: 0.8rem; align-items: center; padding: 0.9rem 1rem; min-height: 5rem; font-size: var(--fs-m); }
+.rows2-row > div, .rows2-row > span { display: grid; justify-items: start; }
+.rows2-row div span { color: var(--ink-2); }
+.screen mark { background: var(--sheet-mark); color: var(--sheet-ink); padding: 0 0.25em; }
+.trace { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 2.2rem; }
+.trace li { position: relative; display: grid; grid-template-rows: auto 1fr; }
+.trace .scr { display: grid; gap: 0.35rem; align-content: start; padding: 0.9rem 1rem; }
+.trace .scr > span { color: var(--ink-2); }
+.trace .scr b { font-size: var(--fs-h); font-weight: 500; line-height: 1.35; }
+.trace .scr .trace-text { font-size: var(--fs-m); }
+.trace li + li::before { content: ''; position: absolute; left: -2.2rem; width: 2.2rem; top: 55%; border-top: 2px dashed var(--ink-2); }
+@container (max-width: 700px) { .rows2, .trace { grid-template-columns: 1fr; } .trace li + li::before { left: 1.4rem; width: 0; top: -1.2rem; height: 1.2rem; border-top: 0; border-left: 2px dashed var(--ink-2); } .trace li + li p { margin-top: 0.3rem; } }
