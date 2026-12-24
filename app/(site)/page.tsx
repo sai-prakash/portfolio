@@ -40,11 +40,11 @@ export default function Home() {
         <div>
           <p className="kicker" id="feature-name">Featured build · PromptForge</p>
           <h2>The right number in the wrong clause.</h2>
-          <p>I designed PromptForge and wrote most of its code. It suggests answers from long loan documents, shows the paragraph behind each one, and turns every correction into a test for the next AI system.</p>
+          <p>I designed PromptForge and wrote most of its code. It suggests answers from long loan documents, shows the paragraph behind each one, and turns corrections into tests for the next AI system.</p>
           <dl className="outcomes">
             <div><dt>per document</dt><dd>90 to 20 minutes</dd></div>
             <div><dt>projects</dt><dd>15+</dd></div>
-            <div><dt>saved a year</dt><dd>~$1.2M</dd></div>
+            <div><dt>estimated annual capacity value</dt><dd>$1.2M</dd></div>
           </dl>
           <div className="actions">
             <Link href="/work/promptforge#four-engineering-decisions">See the engineering decisions</Link>

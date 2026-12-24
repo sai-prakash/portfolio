@@ -25,7 +25,7 @@ export default function CV() {
         <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
         <p className="cv-contact">{site.location} · Open to relocation to the UK or Germany · <a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="cv-contact"><a href={site.url}>{host}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a></p>
-        <p className="cv-profile">I design and code tools that help people check AI’s work. At JPMorgan Chase I built PromptForge, now used by 15+ projects, and a design linter. Over 1,000 designers have used it since launch. Before that, I spent ten years at SAP across front-end engineering, design systems and customer projects.</p>
+        <p className="cv-profile">I build tools for checking AI answers and catching design errors before release. At JPMorgan Chase, 15+ projects use PromptForge and over 1,000 designers have used my linter since launch.</p>
       </header>
 
       <section aria-labelledby="bank">
@@ -41,10 +41,10 @@ export default function CV() {
         <div className="cv-job">
           <h3>Software Engineer III <span>Design &amp; AI Engineering · Jan 2023–2026</span></h3>
           <ul>
-            <li>Designed <a href="/work/promptforge">PromptForge</a> and wrote most of its code, using AI coding tools. It extracts answers from loan documents, has a person check each one, and turns their corrections into test data for other AI systems. Used by 15+ projects, saving about $1.2M a year. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
-            <li>Cut the average time from document intake to verified data from 90 minutes to 20. Observed five operations staff for a week, then built a PDF viewer that links each answer to its paragraph, even on scans.</li>
-            <li>Fixed large documents that stalled in processing. Split them into one job per page, saved each page’s status in PostgreSQL and <a href="/work/promptforge#when-big-documents-stalled">retried only the pages that failed</a>.</li>
-            <li>Replaced search-based prompting with whole-document prompts once the model allowed it, then used vector search and a second model to check the answers.</li>
+            <li>Designed <a href="/work/promptforge">PromptForge</a> and wrote most of its code, using AI coding tools. Reviewers verify extracted answers against loan documents. Their corrections become test data for other AI systems. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
+            <li>Observed five operations staff for a week, then built a PDF viewer linking answers to source paragraphs on scans. Average time from intake to verified data fell from about 90 to 20 minutes per document, with an estimated $1.2M in annual capacity value.</li>
+            <li>After large scans stalled, split processing into one job per page, saved each page’s status in PostgreSQL and <a href="/work/promptforge#when-big-documents-stalled">retried only the pages that failed</a>.</li>
+            <li>Sent the full text when it fit the model’s context window. Used vector search and a second model to challenge proposed answers before human review.</li>
             <li>Mentored two engineers on the five-person PromptForge team.</li>
             <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. The team cut processing time per loan facility from about 218 to 37 minutes. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
             <li>Built a pipeline that converts Figma designs into code using Salt components.</li>

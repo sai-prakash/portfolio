@@ -1,7 +1,7 @@
 ---
 title: PromptForge
 headline: AI teams needed checked answers. I built the tool that makes them.
-description: PromptForge reads long loan documents and suggests an answer to each question. A person checks it beside the page it came from. I designed it and wrote most of the code. More than 15 projects now use it.
+description: PromptForge reads long loan documents and suggests an answer to each question. A person checks it beside the page it came from. I designed it and wrote most of the code. 15+ projects use it.
 org: JPMorgan Chase
 role: Designed it and wrote most of the code, using AI coding tools. Mentored two engineers.
 period: Jul 2025 to Jan 2026
@@ -18,7 +18,7 @@ order: 2
 status: published
 track: both
 summary: "PromptForge: checking AI answers and turning them into test data"
-result: From 90 minutes to 20 per document. About $1.2M saved a year.
+result: From 90 minutes to 20 per document. An estimated $1.2M in annual capacity value.
 art: promptforge
 ---
 
@@ -38,7 +38,7 @@ Ready-made tools were being tested, and their results weren’t consistent enoug
 
 <Screen name="path" caption="What happens to one document. Only the fifth step needs a person, and nothing counts as checked without it." />
 
-I wrote most of the code with AI coding tools. That let me change the working product between feedback sessions, which ran every day during the pilot.
+During the pilot, I changed the working product between daily feedback sessions.
 
 ## I built the viewer because they couldn’t mark a scan
 
@@ -60,7 +60,7 @@ Search was the plan for models that couldn’t take a whole agreement. Its weakn
 
 <Decision title="Use search to doubt the answer" instead="Trusting the paragraph the model chose for itself." cost="A second request, and a second model that can also be wrong.">
 
-I kept search for the check. It finds other paragraphs close to the question, and a second model judges the answer against them. A close match in wording isn’t proof, so this step doesn’t approve anything.
+I kept search for the check. It finds other paragraphs close to the question, and a second model judges the answer against them. Search can miss a clause, and both models can agree on a wrong answer. A person still has to check the source.
 
 </Decision>
 
@@ -69,8 +69,6 @@ I kept search for the check. It finds other paragraphs close to the question, an
 “Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact.
 
 </Decision>
-
-The fourth one came from a failure.
 
 ## When big documents stalled
 
@@ -94,7 +92,7 @@ I don’t have a clean before-and-after measurement for this change, so I won’
 
 ## What a correction is worth
 
-When a reviewer changes 60 days to 30, PromptForge keeps both. The first answer shows what went wrong. The second becomes a test for any later prompt or model.
+When a reviewer changes 60 days to 30, PromptForge keeps both. The first answer shows what went wrong. The second gives the team a reference answer for testing later prompts or models.
 
 Here is that test. Version 2 of a prompt scores higher than version 1. Would you release it?
 
@@ -108,6 +106,6 @@ Here is that test. Version 2 of a prompt scores higher than version 1. Would you
 
 The product manager and the head of operations measured this with the labelling team, from the moment a document arrived until its data was extracted, labelled and checked. Human review is included.
 
-More than 15 projects now use PromptForge, and it saves about $1.2M a year.
+15+ projects use PromptForge. The estimated $1.2M in annual capacity value reflects the additional documents the team could handle with the time freed up. It is an estimate of capacity, not a reduction in spending.
 
 [See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)
