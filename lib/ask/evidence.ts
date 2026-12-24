@@ -1,0 +1,94 @@
+// Common questions have evidence picked by hand, because matching words often picks the wrong sentence.
+// tests/ask.test.mjs checks that every quote is still on the site.
+import { makeFinder, sentences, type Found, type Passage } from './find.ts';
+
+type Pick = [title: string, starts: string];
+export type Bars = { from: number; to: number; unit: string; label?: string };
+const BARS: Record<string, Bars> = {
+  promptforge: { from: 90, to: 20, unit: 'minutes per document, checked by a person' },
+  linter: { from: 137, to: 39, unit: 'design system errors on average, in the apps checked' },
+  handoff: { from: 40, to: 5, label: 'under 5', unit: '% of designs rejected by engineering' },
+};
+
+type Topic = { key: string; test: RegExp; picks: Pick[]; bars?: keyof typeof BARS };
+export const TOPICS: Topic[] = [
+  { key: 'gap', picks: [], test: /\b(swift|swiftui|kotlin|kubernetes|k8s|terraform|aws|gcp|java(?!script)|golang|rust|c\+\+|angular|vue|unity|unreal|native (ios|android)|(fluent|fluency|c1|c2|b2|native|conversational)[\w ,]*german|german (speaker|fluency)|p&l|budget|line manag\w*|people manager|phd)\b/i },
+  { key: 'german', test: /\b(speak|learn\w*|language|know)\b.*\bgerman\b|\bgerman\b.*\b(language|skills|level)\b/i, picks: [['About Sai', 'His German is at beginner level']] },
+  { key: 'start', test: /\b(notice period|start date|when can (you|he) (start|join)|available from|availability)\b/i, picks: [['About Sai', 'He can start about three months']] },
+  { key: 'move', test: /\b(germany|german|berlin|munich|frankfurt|london|uk|united kingdom|relocat\w*|visa|sponsorship|based in|where (is|are|does) .*(live|based))\b/i, picks: [['About Sai', 'Sai is based in Bengaluru'], ['About Sai', 'He can start about three months']] },
+  { key: 'child', test: /\b(child(hood)?|grew up|grow up|chapra|as a kid|first computer|how did (you|he) start|passion|logo)\b/i, picks: [['Chapra', 'I typed a few commands'], ['Chapra', 'I made “Hello, I am Sai”'], ['Chapra', 'An art teacher taught me']] },
+  { key: 'wrong', test: /\b(wrong|fail\w*|mistakes?|broke|stuck|stalled|difficult|hardest)\b/i, picks: [['PromptForge', 'They filled the memory'], ['Liquidity Co-Pilot', 'Each one solved the problem for half'], ['Tyre ordering portal', 'I don’t know if it was built']] },
+  { key: 'mcp', test: /\b(mcp|model context protocol|agentic|coding agents?)\b/i, picks: [['JPMorgan Chase', 'Wrote the MCP specifications'], ['Design systems for agents', 'An MCP server lets the agent']] },
+  { key: 'eval', bars: 'linter', test: /\b(evals?|evaluat\w*|measure\w*|benchmark\w*|model (output|quality)|hallucinat\w*|guardrails?)\b/i, picks: [['JPMorgan Chase', 'Built an evaluator that scores'], ['PromptForge', 'The second gives the team a reference answer'], ['Design system linter', 'A checker can be wrong too']] },
+  { key: 'a11y', test: /\b(accessib\w*|a11y|wcag|screen readers?|keyboard|inclusive)\b/i, picks: [['This site', 'So this site publishes'], ['JPMorgan Chase', 'React, TypeScript, Next.js']] },
+  { key: 'people', test: /\b(adopt\w*|real users|people (actually )?(use|used)|used by|every day|in production|shipped|ship (it|products?|features?)|launch\w*|at scale)\b/i, picks: [['Design system linter', 'Over 1,000 designers'], ['PromptForge', '15+ projects use PromptForge'], ['Story library', 'There was a leaderboard, and I persuaded']] },
+  { key: 'saved', bars: 'promptforge', test: /\b(sav\w+|faster|impact|results?|outcomes?|metrics?|numbers|efficien\w*|roi)\b/i, picks: [['JPMorgan Chase', 'Average time from intake'], ['JPMorgan Chase', 'The team cut processing time'], ['PromptForge', 'It does not measure a reduction']] },
+  { key: 'system', bars: 'handoff', test: /\b(design systems?|component librar\w*|design tokens?|figma|storybook)\b/i, picks: [['SAP Labs India', 'Built a code-based living style guide'], ['SAP Labs India', 'Built and ran the internal platform'], ['JPMorgan Chase', 'Built a pipeline that converts Figma']] },
+  { key: 'mentor', test: /\b(mentor\w*|coach\w*|grow (other|junior)|teach\w*)\b/i, picks: [['JPMorgan Chase', 'Mentored two engineers']] },
+  { key: 'research', test: /\b(research\w*|interviews?|usability|user needs|discovery|observ\w*)\b/i, picks: [['PromptForge', 'I spent a week watching'], ['Tyre ordering portal', 'I visited a few dealers']] },
+  { key: 'lead', test: /\b(stakeholders?|influenc\w*|leadership|lead(s|ing)?|led|strateg\w*|cross[- ]functional|work closely|collaborat\w*|communicat\w*)\b/i, picks: [['JPMorgan Chase', 'Set the strategy'], ['Story library', 'I partnered with'], ['SAP Labs India', 'Worked as the link']] },
+  { key: 'back', test: /\b(back[- ]?end|python|fastapi|postgres\w*|databases?|apis?|full[- ]?stack|node)\b/i, picks: [['JPMorgan Chase', 'After large scans stalled'], ['JPMorgan Chase', 'React, TypeScript, Next.js']] },
+  { key: 'code', test: /\b(cod(e|es|ed|ing|er)|front[- ]?end|react|typescript|javascript|next\.?js|html|css|program\w*|software|engineer(ing)?|build(s|ing)?|built)\b/i, picks: [['JPMorgan Chase', 'Designed PromptForge and wrote most'], ['PromptForge', 'I built a PDF viewer'], ['JPMorgan Chase', 'React, TypeScript, Next.js']] },
+  { key: 'ai', bars: 'promptforge', test: /\b(ai|llms?|genai|generative|rag|prompts?|machine learning|ml|models?)\b/i, picks: [['About Sai', 'PromptForge extracts answers'], ['PromptForge', 'It finds other paragraphs'], ['Liquidity Co-Pilot', 'The answer comes first']] },
+  { key: 'arvr', test: /\b(ar|vr|xr|webxr|3d|augmented|virtual reality)\b/i, picks: [['SAP Labs India', 'Built working AR and VR']] },
+  { key: 'charts', test: /\b(data ?vi[sz]\w*|visuali[sz]ation|charts?|d3|dashboards?|real[- ]time|performance)\b/i, picks: [['SAP Labs India', 'Built real-time dashboards'], ['Tyre ordering portal', 'No request finished in under']] },
+  { key: 'mobile', test: /\b(mobile|ios|android|offline|tablet)\b/i, picks: [['SAP Labs India', 'Led design through beta'], ['Field sales app', 'The app kept working']] },
+  { key: 'prototype', test: /\b(prototyp\w*|workshops?|0[- ]?(to|-)[- ]?1|zero to one|ambigu\w*)\b/i, picks: [['SAP Labs India', 'Ran workshops'], ['Fuel delivery', 'I worked out the idea']] },
+  { key: 'years', test: /\b(\d+\+? ?years?|seniority|staff|principal|background|career|sap|experience)\b/i, picks: [['About Sai', 'Sai has fourteen years'], ['About Sai', 'He was at SAP Labs']] },
+  { key: 'study', test: /\b(degree|education|university|bachelor\w*|master\w*|study|studied)\b/i, picks: [['About Sai', 'Sai holds']] },
+  { key: 'award', test: /\b(awards?|recogni\w*|prizes?)\b/i, picks: [['About Sai', 'Sai was a finalist']] },
+  { key: 'contact', test: /\b(contact|email|reach|hire|call|talk|linkedin)\b/i, picks: [['About Sai', 'The fastest way']] },
+];
+
+export type Evidence = { i: number; before: string; quote: string };
+export type Answer = { how: 'picked' | 'words' | 'none'; evidence: Evidence[]; bars?: Bars; key?: string; found: Found };
+
+const broad = new Set(['years', 'code']);
+
+export function makeAnswerer(passages: Passage[]) {
+  const { find, best } = makeFinder(passages);
+  const quote = (i: number, line: string): Evidence => {
+    const all = sentences(passages[i].text), k = all.indexOf(line);
+    return { i, quote: line, before: k > 0 ? all[k - 1] : '' };
+  };
+  const pick = ([title, starts]: Pick): Evidence | null => {
+    for (const [i, p] of passages.entries()) {
+      if (p.title !== title) continue;
+      const line = sentences(p.text).find((s) => s.startsWith(starts));
+      if (line) return quote(i, line);
+    }
+    return null;
+  };
+  function answer(question: string): Answer {
+    const found = find(question), all = TOPICS.filter((t) => t.test.test(question));
+    if (all.some((t) => t.key === 'gap')) return { how: 'none', evidence: [], found };
+    const named = /\b(cod\w+|react|typescript|front[- ]?end)\b/i.test(question);
+    const topics = all.filter((t) => !broad.has(t.key) || (t.key === 'code' && named) || all.every((x) => broad.has(x.key)))
+      .sort((a, b) => question.search(a.test) - question.search(b.test)).slice(0, 2);
+    if (topics.length) {
+      const evidence: Evidence[] = [];
+      for (let n = 0; n < 3; n++) for (const t of topics) {
+        const e = t.picks[n] && pick(t.picks[n]);
+        if (e && evidence.length < 3 && !evidence.some((x) => x.quote === e.quote)) evidence.push(e);
+      }
+      if (evidence.length) return { how: 'picked', evidence, key: topics[0].key, bars: topics[0].bars ? BARS[topics[0].bars] : undefined, found };
+    }
+    const hits = found.order.filter((r) => r.cover >= 0.6 && r.hits >= Math.min(2, found.words.length) && r.score > 4.5).slice(0, 2);
+    return hits.length ? { how: 'words', evidence: hits.map((r) => quote(r.i, best(r.i, found))), found } : { how: 'none', evidence: [], found };
+  }
+  return { answer, pick };
+}
+
+/** The lines of a job description that ask for something. */
+export const jobLines = (text: string) => text.split(/\n|(?<=[.;])\s+(?=[A-Z])/).map((l) => l.replace(/^[\s•\-*–\d.)]+/, '').trim())
+  .filter((l) => l.split(/\s+/).length > 1 && !/^(about|requirements?|responsibilities|what you|who you|benefits|we offer|our )|made-up|:$/i.test(l)).slice(0, 16);
+
+export const SAMPLE_JOB = `Design Engineer, AI tools (a made-up job)
+Build AI products that people use every day
+Strong front-end skills in React and TypeScript
+Grow a design system used by many teams
+Evaluate model output and improve its quality
+Run research with expert users
+Mentor other engineers
+Ship a native iOS app in Swift
+Fluent German`;

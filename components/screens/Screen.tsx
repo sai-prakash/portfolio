@@ -185,30 +185,6 @@ function Sheet() {
   );
 }
 
-const PATH = [
-  ['Read every page', 'The text, and where each paragraph sits'],
-  ['Name the document', 'From its first three pages'],
-  ['Ask every question', 'The whole document, in one request'],
-  ['Check the answers', 'A second model looks for a reason to doubt them'],
-  ['A person decides', 'Accept, correct or reject, beside the page'],
-  ['Keep both answers', 'The checked one becomes test data'],
-];
-function Path() {
-  return <ol className="path">{PATH.map(([t,d],i) => (
-    <li key={t} data-key={i === 4 || undefined}>
-      <div className="pf-mini">
-        {i === 0 && <div className="pf-page"><span>§ 4.2　<mark>30 days</mark></span><span>§ 4.3　60 days</span></div>}
-        {i === 1 && <div className="pf-tab">Agreement.pdf</div>}
-        {i === 2 && <div>Payment due<br/><b>60 days</b>　§ 4.3</div>}
-        {i === 3 && <div>§ 4.3　Records<br/>§ 4.2　<mark>Payment</mark></div>}
-        {i === 4 && <div><s>60 days</s>　<mark>30 days</mark><br/>Reviewed · § 4.2</div>}
-        {i === 5 && <div>Proposed　60 days<br/>Checked　<b>30 days</b></div>}
-      </div>
-      <b>{t}</b><span>{d}</span>
-    </li>
-  ))}</ol>;
-}
-
 const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
   liquidity: { alt: 'A review screen in three parts. On the left, a list of documents with how many answers are checked in each. In the middle, questions with proposed answers. The notice period is open and shows its history: 15 days in 2019, replaced by 10 days in 2021. On the right, the amendment with the 10 days highlighted.', draw: <Liquidity /> },
   week: { alt: 'On a tablet, a three-day schedule of shop visits with travel time between them and a count of finished visits and tasks. On a phone, the next visit with its four tasks, two of them done.', draw: <Week /> },
@@ -217,7 +193,6 @@ const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
   row: { alt: 'Two versions of one row on a timeline. The first shows a start time, a shop and a task. The second adds how long the visit lasts and an arrow that shows the row can be opened.', draw: <Row /> },
   trace: { alt: `Three steps. The model answers ${proposal.days} days and names paragraph ${proposal.paragraphId}. That paragraph is looked up and found on page ${cited.page}, clause ${cited.clause}. The page then highlights ${cited.days} days in a clause about delivery records, so the quote is real but it isn’t about payment.`, draw: <Trace /> },
   sheet: { alt: 'A spreadsheet with three rows typed by hand. The suppliers are two names joined by a vertical bar. The liability cap is written as code with an amount and a currency. Each row also has a page and paragraph number and a reason.', draw: <Sheet /> },
-  path: { alt: `The model confuses 60 days for records with 30 days for payment. A reviewer corrects it and both values are retained. Six steps in order. ${PATH.map(([t, d]) => `${t}: ${d}.`).join(' ')}`, draw: <Path /> },
   scores: { alt: `Two payment forms. The complete one passes ${FORMS[0].system} design system checks and ${FORMS[0].task} task checks. The other has no reference field and no approve button. It passes ${FORMS[1].system} design system checks and ${FORMS[1].task} task checks.`, draw: <Scores /> },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);

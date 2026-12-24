@@ -1,0 +1,23 @@
+{
+  "stops": [
+    { "place": "Chapra", "id": "chapra", "files": [
+      { "id": "school-road", "name": "The road to school", "text": "I grew up in Chapra, in Bihar. The road to school went past temples and a hospital." },
+      { "id": "cards", "name": "Cards for friends", "text": "An art teacher taught me basic sketching. I drew cards for my friends." },
+      { "id": "triangle", "name": "The triangle", "text": "In Logo you tell a small turtle how far to go and how much to turn. I typed a few commands and the computer drew a triangle. That was a wow." },
+      { "id": "marquee", "name": "Hello, I am Sai", "text": "A senior showed me an HTML command called marquee, which makes words run across the screen. I made “Hello, I am Sai” run across mine to show my friends. The lab teacher scolded me." },
+      { "id": "invite", "name": "By invitation only", "text": "You couldn’t just join Gmail. Someone had to invite you. My relatives in the US sent me an invite, and later one for Facebook." },
+      { "id": "themes", "name": "Changing the theme", "text": "On Orkut I kept changing the colours and the theme of my page. A whole page could look new." }
+    ] },
+    { "place": "Patna", "id": "patna", "files": [
+      { "id": "visual-basic", "name": "Stories or software", "text": "I moved to Patna for 12th class. I was pulled between literature and computers, between stories and Visual Basic. In Visual Basic I built my first small programs, and I could see the screen while I made it." }
+    ] },
+    { "place": "Mesra", "id": "mesra", "files": [
+      { "id": "bca", "name": "BCA", "text": "I studied computer applications at BIT Mesra and finished in 2012." }
+    ] },
+    { "place": "Bengaluru", "id": "bengaluru", "files": [
+      { "id": "first-job", "name": "Work and study", "text": "I joined SAP in 2012 and studied for an M.Tech in software engineering at BITS Pilani while I worked." },
+      { "id": "design-team", "name": "The design team", "text": "Then I joined a design team. They came from big design schools and talked about behaviour, usability tests and visual design. Nobody talked tech. At first it went over my head, like a bouncer in cricket. I learned by listening, taking part and applying it at work." },
+      { "id": "intuition", "name": "What they taught me", "text": "They taught me to listen and not to guess what people want. An idea I was attached to could fail in front of the first user. The size of a touch target matters. So do a few pixels." }
+    ] }
+  ]
+}

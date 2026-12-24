@@ -5,9 +5,6 @@
   line-height: 1.45;
   margin: 0 0 .9rem;
 }
-.engineer .eng-intro { padding-block: clamp(1.5rem,3vw,3rem) clamp(2rem,4vw,4rem); }
-.engineer h1 { font-size: var(--fs-hero); line-height: 1.02; letter-spacing: -.045em; }
-.engineer h1 + p { margin: 1.1rem 0 1.4rem; max-width: 43rem; font-size: var(--fs-h); line-height: 1.45; color: var(--ink-2); }
 .engineer .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; font-size: var(--fs-m); }
 .engineer .actions span { color: var(--ink-2); font-size: var(--fs-s); margin-left: auto; }
 .engineer .actions a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
@@ -79,3 +76,7 @@
   @keyframes resolveValue { from { opacity: .3; transform: translateY(5px); } }
   @keyframes showPassage { from { background-size: 0% 100%; background-repeat: no-repeat; } to { background-size: 100% 100%; background-repeat: no-repeat; } }
 }
+.home-end { padding-block: clamp(2.8rem,6vw,5.5rem); max-width: 40rem; font-size: var(--fs-m); }
+.home-end h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; }
+.home-end > h2 + p { margin: .8rem 0 1rem; font-size: var(--fs-h); color: var(--ink-2); }
+.home-paths { margin: 1.6rem 0 0; }

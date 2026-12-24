@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import DemoRenderer from './demos/DemoRenderer';
 import './case/case.css';
 import Decision from './case/Decision';
+import Pipeline from './case/Pipeline';
 import Diagram from './case/Diagram';
 import Sketch from './sketch/Sketch';
 import Screen from './screens/Screen';
@@ -53,6 +54,7 @@ const components = {
   BeforeAfter,
   Decision,
   Diagram,
+  Pipeline,
   Screen,
   CodeFrom,
   Sketch: ({ name, caption }: { name: string; caption?: string }) => (

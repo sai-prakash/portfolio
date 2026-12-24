@@ -3,7 +3,17 @@ import ReviewSample from '@/components/ReviewSample';
 import ShowWork from '@/components/work/ShowWork';
 import { readSource } from '@/components/work/source';
 import Sketch from '@/components/sketch/Sketch';
+import AskHome from '@/components/ask/AskHome';
+import Lesson from '@/components/ask/Lesson';
+import PickTime from '@/components/ask/PickTime';
+import type { Passage } from '@/lib/ask/find';
+import { FOLDERS, filesIn, folderOf } from '@/lib/ask/folders';
+import index from '@/public/search-index.json';
+import { site } from '@/lib/site';
 import './engineering.css';
+
+const passages = index as Passage[];
+const folders = FOLDERS.map((f, i) => ({ ...f, sheets: passages.flatMap((p, n) => folderOf(p) === i ? [n] : []), files: filesIn(i, passages) }));
 
 const cases = [
   { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', role: 'Tooling and evaluation',
@@ -23,17 +33,10 @@ const cases = [
 export default function Home() {
   return (
     <div className="wrap engineer">
-      <header className="eng-intro">
-        <p className="kicker">Sai Prakash · Staff Design Engineer</p>
-        <h1>I make AI show its work.</h1>
-        <p>I build software at JPMorgan Chase that helps people check AI answers and catch design errors before release.</p>
-        <div className="actions">
-          <a className="btn" href="#review">Try PromptForge</a>
-          <Link href="/work/promptforge">How I built it</Link>
-          <Link href="/cv">View CV</Link>
-          <span>Bengaluru · Open to the UK and Germany</span>
-        </div>
-      </header>
+      <AskHome count={passages.length} folders={folders} intro={<>
+        <h1>I design AI tools, and I write the code that runs them<span data-dot-home="" /></h1>
+        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase in Bengaluru. I’m open to moving to the UK or Germany.</p>
+      </>} />
       <section className="eng-feature" aria-labelledby="feature-name">
         <ShowWork name="review" source={readSource('lib/review-example.ts', ['decisionRecord', 'advance'])}>
         <div className="eng-feature-top">
@@ -72,10 +75,12 @@ export default function Home() {
           </Link>
         ))}
       </section>
-      <section className="lab" aria-labelledby="play">
-        <h2 id="play">Test the interface yourself</h2>
-        <p>Remove a required field, run the checks and try to approve a payment.</p>
-        <div className="actions"><Link className="btn" href="/playground">Open the playground</Link><Link href="/work">All projects</Link></div>
+      <Lesson />
+      <section className="home-end" aria-labelledby="talk">
+        <h2 id="talk">Shall we talk?</h2>
+        <p>Pick a time that suits us both, or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        <PickTime />
+        <p className="home-paths">Not yet? See <Link href="/work">all my work</Link>, <Link href="/playground">the playground</Link> or <Link href="/writing">my writing</Link>.</p>
       </section>
     </div>
   );

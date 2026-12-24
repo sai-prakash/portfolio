@@ -25,6 +25,8 @@ export const fixed = [
   { name: 'on-night', light: '#FFFFFF', dark: '#FFFFFF', use: 'Text on night' },
   { name: 'on-night-2', light: '#C9CDD4', dark: '#C9CDD4', use: 'Secondary text on night' },
   { name: 'night-line', light: '#4A4F59', dark: '#4A4F59', use: 'Borders on night' },
+  { name: 'dot-warm', light: '#FF9F45', dark: '#FF9F45', use: 'The dot, when the visitor looks interested' },
+  { name: 'dot-cool', light: '#7DB7FF', dark: '#7DB7FF', use: 'The dot, when the visitor looks lost' },
   { name: 'sheet', light: '#FFFFFF', dark: '#FFFFFF', use: 'A document or screen inside a demo' },
   { name: 'sheet-ink', light: '#17191E', dark: '#17191E', use: 'Text on a sheet' },
   { name: 'sheet-ink-2', light: '#5A5F68', dark: '#5A5F68', use: 'Secondary text on a sheet' },

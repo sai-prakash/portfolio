@@ -9,6 +9,9 @@ import Tries, { hasTries } from '@/components/sketch/Tries';
 import { DEMOS, type DemoName } from '@/components/demos/registry';
 import DemoRenderer from '@/components/demos/DemoRenderer';
 import { workFor } from '@/components/work/source';
+import Film from '@/components/film/Film';
+import { FILMS } from '@/components/film/films';
+import PickTime from '@/components/ask/PickTime';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 
@@ -54,6 +57,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <h1>{c.headline || c.title}</h1>
         <p>{c.description}</p>
         {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'promptforge' ? '15+ projects · 90 to 20 min per document' : 'New experiment'}</p> : facts}
+        {c.slug in FILMS && <Film name={c.slug} />}
         {c.slug === 'promptforge' && (
           <nav aria-label="Inside PromptForge" className="pf-jumps">
             <a href="#example">Try the review</a>
@@ -76,6 +80,11 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       {earlyDemo && <div className="wrap">{facts}</div>}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
       <div className="wrap case-body"><Mdx source={c.body} /></div>
+      <section className="wrap case-talk" aria-labelledby="talk">
+        <h2 id="talk">Want to go deeper?</h2>
+        <p>I can walk you through the decisions, the code and what I would change. Pick a time.</p>
+        <PickTime />
+      </section>
       <div className="wrap"><nav className="case-next" aria-label="Next project">
         <p>Next</p>
         <Link href={`/work/${next.slug}`}>{next.summary}</Link>

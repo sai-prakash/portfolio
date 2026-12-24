@@ -4,6 +4,7 @@ import { site } from '@/lib/site';
 import TrackLink from '@/components/TrackLink';
 import AskButton from '@/components/AskButton';
 import TimeOverlap from '@/components/TimeOverlap';
+import PickTime from '@/components/ask/PickTime';
 import '@/components/case/case.css';
 
 export const metadata = pageMetadata(
@@ -16,7 +17,7 @@ export default function Hire() {
   return (
     <div className="wrap page-head page-end">
       <h1>Talk to me about a role</h1>
-      <p>I want to work as a Staff Design Engineer on AI products or design systems. I live in Bengaluru and I’m ready to move to the UK or Germany.</p>
+      <p>I want to work as a Staff Design Engineer on AI products or design systems. I live in Bengaluru and I’m ready to move to the UK or Germany. I could start about three months after an offer.</p>
       <div className="row" id="contact" style={{ marginTop: '2rem' }}>
         <TrackLink className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('Role at ')}`} event="cta_email" data={{ where: 'hire-top' }}>Email {site.email}</TrackLink>
         <TrackLink className="btn ghost" href="/cv" event="cta_cv" data={{ where: 'hire-top' }}>Read my CV</TrackLink>
@@ -34,7 +35,8 @@ export default function Hire() {
       </section>
 
       <section className="block" aria-labelledby="when">
-        <h2 id="when">When we could talk</h2>
+        <h2 id="when">Pick a time to talk</h2>
+        <div id="time" style={{ marginTop: '1.4rem', maxWidth: '40rem' }}><PickTime /></div>
         <div style={{ marginTop: '1.4rem', maxWidth: '44rem' }}><TimeOverlap /></div>
         <p style={{ marginTop: '1.6rem' }}><AskButton className="btn ghost" label="Ask this site a question about me" /></p>
       </section>

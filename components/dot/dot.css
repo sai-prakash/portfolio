@@ -1,0 +1,31 @@
+/* The visitor, as a dot. Yellow at first, orange when interested, blue when lost. Opening it says the same in words. */
+.dot { position: fixed; left: 0; top: 0; z-index: 40; width: 44px; height: 44px; margin: -22px; padding: 0; border: 0; background: none; border-radius: var(--r-control); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.dot::before { content: ''; position: absolute; inset: calc(50% - var(--r, 8px)); border-radius: var(--r-control); background: var(--haldi); box-shadow: 0 0 0 2.5px var(--sheet-ink); transition: background 1.2s; }
+.dot[data-mood='interested']::before { background: var(--dot-warm); }
+.dot[data-mood='lost']::before { background: var(--dot-cool); }
+.dot:active { cursor: grabbing; }
+.dot[hidden] { display: none; }
+.dot-panel, .dot-tip { position: fixed; z-index: 41; right: 16px; background: var(--night); color: var(--on-night); border: 1px solid var(--night-line); border-radius: var(--r-card); font-size: var(--fs-m); line-height: 1.45; }
+.dot-panel { bottom: 16px; width: min(23rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 1.4rem 1.5rem 1.2rem; }
+.dot-panel h2 { font-size: var(--fs-h); outline: 0; }
+.dot-panel p { margin: 0; color: var(--on-night-2); }
+.dot-panel .dot-big { margin: 0.5rem 0 0.2rem; font-size: var(--fs-3xl); line-height: 1; letter-spacing: -0.036em; color: var(--on-night); font-variant-numeric: tabular-nums; }
+.dot-panel ul { margin: 0.9rem 0 1.2rem; padding: 0.4rem 0 0; list-style: none; border-top: 1px solid var(--night-line); }
+.dot-panel li { padding: 0.45rem 0; }
+.dot-next { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.dot-next .btn { background: var(--haldi); border-color: var(--haldi); color: var(--sheet-ink); }
+.dot-next .btn.ghost { background: transparent; border-color: var(--on-night-2); color: var(--on-night); }
+.dot-panel .dot-small { margin-top: 1.1rem; font-size: var(--fs-s); }
+.dot-panel button, .dot-tip button { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: var(--on-night); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.dot-panel .dot-small button { min-height: 28px; }
+.dot-tip { bottom: 16px; max-width: min(19rem, calc(100vw - 32px)); padding: 0.9rem 1.1rem 0.4rem; }
+.dot-tip p { margin: 0 0 0.2rem; }
+.dot-tip a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.2rem; color: var(--on-night); font-weight: 600; }
+.dot-panel :focus-visible, .dot-tip :focus-visible { outline-color: var(--haldi); }
+@media (prefers-reduced-motion: no-preference) {
+  .dot-panel { animation: dot-open 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .dot-tip { animation: dot-tip 0.3s ease-out; }
+  @keyframes dot-open { from { clip-path: circle(9px at calc(100% - 14px) 40%); } to { clip-path: circle(150% at calc(100% - 14px) 40%); } }
+  @keyframes dot-tip { from { opacity: 0; transform: translateY(8px); } }
+}
+@media print { .dot, .dot-panel, .dot-tip { display: none; } }

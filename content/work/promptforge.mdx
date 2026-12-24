@@ -1,7 +1,7 @@
 ---
 title: PromptForge
-headline: PromptForge — from a scan to a checked answer
-description: I designed and wrote most of the code for a tool that lets reviewers check AI answers against loan documents. Each correction gives the team a test for the next model.
+headline: From a long loan document to an answer you can check
+description: AI reads the document and suggests answers. A person checks each one beside the page it came from. I designed PromptForge and wrote most of the code.
 org: JPMorgan Chase
 role: Designed it and wrote most of the code, using AI coding tools. Mentored two engineers.
 period: Jul 2025 to Jan 2026
@@ -36,7 +36,7 @@ Reading was the part that needed their judgement. I set out to take away the res
 
 Ready-made tools were being tested, and their results weren’t consistent enough. So I built one, with the data scientists advising on the AI side.
 
-<Screen name="path" caption="A fictional payment term passes through the system. Only a reviewer can mark it as checked." />
+<Pipeline />
 
 During the pilot, feedback sessions ran every day, and I changed the working product between them.
 
@@ -70,7 +70,7 @@ Search was the plan for models that couldn’t take a whole agreement. Its weakn
 
 <Decision title="Use search to doubt the answer" instead="Trusting the paragraph the model chose for itself." cost="A second request, and a second model that can also be wrong.">
 
-I kept search for the check. It finds other paragraphs close to the question, and a second model judges the answer against them. It is a second opinion, not proof. Both models can miss the same clause, so this step never approves an answer.
+I kept search for the check. It finds other paragraphs close to the question, and a second model judges the answer against them. It is a second opinion, not proof. Both models can miss the same clause, so this step never approves an answer. When the two disagree, the reviewer sees both answers with their evidence. They pick one, or reject both.
 
 </Decision>
 

@@ -13,6 +13,7 @@ import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';
 import Toast from '@/components/Toast';
 import AgentView from '@/components/AgentView';
+import Dot from '@/components/dot/Dot';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 import { themeScript } from '@/components/ThemeToggle';
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <Dot />
         <AskSai />
         <Toast />
         <AgentView />

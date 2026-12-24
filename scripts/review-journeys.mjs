@@ -23,7 +23,43 @@ try {
 
     await visit('/');
     const sample = page.locator('.sample');
-    assert.ok(await page.getByRole('link', { name: 'Try PromptForge' }).isVisible());
+    // A question opens the folders and answers in the site's own words.
+    const home = page.locator('.ask');
+    await home.getByRole('textbox', { name: 'Ask about my work' }).fill('What went wrong?');
+    await page.keyboard.press('Enter');
+    await home.getByText('They filled the memory and stalled.').waitFor();
+    assert.ok(await home.locator('[data-sheet][data-on]').count() >= 2);
+    await press('How did it find this?');
+    await press('Show the data');
+    assert.match(await home.getByLabel('The messages behind this answer').innerText(), /updateComponents/);
+    await home.getByRole('textbox', { name: 'Ask about my work' }).fill('Do you know Kubernetes?');
+    await page.keyboard.press('Enter');
+    await home.getByText(/I won’t make something up/).waitFor();
+    await press('Back to the start');
+    await press('Paste a job description');
+    await press('Try a made-up job');
+    await home.getByText('6 of 8 with evidence').waitFor();
+    assert.match(decodeURIComponent(await home.getByRole('link', { name: 'Ask me about the 2 gaps' }).getAttribute('href')), /Swift[\s\S]*German/);
+    await press('Back to the start');
+    await press('Recruiter');
+    assert.match(await home.innerText(), /three months after an offer/);
+    await press('Back to the start');
+    await home.getByRole('button', { name: /SAP/ }).press('Enter');
+    assert.ok(await home.getByRole('link', { name: 'Theme manager' }).isVisible());
+    const lesson = page.locator('.lesson');
+    await lesson.getByRole('button', { name: 'A person…' }).press('Enter');
+    await lesson.getByRole('button', { name: 'Let it finish' }).press('Enter');
+    await lesson.getByText('Nobody checked if it’s true').waitFor();
+    assert.equal(await page.locator('.home-end .pick-time a').count() % 3, 0);
+    // The dot says what it noticed, and forgets on request.
+    const dot = page.locator('.dot');
+    await dot.focus(); await page.keyboard.press('Enter');
+    const said = page.getByRole('dialog', { name: 'This dot is you' });
+    assert.match(await said.innerText(), /You told me you’re a recruiter/);
+    await said.getByRole('button', { name: 'Forget my visit' }).press('Enter');
+    assert.doesNotMatch(await said.innerText(), /recruiter/);
+    await page.keyboard.press('Escape');
+    assert.ok(await dot.evaluate(el => el === document.activeElement), 'Focus returns to the dot');
     await press('Check the source');
     assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
     const feature = page.locator('.eng-feature');
@@ -125,6 +161,16 @@ try {
     assert.match(await theme.getByRole('status').innerText(), /All four systems match after 2 clicks/);
 
     await visit('/work/promptforge');
+    const film = page.locator('.film');
+    await film.getByRole('radio', { name: '90 seconds' }).check();
+    await film.getByRole('slider').fill('45');
+    assert.match(await film.locator('figcaption').innerText(), /second model/);
+    await film.getByRole('button', { name: 'Play', exact: true }).press('Enter');
+    await film.getByRole('button', { name: 'Pause' }).press('Enter');
+    const pipe = page.locator('.pipe');
+    await pipe.getByRole('button', { name: 'The two models disagree' }).press('Enter');
+    await pipe.getByRole('button', { name: /30 days/ }).press('Enter');
+    assert.match(await pipe.innerText(), /Clause 4.2 is about payment/);
     await page.locator('.wb-pick').press('Enter');
     assert.ok(await page.locator('.wb-say').evaluate(el => el === document.activeElement));
     assert.match(await page.locator('.wb-say').innerText(), /Corrected to 30/);
@@ -139,7 +185,25 @@ try {
     await prompts.getByRole('checkbox').uncheck();
     assert.match(await prompts.getByRole('status').innerText(), /5 of 6 right, up from 3/);
 
+    await visit('/about#marquee');
+    const road = page.locator('.road');
+    await road.getByRole('heading', { name: 'I got scolded for this one' }).waitFor();
+    for (const name of ['You had to be invited', 'A whole page could look new', 'Stories or software?', 'The odd one out']) {
+      await road.locator('.road-moment[data-there]').waitFor();
+      await road.getByRole('button', { name: 'Walk on' }).press('Enter');
+      await road.getByRole('heading', { name }).waitFor();
+    }
+    await road.getByRole('button', { name: 'Triangle' }).press('Enter');
+    await road.getByRole('button', { name: 'Circle' }).press('Enter');
+    assert.match(await road.innerText(), /Almost a circle/);
+
     await visit('/playground');
+    const tv = page.locator('.tv-room');
+    await tv.getByRole('button', { name: 'OK', exact: true }).press('Enter');
+    await tv.getByText(/The balcony is in the sun/).waitFor();
+    await tv.locator('.tv-screen').press('Escape');
+    for (const key of ['ArrowRight', 'ArrowRight', 'Enter', 'Enter', 'ArrowRight', 'Enter']) await tv.locator('.tv-screen').press(key);
+    await tv.getByText(/You made green/).waitFor();
     const form = page.locator('.trial').first();
     for (const checkbox of await form.getByRole('checkbox').all()) await checkbox.check();
     await form.getByRole('button', { name: 'Approve payment' }).press('Enter');

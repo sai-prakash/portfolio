@@ -335,3 +335,7 @@
 .early-demo .case-hero h2 { font-size:var(--fs-h); }
 .early-demo .case-facts { padding-block:1.25rem; border-block:1px solid var(--line); }
 @media(max-width:600px){ .early-demo .pf-jumps { gap:0 .9rem; font-size:var(--fs-s); } }
+
+.case-talk { margin-top: clamp(3rem, 7vw, 5.5rem); }
+.case-talk > :is(h2, p, .pick-time) { max-width: 40rem; }
+.case-talk > p { margin: 0.7rem 0 0; color: var(--ink-2); }

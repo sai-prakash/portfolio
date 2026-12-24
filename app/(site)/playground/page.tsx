@@ -5,19 +5,23 @@ import Kolam from '@/components/Kolam';
 import ControlStudy from '@/components/ControlStudy';
 import '@/components/case/case.css';
 import Playground from '@/components/Playground';
+import Tv from '@/components/tv/Tv';
 import PaymentLab, { LinkedPaymentLab } from '@/components/demos/PaymentLab';
 
 export const metadata = pageMetadata(
   '/playground',
-  'Playground · Evaluating generated interfaces',
-  'Try a broken payment form, then compare system checks with task requirements for generated UI.',
+  'Playground · Passion TV and other experiments',
+  'Play with a 3D sun, a monster who loves ice cream, a payment form that fools its own test, and a small AI model in your browser.',
 );
 
 export default function PlaygroundPage() {
   return <div className="wrap page-head page-end">
-    <div className="lab-grid">
+    <h1>Things I made because I couldn’t stop</h1>
+    <p>Pick a channel. Everything on Passion TV works, and the remote is yours.</p>
+    <Tv />
+    <div className="lab-grid block" id="form">
       <div>
-        <h1>A perfect score on a broken form</h1>
+        <h2>A perfect score on a broken form</h2>
         <p className="lede" style={{marginTop:'1rem'}}>This form follows every rule of its design system, and nobody can pay with it. Turn on the two missing parts, then try to approve a payment.</p>
         <a href="#method">See the results across three examples</a>
       </div>

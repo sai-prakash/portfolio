@@ -59,6 +59,21 @@ for (const [i, fact] of about.facts.entries()) {
   out.push({ id: `about#${i}`, kind: 'about', title: 'About Sai', heading: fact.topic, url: '/about', text: fact.text });
 }
 
+// Where he comes from, one passage for each stop on the road
+const journey = JSON.parse(fs.readFileSync(path.join(root, 'content', 'journey.json'), 'utf8'));
+for (const stop of journey.stops) for (const file of stop.files) out.push({ id: `journey#${file.id}`, kind: 'journey', title: stop.place, heading: file.name, url: `/about#${file.id}`, text: file.text });
+
+// The CV, one passage for each line, read from the page itself so there is only one copy
+let place = '', job = '';
+for (const line of fs.readFileSync(path.join(root, 'app/(site)/cv/page.tsx'), 'utf8').split('\n')) {
+  const plain = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+  place = line.match(/<h2 id="(?:bank|sap)">(.*?)<\/h2>/)?.[1] ?? place;
+  const role = line.match(/<h3>(.*?)<span>/); if (role) job = plain(role[1]);
+  for (const [, item] of line.matchAll(/<li>(.*?)<\/li>/g)) out.push({ id: `cv#${out.length}`, kind: 'cv', title: place, heading: job, url: '/cv', text: plain(item) });
+  const tools = line.match(/<strong>Tools<\/strong> · (.*?)<\/p>/);
+  if (tools) out.push({ id: 'cv#tools', kind: 'cv', title: 'JPMorgan Chase', heading: 'Tools', url: '/cv', text: plain(tools[1]) });
+}
+
 fs.mkdirSync(path.join(root, 'public'), { recursive: true });
 fs.writeFileSync(path.join(root, 'public', 'search-index.json'), JSON.stringify(out));
 console.log(`search index: ${out.length} passages`);

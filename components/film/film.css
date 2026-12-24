@@ -1,0 +1,36 @@
+/* A case study as a film. The global dot becomes its marker while it plays. */
+.film { margin: clamp(1.6rem, 4vw, 2.6rem) 0 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem clamp(1.6rem, 4vw, 3.4rem); align-items: center; font-size: var(--fs-m); }
+.film-stage { position: relative; grid-row: 1 / span 3; background: var(--paper-2); border-radius: var(--r-card); }
+.film svg { display: block; width: 100%; height: auto; font-family: var(--f-text); }
+.film-mark { fill: var(--haldi); stroke: var(--sheet-ink); stroke-width: 2.5; }
+.film-start { position: absolute; inset: 0; width: 100%; border: 0; border-radius: var(--r-card); background: color-mix(in srgb, var(--paper-2) 55%, transparent); color: var(--ink); cursor: pointer; display: grid; place-items: center; font: 600 var(--fs-h) var(--f-text); }
+.film-start span { padding: 0.8rem 1.3rem; background: var(--haldi); color: var(--sheet-ink); border-radius: var(--r-inset); box-shadow: 0 0 0 2px var(--sheet-ink); transition: transform 0.2s; }
+.film-start:hover span { transform: scale(1.04); }
+.film figcaption { align-self: end; margin: 0; min-height: 5.1em; font-size: var(--fs-2xl); font-weight: 500; line-height: 1.2; letter-spacing: -0.024em; color: var(--ink); text-wrap: balance; }
+.film-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; }
+.film-bar .btn { min-width: 7.6rem; }
+.film-scrub { position: relative; display: block; }
+.film-scrub input { position: relative; z-index: 1; display: block; width: 100%; height: 44px; margin: 0; appearance: none; background: linear-gradient(var(--ink) 0 0) 0 50% / var(--at, 0%) 4px no-repeat, linear-gradient(var(--line) 0 0) 0 50% / 100% 4px no-repeat; cursor: pointer; }
+.film-scrub input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: var(--r-control); background: var(--ink); }
+.film-scrub input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: var(--r-control); background: var(--ink); }
+.film-scrub > i b { position: absolute; top: 14px; width: 1.5px; height: 16px; background: var(--ink-2); }
+.film-options { align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.6rem; }
+.film-options fieldset { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0; padding: 0; border: 0; }
+.film-options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.film-options label { position: relative; cursor: pointer; }
+.film-options input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.film-options label span { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 2px solid transparent; color: var(--ink-2); }
+.film-options input:checked + span { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.film-options input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.film-options button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.film-options button i { position: relative; width: 38px; height: 22px; border: 2px solid var(--ink); border-radius: var(--r-control); }
+.film-options button i::before { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: var(--r-control); background: var(--ink); transition: transform 0.2s; }
+.film-options button[aria-checked='true'] i { background: var(--haldi); }
+.film-options button[aria-checked='true'] i::before { transform: translateX(16px); background: var(--sheet-ink); }
+@media (max-width: 860px) {
+  .film { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .film-stage { grid-row: auto; }
+  .film figcaption { order: -1; align-self: start; min-height: 3.7em; font-size: var(--fs-xl); }
+}
+@media (prefers-reduced-motion: no-preference) { .film[data-playing] .film-mark { opacity: 0; } }
+@media print { .film { display: none; } }
