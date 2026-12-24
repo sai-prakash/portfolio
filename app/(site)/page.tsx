@@ -11,12 +11,13 @@ export default function Home() {
   return (
     <div className="wrap home">
       <h1>I make AI show its work.</h1>
-      <p className="home-who">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase in Bengaluru. I’m ready to move to the UK or Germany. <Link href="/cv">Read my CV</Link></p>
+      <p className="home-who">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase in Bengaluru. I build tools for people who verify AI answers. I’m ready to move to the UK or Germany. <Link href="/cv">Read my CV</Link></p>
 
       <section className="home-lead" aria-labelledby="lead">
         <h2 id="lead">A review that took 218 minutes now takes 37.</h2>
-        <p>Bank specialists check agreements that have been amended for years. I led research and interaction design, so every answer shows where it came from.</p>
+        <p>It’s a recurring check of amended bank agreements. I led research and interaction design, so specialists can trace each answer to its clause.</p>
         <Evidence />
+        <noscript><p>The 2021 amendment replaces the original notice period of 15 business days with 10 business days.</p></noscript>
         <p className="home-note">Rebuilt with a made-up agreement. <Link href="/work/liquidity-co-pilot">Read how it took three tries</Link></p>
       </section>
 
