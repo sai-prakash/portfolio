@@ -56,9 +56,10 @@ export default function CV() {
         <div className="cv-job">
           <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · 2018–2022</span></h3>
           <ul>
-            <li>Built a code-based living style guide and design system that automated the handoff from design to engineering for mobile apps.</li>
+            <li>Redesigned the dealer portal for a major tyre manufacturer. Dealer adoption rose from 10% to 95%.</li>
+            <li>Built a code-based living style guide and design system that automated design handoff across more than 50 mobile apps. Engineering rejections fell from 40% to under 5%.</li>
             <li>Architected a content platform (MongoDB, Express, React, Node) that gave sales teams in Asia Pacific, EMEA and North America one way to tell customer success stories.</li>
-            <li>Architected a COVID certificate validation system connected to SAP SuccessFactors. Used micro-frontends to deliver it on an urgent deadline.</li>
+            <li>Architected a COVID certificate validation system connected to SAP SuccessFactors and deployed in more than 50 countries. Used micro-frontends to meet an urgent deadline.</li>
             <li>Ran workshops and built prototypes with customers across Asia Pacific and Japan.</li>
           </ul>
         </div>
@@ -72,7 +73,7 @@ export default function CV() {
         </div>
         <div className="cv-job">
           <h3>Front-end Developer <span>Scholar @ SAP programme · Aug 2012–2014</span></h3>
-          <ul><li>Built real-time dashboards for algorithmic trading in D3.js and YUI, and tuned them to stay fast with dense, live data.</li></ul>
+          <ul><li>Built real-time dashboards for algorithmic trading in D3.js and YUI, and tuned them to handle more than 100,000 live data points.</li></ul>
         </div>
       </section>
       <section aria-labelledby="cv-skills">
