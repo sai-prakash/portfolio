@@ -64,7 +64,7 @@ export default function PriceChart() {
         <label><input type="radio" name="keep" checked={keep === 'range'} onChange={() => setKeep('range')} /> Lowest and highest in each column</label>
       </fieldset>
       <div className="pc-sheet">
-        <canvas ref={canvas} width={COLUMNS} height={HEIGHT} role="img" aria-label={`Price chart. The lowest price drawn is ${low.toFixed(0)}. ${seen ? 'The crash is visible.' : 'The crash is missing.'}`} />
+        <canvas ref={canvas} width={COLUMNS} height={HEIGHT} role="img" aria-label={`Price chart. The lowest price drawn is ${low.toFixed(1)}. ${seen ? 'The crash is visible.' : 'The crash is missing.'}`} />
       </div>
       <div className="pc-zoom">
         <div className="pc-bridge" style={{ left: (sample / POINTS * 100) + '%' }} aria-hidden="true" />
@@ -87,7 +87,7 @@ export default function PriceChart() {
       <div className="pc-read">
         <div role="status">
           <p className="sc-lead">{seen ? `The crash to ${real} is on the chart` : 'This chart is hiding a crash'}</p>
-          <p>{seen ? `${n.format(dots.length)} of ${n.format(POINTS)} points are drawn, including the lowest price.` : `The price fell to ${real}. The lowest point drawn is ${low.toFixed(0)}, so the overview misses the drop.`}</p>
+          <p>{seen ? `${n.format(dots.length)} of ${n.format(POINTS)} points are drawn, including the lowest price.` : `The price fell to ${real}. The lowest point drawn is ${low.toFixed(1)}, so the overview misses the drop.`}</p>
         </div>
         <button type="button" className="cbtn" onClick={() => setPlace((place + 1) % PLACES.length)}>Move the crash</button>
       </div>

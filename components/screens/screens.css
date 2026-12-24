@@ -150,15 +150,17 @@
 .path [data-key] { border-top-color: var(--haldi); border-top-width: 6px; padding-top: calc(0.8rem - 4px); }
 @container (max-width: 640px) { .path { grid-template-columns: 1fr; gap: 1rem; } }
 
-.path .pf-mini { display:grid; place-content:center; min-height:6.5rem; border-radius:.5rem; margin-bottom:.6rem; background:var(--sheet-link-wash); color:var(--sheet-ink); font:500 clamp(.73rem,1.55cqi,.88rem)/1.65 var(--f-mono); }
+.path .pf-mini { display:grid; place-content:center; min-height:6.5rem; border-radius:var(--r-inset); margin-bottom:.6rem; background:var(--sheet-link-wash); color:var(--sheet-ink); font:500 var(--fs-s)/1.65 var(--f-mono); }
 .path .pf-mini b::before { content:none; }
 .path .pf-mini span { display:block; color:inherit; }
 .pf-mini mark { background:var(--sheet-mark); color:inherit; padding:.1em; }
 .pf-mini .pf-page,.pf-mini .pf-tab { background:var(--sheet); border:1px solid currentColor; padding:.6em; }
 .pf-mini .pf-page { transform:rotate(-3deg); box-shadow:3px 3px var(--sheet-line); }
-.pf-mini .pf-tab { border-radius:.5rem; border-left:5px solid currentColor; }
+.pf-mini .pf-tab { border-radius:var(--r-inset); border-left:5px solid currentColor; }
 @container (max-width:640px) {
   .path li { grid-template-columns:minmax(0, 1fr) minmax(0,1.1fr); column-gap:.8rem; }
-  .path .pf-mini { grid-row:1 / 3; font-size:clamp(.65rem,2.6cqi,.78rem); overflow-wrap:anywhere; }
+  .path .pf-mini { grid-row:1 / 3; font-size:var(--fs-s); overflow-wrap:anywhere; }
   .path li > span { font-size:var(--fs-s); }
 }
+
+@container(max-width:360px){.path li {grid-template-columns:1fr;} .path .pf-mini {grid-row:auto;}}
