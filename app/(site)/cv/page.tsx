@@ -25,7 +25,7 @@ export default function CV() {
         <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
         <p className="cv-contact">{site.location} · Open to relocation to the UK or Germany · <a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="cv-contact"><a href={site.url}>{host}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a></p>
-        <p className="cv-profile">I design and build tools that help banking teams verify AI answers and designers check their work before publishing. My work spans production interfaces, design systems and AI evaluation.</p>
+        <p className="cv-profile">I build tools that help people check AI output. At JPMorgan Chase, I built a document review workflow that turns corrections into test data and a design linter used by over 1,000 designers since launch.</p>
       </header>
 
       <section aria-labelledby="bank">
@@ -33,19 +33,26 @@ export default function CV() {
         <div className="cv-job">
           <h3>Staff Design Engineer (Vice President) <span>Manhattan Design System · 2026–present</span></h3>
           <ul>
-            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. Over 1,000 designers have used it since launch.</li>
+            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. I also tested whether the same checks could catch component errors in AI-generated interfaces.</li>
             <li>Set <a href="/work/design-systems-for-agents">the strategy for giving coding agents access to component guidance</a>. Wrote the MCP specifications and built a prototype server.</li>
-            <li>Built an SDK, API and playground so designers could test prompts without engineering tickets. Kept research and interaction design when engineering took over the plugin code.</li>
+            <li>Built an SDK, API and playground so designers could test prompts without engineering tickets. Retained responsibility for research and interaction design after handing the plugin code to engineering.</li>
           </ul>
         </div>
         <div className="cv-job">
           <h3>Software Engineer III <span>Design &amp; AI Engineering · Jan 2023–2026</span></h3>
           <ul>
-            <li>Designed and built <a href="/work/promptforge">PromptForge</a>, where reviewers check extracted values against the source passage. Processing fell from 90 minutes to 20 per document. Mentored two engineers on the five-person team. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
-            <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. Processing one loan facility fell from 218 minutes to 37. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
+            <li>Designed and built the review workflow for <a href="/work/promptforge">PromptForge</a> and mentored two engineers on a five-person team. Average time from document intake to verified data fell from about 90 to 20 minutes. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
+            <li>Linked each proposed value to its source passage and kept the original suggestion alongside the reviewer’s correction. Teams use verified values to test other systems.</li>
+            <li>Investigated stalled scans. Restarting a document repeated the same memory demand, so our team switched to <a href="/work/promptforge#when-big-documents-stalled">retrying individual pages</a> and tracking their order.</li>
+            <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. The team cut processing time per loan facility from about 218 to 37 minutes. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
             <li>Built a pipeline that converts Figma designs into code using Salt components.</li>
           </ul>
         </div>
+      </section>
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">Selected engineering work</h2>
+        <p><a href="/playground#method">Interface evaluation playground</a> · Built a test that removes required controls from sample interfaces. All 13 incomplete variants passed six design system rules. Task checks caught every omission in the prepared set.</p>
+        <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
       </section>
       <section aria-labelledby="sap">
         <h2 id="sap">SAP Labs India</h2>
@@ -56,7 +63,7 @@ export default function CV() {
         <div className="cv-job">
           <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · 2018–2022</span></h3>
           <ul>
-            <li>Redesigned <a href="/work/tyre-portal">the dealer portal</a> for a major tyre manufacturer after tracing slow pages to how they loaded data. At the start 2–3% of orders came through it. Acceptance reached 98% and phone orders fell below 5%.</li>
+            <li>Redesigned <a href="/work/tyre-portal">the dealer portal</a> for a major tyre manufacturer after tracing slow pages to how they loaded data. At the start 2–3% of orders came through it. After the redesign, dealers placed 3–5% of orders by phone.</li>
             <li>Built a code-based living style guide and design system that automated design handoff across more than 50 mobile apps. Engineering rejections fell from 40% to under 5%.</li>
             <li>Designed <a href="/work/story-library">a platform for sharing customer stories</a> and coded its front end. Live in four weeks with two other developers, then used by presales teams in Asia Pacific, EMEA and North America.</li>
             <li>Architected a COVID certificate validation system connected to SAP SuccessFactors and launched in India and Asia. Used micro-frontends to meet an urgent deadline.</li>
@@ -75,11 +82,6 @@ export default function CV() {
           <h3>Front-end Developer <span>Scholar @ SAP programme · Aug 2012–2014</span></h3>
           <ul><li>Built real-time dashboards for algorithmic trading in D3.js and YUI, and tuned them to handle more than 100,000 live data points.</li></ul>
         </div>
-      </section>
-      <section aria-labelledby="cv-skills">
-        <h2 id="cv-skills">Selected engineering work</h2>
-        <p><a href="/playground#method">Interface evaluation playground</a> · Built a test that removes required controls from sample interfaces. All 13 incomplete variants passed six design system rules. Task checks caught every omission in the prepared set.</p>
-        <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
       </section>
       <section aria-labelledby="cv-edu">
         <h2 id="cv-edu">Education and awards</h2>

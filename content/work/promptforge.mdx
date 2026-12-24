@@ -1,7 +1,7 @@
 ---
 title: PromptForge
-headline: PromptForge — tracing an AI answer to its source
-description: I designed and built the review workflow for a document extraction tool. Our team gave every paragraph an ID so a reviewer could jump from a proposed value to the exact passage behind it.
+headline: PromptForge — turning reviewed answers into test data
+description: I built the review workflow that lets people trace an extracted value to the page, correct it and keep the original error. Teams use the checked answers to test other systems.
 org: JPMorgan Chase
 role: Designed and built the review workflow. Mentored two engineers.
 period: Jul 2025 to Jan 2026
@@ -22,15 +22,22 @@ result: From 90 minutes to 20 per document
 art: promptforge
 ---
 
+## What happens to a correction?
+
+In the example above, the model found “60 days” in a real clause. A reviewer changes it to 30. If we overwrite the first answer, we lose the best clue to what went wrong.
+
+I designed and built the review workflow on a team of five and mentored two engineers. I kept the proposed value and its source alongside the reviewer’s decision. That gave us two ways to use the same review.
+
+- **Investigate the error.** The model read the number correctly but picked the clause about keeping records instead of the one about payment.
+- **Test another system.** The checked payment term gives the team a reference answer. If another system returns 60 days for the same question, the team can investigate the discrepancy.
+
 ## How a citation reaches the screen
 
 Our team saved each paragraph’s text and position on the page under a unique ID. We required the model to return that ID with its answer. The interface could then look up the position and highlight the passage on the original page.
 
 <Screen name="trace" caption="The wrong answer from the example above, followed back to its paragraph." />
 
-An ID tells us *where* the answer came from. It can’t tell us whether the passage answers the question. The example cites a real 60-day period for keeping records. Payment is due in 30 days.
-
-The bank uses reviewed values to test other systems. I kept the original proposal alongside the reviewer’s decision so the team could investigate a mistake after correcting it.
+A valid paragraph ID tells us where to look. The reviewer still has to decide whether that passage answers the question.
 
 ## When big documents stalled
 
@@ -78,6 +85,6 @@ A person can accept, correct or reject the suggestion. The third choice matters 
 
 <BeforeAfter label="Processing one document, before and with PromptForge" before="90" after="20" unit="min" />
 
-A document used to take about 90 minutes. It now takes about 20. The product manager and the head of operations measured it with the labelling team, from the moment a document arrived until its data was extracted, labelled and checked. We were a team of five, and I designed and built the workflow.
+A document used to take about 90 minutes. It now takes about 20. The product manager and the head of operations measured it with the labelling team, from the moment a document arrived until its data was extracted, labelled and checked. That timing covers the whole workflow, including human review.
 
 [See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)

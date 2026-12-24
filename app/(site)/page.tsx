@@ -11,7 +11,7 @@ const cases = [
     detail: 'Over 1,000 designers have used the linter I built. In a separate experiment, I removed the approval button and tested which rules caught it.' },
   { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', role: 'Design and performance',
     title: 'They asked for a new look. The page needed less data.',
-    detail: 'Dealers phoned in almost every tyre order. I traced the slow page to how it loaded its data, then redesigned ordering. Phone orders fell below 5%.' },
+    detail: 'Dealers phoned in almost every tyre order. I traced the slow page to how it loaded its data, then redesigned ordering. Afterwards, dealers placed 3–5% of orders by phone.' },
   { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', role: 'Research and interaction design',
     title: 'Which amendment changes the answer?',
     detail: 'I led research and interaction design for a banking assistant. See why our first two prototypes failed and how a specialist can challenge the answer.' },
@@ -40,7 +40,7 @@ export default function Home() {
         <div>
           <p className="kicker" id="feature-name">Featured build · PromptForge</p>
           <h2>The right number in the wrong clause.</h2>
-          <p>I designed and built a review workflow that links each AI suggestion to its source. Reviewers can correct a value without losing the original error.</p>
+          <p>I built the review tool so you can check a suggestion against the original page. Correct it and the team gets both a verified answer for testing and a record of the mistake.</p>
           <p className="outcome"><strong>From 90 to 20 minutes</strong>per document, from intake through human verification</p>
           <div className="actions">
             <Link href="/work/promptforge#when-big-documents-stalled">How we handled failed scans</Link>

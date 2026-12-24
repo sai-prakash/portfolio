@@ -27,7 +27,7 @@ export default function Hire() {
       <section className="block" aria-labelledby="help">
         <h2 id="help">What I can do for you</h2>
         <dl className="pairs">
-          <div><dt>AI products</dt><dd>Make AI’s answers easy to check, from the first interview to the code. <Link href="/work/promptforge">PromptForge</Link> took a 90-minute job down to 20.</dd></div>
+          <div><dt>AI products</dt><dd>I built the review workflow in <Link href="/work/promptforge">PromptForge</Link>. Teams can trace errors to the source and use corrected answers to test other systems. Processing fell from about 90 to 20 minutes per document.</dd></div>
           <div><dt>Design systems</dt><dd>Get a system used, by people and by AI tools. <Link href="/work/design-system-checks">My linter</Link> started at a hackathon, and more than 1,000 designers have used it.</dd></div>
           <div><dt>Teams</dt><dd>Start something, then hand it over well. I mentored two engineers on PromptForge, and I <Link href="/work/design-systems-for-agents#let-designers-try-the-model-themselves">passed our plugin’s code to engineering</Link> while keeping its research and design.</dd></div>
         </dl>
