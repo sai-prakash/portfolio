@@ -65,6 +65,13 @@ const components = {
       caption: fields.text({ label: 'Caption' }),
     },
   }),
+  Screen: block({
+    label: 'Redrawn screen or diagram',
+    schema: {
+      name: fields.select({ label: 'Which one', options: ['liquidity', 'week', 'pitch', 'jobs', 'scores'].map((v) => ({ label: v, value: v })), defaultValue: 'liquidity' }),
+      caption: fields.text({ label: 'Caption' }),
+    },
+  }),
   Diagram: block({
     label: 'Flow diagram',
     schema: { name: fields.select({ label: 'Diagram', options: ['promptforge', 'liquidity', 'checks'].map((v) => ({ label: v, value: v })), defaultValue: 'promptforge' }) },

@@ -1,0 +1,154 @@
+import type { CSSProperties, ReactNode } from 'react';
+import './screens.css';
+
+/* Screens redrawn from memory for this site. The layout and behaviour follow the real product as
+   closely as I can share. Every name, shop, date and agreement is made up. */
+
+function Liquidity() {
+  return (
+    <div className="scr scr-liq">
+      <div className="scr-bar">
+        <strong>Agreement review</strong>
+        <ol className="scr-steps"><li data-s="done">Upload</li><li data-s="done">Read</li><li data-s="now">Review</li><li>Close</li></ol>
+      </div>
+      <div className="scr-cols">
+        <div className="scr-docs">
+          <p>Documents</p>
+          <ul>
+            <li data-on="true"><b>Agreement</b><span>4 of 6 checked</span></li>
+            <li><b>Amendment 1</b><span>2 of 2 checked</span></li>
+            <li><b>Amendment 2</b><span>1 of 1 checked</span></li>
+            <li><b>Guarantee</b><span>0 of 3 checked</span></li>
+          </ul>
+        </div>
+        <div className="scr-qs">
+          <div className="scr-q"><p>Agreement date <em>Checked</em></p><b>4 March 2019</b></div>
+          <div className="scr-q" data-open="true">
+            <p>Notice period <em>To check</em></p><b>10 business days</b>
+            <div className="scr-btns"><i data-main="true">Verify</i><i>Correct</i></div>
+            <div className="scr-why">
+              <p><strong>Why this answer?</strong> Amendment 1 replaced section 5. Nothing later changes it.</p>
+              <ol>
+                <li><span>2023</span>Amendment 2: no change</li>
+                <li data-key="true"><span>2021</span>Amendment 1: 10 days</li>
+                <li><span>2019</span>Agreement: <s>15 days</s></li>
+              </ol>
+            </div>
+          </div>
+          <div className="scr-q"><p>Governing law <em>To check</em></p><b>England and Wales</b></div>
+        </div>
+        <div className="scr-page">
+          <p className="scr-title">Amendment 1</p>
+          <span className="ln" /><span className="ln" style={{ width: '82%' }} />
+          <p>5. The notice period in section 5 is replaced with <mark>10 business days</mark>.</p>
+          <span className="ln" /><span className="ln" style={{ width: '91%' }} /><span className="ln" style={{ width: '64%' }} />
+          <span className="ln gap" /><span className="ln" style={{ width: '88%' }} /><span className="ln" style={{ width: '45%' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Block = { day: number; from: number; len: number; t: string; s?: 'done' | 'next' | 'travel' };
+// Half-hour rows from 09:00.
+const WEEK: Block[] = [
+  { day: 0, from: 0, len: 2, t: 'Harbour Grocers', s: 'done' }, { day: 0, from: 2, len: 1, t: 'Travel', s: 'travel' }, { day: 0, from: 3, len: 2, t: 'Quay Street Market', s: 'done' }, { day: 0, from: 6, len: 2, t: 'Fenwick Foods', s: 'done' },
+  { day: 1, from: 0, len: 2, t: 'Corner Market', s: 'done' }, { day: 1, from: 2, len: 1, t: 'Travel', s: 'travel' }, { day: 1, from: 3, len: 2, t: 'Mill Lane Stores', s: 'next' }, { day: 1, from: 6, len: 2, t: 'Station Deli' },
+  { day: 2, from: 1, len: 2, t: 'Abbey Wholesale' }, { day: 2, from: 3, len: 1, t: 'Travel', s: 'travel' }, { day: 2, from: 4, len: 2, t: 'Harbour Grocers' },
+];
+const DAYS = ['Mon', 'Tue', 'Wed'];
+
+function Week() {
+  return (
+    <div className="scr-devices">
+      <div className="scr scr-tablet">
+        <div className="scr-bar"><strong>Schedule</strong><span>This week</span></div>
+        <div className="scr-week">
+          <div className="scr-side">
+            <p>Visits</p><b>4 of 9</b><span className="meter"><i style={{ width: '44%' }} /></span>
+            <p>Tasks</p><b>11 of 24</b><span className="meter"><i style={{ width: '46%' }} /></span>
+          </div>
+          <div className="scr-cal">
+            {DAYS.map((d, i) => <p key={d} style={{ gridColumn: i + 2, gridRow: 1 }} data-today={i === 1}>{d}</p>)}
+            {['09:00', '10:00', '11:00', '12:00'].map((h, i) => <span className="hr" key={h} style={{ gridRow: i * 2 + 2 }}>{h}</span>)}
+            {WEEK.map((b) => (
+              <div key={`${b.day}-${b.from}`} className="visit" data-s={b.s ?? 'later'} style={{ gridColumn: b.day + 2, gridRow: `${b.from + 2} / span ${b.len}` } as CSSProperties}>{b.t}{b.s === 'done' && <span>Done</span>}{b.s === 'next' && <span>Next</span>}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="scr scr-phone">
+        <div className="scr-bar"><strong>Mill Lane Stores</strong></div>
+        <div className="scr-visit">
+          <p>10:30 to 11:30</p>
+          <ul><li data-s="done">Check the price label</li><li data-s="done">Count the shelf facings</li><li>Take a photo of the display</li><li>Agree the spring order</li></ul>
+          <div className="scr-btns"><i data-main="true">Finish visit</i></div>
+          <p className="scr-note">Saved on this phone</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Pitch() {
+  const items = [['Spring offer', 'Two for one until 30 April', true], ['What sold last month', 'Three products', true], ['Stock last night', 'Loaded at 02:00', true], ['Shelf plan', 'Window display', false]] as const;
+  return (
+    <div className="scr scr-pitch">
+      <div className="scr-bar"><strong>Pitch for Mill Lane Stores</strong><span>3 slides</span></div>
+      <ul>{items.map(([t, d, on]) => <li key={t}><div><b>{t}</b><span>{d}</span></div><i className="tog" data-on={on} /></li>)}</ul>
+    </div>
+  );
+}
+
+/* One job per document against one job per page. */
+const pages = (bad: number, from: number) => Array.from({ length: 8 }, (_, i) => <i key={i} data-s={i === bad ? 'bad' : i < from ? 'done' : 'stuck'} />);
+function Jobs() {
+  return (
+    <div className="jobs">
+      <div>
+        <p className="jobs-t">Before: one job for each document</p>
+        {[0, 1, 2].map((d) => <div className="jobs-doc" data-one="true" key={d}>{pages(3, 3)}</div>)}
+        <p>When one page gets stuck, the whole document stops. Starting again means reading every page again.</p>
+      </div>
+      <div>
+        <p className="jobs-t">After: one job for each page</p>
+        {[3, 6, -1].map((bad, d) => <div className="jobs-doc" key={d}>{pages(bad, 8)}</div>)}
+        <p>When one page gets stuck, the others are still finished and saved. Only that page is tried again.</p>
+      </div>
+      <ul className="jobs-key"><li><i data-s="done" /> Read and saved</li><li><i data-s="bad" /> Stuck</li><li><i data-s="stuck" /> Not read</li></ul>
+    </div>
+  );
+}
+
+function Scores() {
+  const row = (n: number, ok: number) => Array.from({ length: n }, (_, i) => <i key={i} data-ok={i < ok} />);
+  return (
+    <div className="scores">
+      <div className="scr scores-form"><b>Approve payment</b><p>To</p><span>Northfold Foods</span><p>Amount</p><span>€1,250.00</span><div className="scores-gap">No reference field</div><div className="scores-gap">No approve button</div></div>
+      <dl>
+        <div><dt>Does it follow the design system?</dt><dd>6 of 6 <span>{row(6, 6)}</span></dd></div>
+        <div><dt>Can someone approve the payment?</dt><dd>0 of 2 <span>{row(2, 0)}</span></dd></div>
+      </dl>
+    </div>
+  );
+}
+
+const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
+  liquidity: { alt: 'A review screen in three parts. On the left, a list of documents with how many answers are checked in each. In the middle, questions with proposed answers. The notice period is open and shows its history: 15 days in 2019, replaced by 10 days in 2021. On the right, the amendment with the 10 days highlighted.', draw: <Liquidity /> },
+  week: { alt: 'On a tablet, a three-day schedule of shop visits with travel time between them and a count of finished visits and tasks. On a phone, the next visit with its four tasks, two of them done.', draw: <Week /> },
+  pitch: { alt: 'A list of things a rep can include in a short pitch, each with a switch. The spring offer, last month’s sales and last night’s stock are on. The shelf plan is off.', draw: <Pitch /> },
+  jobs: { alt: 'Two ways to split the work. With one job for each document, one stuck page stops the rest of that document. With one job for each page, every other page is finished and only the stuck page is tried again.', draw: <Jobs /> },
+  scores: { alt: 'A payment form with no reference field and no approve button. It passes six of six design system checks and none of the two task checks.', draw: <Scores /> },
+};
+export const SCREEN_NAMES = Object.keys(SCREENS);
+
+export default function Screen({ name, caption }: { name: string; caption?: string }) {
+  const s = SCREENS[name];
+  if (!s) return null;
+  return (
+    <figure className="screen" data-name={name}>
+      <div role="img" aria-label={s.alt}><div aria-hidden="true">{s.draw}</div></div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}

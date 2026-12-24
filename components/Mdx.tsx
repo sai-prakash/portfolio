@@ -7,6 +7,7 @@ import './case/case.css';
 import Decision from './case/Decision';
 import Diagram from './case/Diagram';
 import Sketch from './sketch/Sketch';
+import Screen from './screens/Screen';
 import { getPost } from '@/lib/content';
 
 const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
@@ -50,6 +51,7 @@ const components = {
   BeforeAfter,
   Decision,
   Diagram,
+  Screen,
   Sketch: ({ name, caption }: { name: string; caption?: string }) => (
     <figure className="case-sketch"><Sketch name={name} />{caption && <figcaption>{caption}</figcaption>}</figure>
   ),
