@@ -10,11 +10,11 @@ export const metadata = pageMetadata(
 );
 
 const path = [
-  { when: '2026 to now', what: 'Staff Design Engineer (Vice President), JPMorgan Chase', note: 'The Manhattan Design System: a linter, documentation AI tools can read, and ways for designers to test models.' },
+  { when: '2026 to now', what: 'Staff Design Engineer (Vice President), JPMorgan Chase', note: 'The Manhattan Design System: a linter, an evaluator for AI-written code, documentation AI tools can read, and ways for designers to test models.' },
   { when: 'Jan 2023 to 2026', what: 'Software Engineer III, Design & AI Engineering, JPMorgan Chase', note: 'Tools that help bank specialists check AI’s answers, including PromptForge and Liquidity Co-Pilot.' },
   { when: '2022 to Jan 2023', what: 'Senior UX Design Specialist, SAP Labs India', note: 'Led the design of a mobile app for field sales teams.' },
   { when: '2018 to 2022', what: 'Solution Advisor Specialist, SAP Labs India', note: 'Prototypes and workshops with customers across Asia Pacific and Japan.' },
-  { when: '2014 to 2018', what: 'Developer Associate, SAP Labs India', note: 'Interfaces for SAP’s analytics products.' },
+  { when: '2014 to 2018', what: 'Developer, SAP Labs India', note: 'Interfaces for SAP’s analytics products.' },
   { when: 'Aug 2012 to 2014', what: 'Front-end Developer, Scholar @ SAP', note: 'Learned to build for the web while studying for a master’s degree at BITS Pilani.' },
 ];
 

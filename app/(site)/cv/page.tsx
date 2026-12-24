@@ -33,7 +33,8 @@ export default function CV() {
         <div className="cv-job">
           <h3>Staff Design Engineer (Vice President) <span>Manhattan Design System · 2026–present</span></h3>
           <ul>
-            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. I also tested whether the same checks could catch component errors in AI-generated interfaces.</li>
+            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. Over 1,000 designers have used it since launch.</li>
+            <li>Built an evaluator that scores AI-written interface code against the design system, using fixed rules and a second model as judge. Design system errors fell from 137 to 39 on average across the apps checked.</li>
             <li>Set <a href="/work/design-systems-for-agents">the strategy for giving coding agents access to component guidance</a>. Wrote the MCP specifications and built a prototype server.</li>
             <li>Built an SDK, API and playground so designers could test prompts without engineering tickets. Retained responsibility for research and interaction design after handing the plugin code to engineering.</li>
           </ul>
@@ -63,7 +64,7 @@ export default function CV() {
           <ul><li>Led design through beta for <a href="/work/sap-field-sales">a mobile app for field sales teams</a> that brought route planning, scheduling and visit reporting together. Reworked the daily schedule from a dashboard, then a map, into a single timeline.</li></ul>
         </div>
         <div className="cv-job">
-          <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · 2018–2022</span></h3>
+          <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · Oct 2018–2022</span></h3>
           <ul>
             <li>Redesigned <a href="/work/tyre-portal">the dealer portal</a> for a major tyre manufacturer after tracing slow pages to how they loaded data. At the start 2–3% of orders came through it. After the redesign, dealers placed 3–5% of orders by phone.</li>
             <li>Built a code-based living style guide and design system that automated design handoff across more than 50 mobile apps. Engineering rejections fell from 40% to under 5%.</li>
@@ -73,7 +74,7 @@ export default function CV() {
           </ul>
         </div>
         <div className="cv-job">
-          <h3>Developer Associate <span>Software Engineering · 2014–2018</span></h3>
+          <h3>Developer <span>Software Engineering · Aug 2014–Oct 2018</span></h3>
           <ul>
             <li>Built and ran the internal platform that hosted the design system. Worked as the link between visual design and more than 12 engineering teams.</li>
             <li>Designed and helped code <a href="/work/theme-manager">a theme manager</a> for SAP BusinessObjects, SAP’s analytics product. A theme change went from weeks to a few days.</li>

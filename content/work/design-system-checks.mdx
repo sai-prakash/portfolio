@@ -1,7 +1,7 @@
 ---
 title: Design system linter
 headline: What a design linter can miss
-description: I built a linter that finds where an app breaks the design system, and helped teams use it before publishing. A separate experiment showed why a form can pass every check with its approval button missing.
+description: I built a linter that finds where an app breaks the design system, then an evaluator that scores code written by AI. A separate experiment showed why a form can pass every check with its approval button missing.
 org: JPMorgan Chase, Manhattan Design System
 role: Designed and built the linter and the checks
 period: '2026'
@@ -14,7 +14,7 @@ order: 3
 status: published
 track: design-engineering
 summary: A linter for design systems
-result: Over 1,000 designers have used it since launch
+result: Over 1,000 designers have used it since launch. Errors in AI-built and other apps fell from 137 to 39 on average.
 art: linter
 ---
 
@@ -26,7 +26,9 @@ I helped teams add the linter to their final check before publishing. Over 1,000
 
 ## Then AI started writing interfaces
 
-The same checks turned out to be useful for a newer problem. AI tools write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there. These newer checks work on web today. Android and iOS are in progress.
+The same checks turned out to be useful for a newer problem. AI tools write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there. So I built an evaluator for code written by AI. Fixed rules catch what can be counted, and a second AI model judges what the rules can’t. It started with web and now covers Android and iOS code.
+
+In the AI-built and other apps we checked, design system errors fell from 137 to 39 on average. That counts broken rules. It doesn’t say whether a screen does its job, which is the problem further down this page.
 
 I sat down with one team and mapped how they took a change from development to review. We identified where problems surfaced late, then ran the evaluator on their own AI-generated code. They kept using it after that first review.
 

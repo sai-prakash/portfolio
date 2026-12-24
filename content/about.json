@@ -6,7 +6,7 @@
     },
     {
       "topic": "Experience",
-      "text": "Sai has fourteen years of experience across design and engineering. He was at SAP Labs India from August 2012 to January 2023, as Front-end Developer in the Scholar @ SAP programme, Developer Associate, Solution Advisor Specialist, and Lead Design Engineer (official title: Senior UX Design Specialist). He then joined JPMorgan Chase as Software Engineer III in Design & AI Engineering, before his current role."
+      "text": "Sai has fourteen years of experience across design and engineering. He was at SAP Labs India from August 2012 to January 2023, as Front-end Developer in the Scholar @ SAP programme, Developer, Solution Advisor Specialist, and Lead Design Engineer (official title: Senior UX Design Specialist). He then joined JPMorgan Chase as Software Engineer III in Design & AI Engineering, before his current role."
     },
     {
       "topic": "Shipped AI products",
@@ -18,7 +18,7 @@
     },
     {
       "topic": "Design systems and agents",
-      "text": "Sai built a design linter that won an internal hackathon. Over 1,000 designers have used it since launch, and he helped teams adopt it before publishing. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
+      "text": "Sai built a design linter that won an internal hackathon. Over 1,000 designers have used it since launch, and his evaluator for AI-written code helped cut design system errors from 137 to 39 on average in the apps checked, and he helped teams adopt it before publishing. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
     },
     {
       "topic": "Roles he is open to",

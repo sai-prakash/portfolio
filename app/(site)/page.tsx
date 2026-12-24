@@ -8,7 +8,7 @@ import './engineering.css';
 const cases = [
   { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', role: 'Tooling and evaluation',
     title: 'How can a broken form pass every check?',
-    detail: 'Over 1,000 designers have used the linter I built. In a separate experiment, I removed the approval button and tested which rules caught it.' },
+    detail: 'Over 1,000 designers have used my linter, and errors in the apps we checked fell from 137 to 39 on average. Then I removed the approval button from a form to see which rules noticed.' },
   { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', role: 'Design and performance',
     title: 'They asked for a new look. The page needed less data.',
     detail: 'Dealers phoned in almost every tyre order. I traced the slow page to how it loaded its data, then redesigned ordering. Afterwards, dealers placed 3–5% of orders by phone.' },
