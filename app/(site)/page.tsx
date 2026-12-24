@@ -47,7 +47,7 @@ export default function Home() {
             <div><dt>saved a year</dt><dd>~$1.2M</dd></div>
           </dl>
           <div className="actions">
-            <Link href="/work/promptforge#four-engineering-decisions">See the engineering decisions</Link>
+            <Link href="/work/promptforge#three-engineering-decisions">See the engineering decisions</Link>
           </div>
         </div>
         <div className="sample-frame" id="review" tabIndex={-1}>
