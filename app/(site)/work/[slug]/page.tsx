@@ -6,6 +6,7 @@ import { getCase, getWork, stateLabel } from '@/lib/content';
 import Mdx from '@/components/Mdx';
 import Sketch from '@/components/sketch/Sketch';
 import Tries, { hasTries } from '@/components/sketch/Tries';
+import { DEMOS, type DemoName } from '@/components/demos/registry';
 import DemoRenderer from '@/components/demos/DemoRenderer';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
@@ -32,6 +33,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const c = getCase((await params).slug);
   if (!c) notFound();
   const all = getWork();
+  const demo = DEMOS[c.hero as DemoName];
+  const source = demo && 'source' in demo ? demo.source : '';
   const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
   return (
     <article>
@@ -51,6 +54,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <h2 id="try">Try it</h2>
           <p>{c.heroCaption}</p>
           <DemoRenderer name={c.hero} />
+          {source && <p className="case-code"><a href={`${site.github}/portfolio/blob/main/${source}`}>Read the code for this example</a></p>}
         </section>
       )}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}

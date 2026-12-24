@@ -25,11 +25,11 @@
 .block > h2 { font-size: var(--fs-2xl); }
 
 /* Home */
-.home { padding-block: clamp(2rem, 6vw, 5rem) clamp(4rem, 9vw, 7rem); }
+.home { padding-block: clamp(1.6rem, 3.6vw, 2.8rem) clamp(4rem, 9vw, 7rem); }
 .home h1 { font-size: var(--fs-hero); line-height: 1; letter-spacing: -0.042em; }
 .home-who { margin: clamp(1.4rem, 2.6vw, 2rem) 0 0; max-width: 34rem; font-size: var(--fs-h); line-height: 1.5; color: var(--ink-2); }
 .home-who a, .home-note a { color: var(--ink); }
-.home-lead { margin-top: clamp(4rem, 10vw, 8.5rem); }
+.home-lead { margin-top: clamp(3rem, 5.4vw, 4.4rem); }
 .home-lead h2 { font-size: var(--fs-2xl); max-width: 22em; }
 .home-lead > h2 + p { margin: 0.9rem 0 0; max-width: 36rem; color: var(--ink-2); }
 .home-note { margin: 1.4rem 0 0; font-size: var(--fs-m); color: var(--ink-2); }
@@ -73,7 +73,7 @@
 .sketch .sk-on.ink { fill: var(--ink); }
 
 /* The changing answer */
-.evidence { margin: clamp(2rem, 4vw, 3rem) 0 0; }
+.evidence { margin: clamp(1.4rem, 2vw, 1.6rem) 0 0; }
 .ev-wide { max-width: 1000px; }
 .ev-wide text { font-size: var(--fs-m); }
 .ev-wide .sk-big { font-size: var(--fs-xl); }

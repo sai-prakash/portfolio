@@ -4,6 +4,7 @@ import { DEMOS, type DemoName } from './registry';
 
 const map = {
   'workbench': dynamic(() => import('../case/Workbench')),
+  'rep-day': dynamic(() => import('../case/RepDay')),
   'clause-trail': dynamic(() => import('../case/ClauseTrail')),
   'badge-release': dynamic(() => import('../case/BadgeRelease')),
   'screen-check': dynamic(() => import('../case/ScreenCheck')),

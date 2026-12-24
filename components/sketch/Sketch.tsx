@@ -43,7 +43,7 @@ const ART: Record<string, { label: string; draw: ReactNode; view?: string }> = {
     draw: <>
       <path className="sk-soft" d="M34 142h30v62H34zM76 110h30v94H76zM118 126h30v78h-30z" />
       <path className="sk-line" d="M26 204h130" /><path className="sk-line fat" d="M286 128a42 42 0 1 1-24-38" />
-      <text className="sk-big" x="32" y="66">87%</text><path className="sk-text" d={words(188, [[46, 110], [62, 84]])} />
+      <text className="sk-big" x="32" y="66">This week</text><path className="sk-text" d={words(188, [[46, 110], [62, 84]])} />
     </>,
   },
   map: {

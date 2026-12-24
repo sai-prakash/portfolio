@@ -39,6 +39,11 @@ try {
     await page.locator('.ct-value', { hasText: '15 business days' }).waitFor();
     await visit('/work/sap-field-sales');
     assert.equal(await page.locator('.tries li').count(), 3);
+    await press('Finish this visit');
+    assert.match(await page.locator('.rd').getByRole('status').innerText(), /saved on the phone/);
+    assert.match(await page.locator('.rd .ct-value').innerText(), /0 of 3/);
+    await page.getByRole('checkbox', { name: /has a signal/ }).press('Space');
+    assert.match(await page.locator('.rd .ct-value').innerText(), /1 of 3/);
     await visit('/work/design-systems-for-agents#release');
     const panel = page.locator('.br-panel');
     for (const name of ['Release version 2', 'Run the migration', 'It failed', 'It is blocked', 'In this app']) {

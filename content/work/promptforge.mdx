@@ -26,9 +26,7 @@ art: promptforge
 
 A model can pull the right kind of number from the wrong clause. In the example above, the agreement says to keep records for 60 days. Payment is due in 30. Both numbers are in the document, so finding a match is a poor test of correctness.
 
-If a reviewer has to search the whole document to notice that, the model has saved very little work. And the stakes are higher than one form. The commercial bank uses these records to test other systems, so a wrong value that slips through becomes the thing other work is measured against.
-
-I started with the decision a reviewer has to make before accepting a value.
+The commercial bank uses these records to test other systems. A wrong value that slips through becomes the thing other work is measured against. So I started with the decision a reviewer has to make before accepting a value.
 
 ## What I chose, and what I gave up
 
@@ -36,15 +34,13 @@ I started with the decision a reviewer has to make before accepting a value.
 
 The unit of review is one proposed value next to the passage it came from. A reviewer can start there and open the surrounding context when a term is ambiguous.
 
-This also makes a wrong answer easier to diagnose. If the highlight sits on the wrong clause, I would inspect retrieval first. If it sits on the right clause and the value is still wrong, I would check extraction and parsing. The highlight alone cannot identify the cause.
-
 </Decision>
 
 <Decision title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
 
 A person can accept, correct or reject the suggestion. The third choice matters more than it looks.
 
-Some documents are ambiguous. “Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact. In the example, a rejected field stays open instead.
+“Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact. In the example, a rejected field stays open instead.
 
 </Decision>
 
@@ -78,20 +74,11 @@ I don’t have a clean before-and-after measurement for this change, so I won’
 
 Long scans fail in the middle. If page 6 of a document could not be read, “no governing law found” is a false statement. The honest one is “page 6 is still waiting”.
 
-The example above works the same way. It holds one value back until its page arrives, and retrying the page leaves your other decisions alone. The page is fictional. The distinction is one I think every document tool should draw.
-
-## How I would test a new prompt
-
-Corrections are tempting test data. They are also biased, because they only cover documents people have already struggled with. Any correction used to tune a prompt has to stay out of the test for that prompt.
-
-I would run the old and new versions on the same held-out documents and compare them field by field. Then I would read the regressions before the average. A prompt that gains two points overall and starts misreading payment terms is not an improvement.
-
+The example above works the same way. It holds one value back until its page arrives, and retrying the page leaves your other decisions alone. 
 ## What changed for the team
 
 <BeforeAfter label="Processing one document, before and with PromptForge" before="90" after="20" unit="min" />
 
 A document used to take about 90 minutes. It now takes about 20. We were a team of five, and I designed and built the workflow.
-
-Speed isn’t the whole result. The commercial bank uses PromptForge to create and verify reference records. The reviewer’s correction serves two purposes. It gives the team a checked answer for the next evaluation and preserves the original error for investigation.
 
 [See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)
