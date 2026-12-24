@@ -24,7 +24,7 @@ export default function Road({ stops }: { stops: Stop[] }) {
     colours(); const theme = new MutationObserver(colours); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); const scheme = matchMedia('(prefers-color-scheme: dark)'); scheme.addEventListener('change', colours);
     let pos = 0, want = 0, going = false, toy: Toy | null = null, frame = 0, last = 0, seen = true, focus = false, stop = 0, drag: null | { x: number; pos: number; far: number } = null;
     const endToy = () => { toy?.end?.(); toy = null; box.current?.replaceChildren(); };
-    const arrive = () => { setThere(true); const b = box.current!; b.replaceChildren(); toy = TOYS[stops[stop].file]?.({ box: b, still, colours: () => look }) ?? null; if (focus) { focus = false; requestAnimationFrame(() => title.current?.focus({ preventScroll: true })); } };
+    const arrive = () => { setThere(true); const b = box.current!; b.replaceChildren(); toy = TOYS[stops[stop].file]?.({ box: b, still, colours: () => look }) ?? null; if (focus) { focus = false; requestAnimationFrame(() => { const now = document.activeElement; if (now === document.body || title.current?.parentElement?.contains(now)) title.current?.focus({ preventScroll: true }); }); } };
     walk.current = (i, f = false) => { stop = i; focus = f; want = road.stops[i]; going = true; endToy(); setAt(i); setThere(false); tellDot({ note: 'tried' }); wake(); };
     const far = [...Array(40)].map((_, i) => [i * 170 + (i * 73) % 60, 30 + (i * 47) % 46, 70 + (i * 31) % 60]);
     const draw = (now: number) => {
