@@ -1,9 +1,9 @@
 ---
 title: PromptForge
-headline: PromptForge — turning reviewed answers into test data
-description: I built the review workflow that lets people trace an extracted value to the page, correct it and keep the original error. Teams use the checked answers to test other systems.
+headline: AI teams needed checked answers. I built the tool that makes them.
+description: PromptForge reads long loan documents and suggests an answer to each question. A person checks it beside the page it came from. I designed it and wrote most of the code. More than 15 projects now use it.
 org: JPMorgan Chase
-role: Designed and built the review workflow. Mentored two engineers.
+role: Designed it and wrote most of the code, using AI coding tools. Mentored two engineers.
 period: Jul 2025 to Jan 2026
 team: 5 people
 state: production
@@ -17,74 +17,97 @@ heroCaption: Five values from a made-up agreement. One suggestion is wrong, one 
 order: 2
 status: published
 track: both
-summary: PromptForge — building a document review tool
-result: From 90 minutes to 20 per document
+summary: "PromptForge: checking AI answers and turning them into test data"
+result: From 90 minutes to 20 per document. About $1.2M saved a year.
 art: promptforge
 ---
 
-## What happens to a correction?
+## Ninety minutes, mostly in a spreadsheet
 
-In the example above, the model found “60 days” in a real clause. A reviewer changes it to 30. If we overwrite the first answer, we lose the best clue to what went wrong.
+Before a team can trust an AI system, it needs a set of answers that people have already checked. Several teams in my part of the bank were waiting for theirs.
 
-I designed and built the review workflow on a team of five and mentored two engineers. I kept the proposed value and its source alongside the reviewer’s decision. That gave us two ways to use the same review.
+I spent a week watching five people make them. They opened a document, looked for a value and copied it into Excel. Then they reshaped it for the data scientists, with bars between the items in a list and brackets around an amount. They added the page, the paragraph and a reason. Each document took about 90 minutes.
 
-- **Investigate the error.** The model read the number correctly but picked the clause about keeping records instead of the one about payment.
-- **Test another system.** The checked payment term gives the team a reference answer. If another system returns 60 days for the same question, the team can investigate the discrepancy.
+<Screen name="sheet" caption="What they had to type for every value. Redrawn with a made-up agreement. The values were typed in a data format, by people who read contracts." />
 
-## How a citation reaches the screen
+Reading was the part that needed their judgement. I set out to take away the rest.
 
-Our team saved each paragraph’s text and position on the page under a unique ID. We required the model to return that ID with its answer. The interface could then look up the position and highlight the passage on the original page.
+## The path of one document
+
+Ready-made tools were being tested, and their results weren’t consistent enough. So I built one, with the data scientists advising on the AI side.
+
+<Screen name="path" caption="What happens to one document. Only the fifth step needs a person, and nothing counts as checked without it." />
+
+I wrote most of the code with AI coding tools. That let me change the working product between feedback sessions, which ran every day during the pilot.
+
+## I built the viewer because they couldn’t mark a scan
+
+Many of the documents were scans. People couldn’t select the text on them, so marking up a source was slow.
+
+I built a PDF viewer that puts the evidence on the page itself. When the file is read, every paragraph is saved with an ID, its text and its position. The model has to return the ID with its answer. The viewer looks it up and highlights that paragraph, even on a scan.
 
 <Screen name="trace" caption="The wrong answer from the example above, followed back to its paragraph." />
 
-A valid paragraph ID tells us where to look. The reviewer still has to decide whether that passage answers the question.
+An ID says where to look. It can’t say whether that paragraph answers the question, so a person still decides.
 
-## When big documents stalled
+## Four engineering decisions
 
-We started small on purpose. The first version read scanned pages with our own text recognition, on ordinary servers, for a small group of people.
+<Decision title="Send the whole document" instead="Searching for the most relevant pieces and sending only those." cost="A document that doesn’t fit in one request needs another route.">
 
-Then several large documents arrived at once. They filled the memory and stalled.
-
-I first tried setting the stuck documents aside and restarting them automatically. That didn’t help, because a restarted document needed just as much memory as before. We thought about allowing only two documents at a time, but that was too slow.
-
-So the team changed the size of the job.
-
-<Decision title="Work page by page" instead="One job for each document." cost="More to keep track of. Pages can finish out of order and have to be put back together.">
-
-Each page became its own job, and we saved the status of every page. When a page failed, only that page was tried again.
+Search was the plan for models that couldn’t take a whole agreement. Its weakness is that it can leave out the one clause that changes the answer, and nobody would know. When we moved to one that could, I sent the full text with all the questions in one request.
 
 </Decision>
 
-<Screen name="jobs" caption="Three documents of eight pages each. The change was in the size of the job." />
+<Decision title="Use search to doubt the answer" instead="Trusting the paragraph the model chose for itself." cost="A second request, and a second model that can also be wrong.">
 
-I don’t have a clean before-and-after measurement for this change, so I won’t put a number on it. What I took from it is to look at the size of the work before adding another retry.
-
-## A missing page is not a missing clause
-
-Long scans fail in the middle. If page 6 of a document could not be read, “no governing law found” is a false statement. The honest one is “page 6 is still waiting”.
-
-The example above works the same way. It holds one value back until its page arrives, and retrying the page leaves your other decisions alone.
-
-## What I chose, and what I gave up
-
-<Decision title="Put the evidence beside the answer" instead="A list of answers to compare with the PDF in another window." cost="Every value has to carry its location, so the position of the text matters from the first step.">
-
-The unit of review is one proposed value next to the passage it came from. A reviewer can start there and open the surrounding context when a term is ambiguous.
+I kept search for the check. It finds other paragraphs close to the question, and a second model judges the answer against them. A close match in wording isn’t proof, so this step doesn’t approve anything.
 
 </Decision>
 
 <Decision title="Give the reviewer a way to say no" instead="Two choices: accept or correct." cost="Some fields stay empty, and someone has to follow them up.">
 
-A person can accept, correct or reject the suggestion. The third choice matters more than it looks.
-
-“Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact. In the example, a rejected field stays open instead.
+“Reasonable notice” has no number in it. If the screen only allows accept or correct, a careful person is pushed into guessing, and the guess looks exactly like a fact.
 
 </Decision>
 
-## What changed for the team
+The fourth one came from a failure.
+
+## When big documents stalled
+
+I started small on purpose. The first version read scanned pages with our own text recognition, on ordinary servers, for a small group of people.
+
+Then several large documents arrived at once. They filled the memory and stalled.
+
+I first tried setting the stuck documents aside and restarting them automatically. That didn’t help, because a restarted document needed just as much memory as before. Two documents at a time would have been too slow.
+
+<Decision title="Work page by page" instead="One job for each document." cost="More to keep track of. Pages can finish out of order and have to be put back together.">
+
+I made each page its own job and saved its status in the database. When a page failed, only that page was tried again.
+
+</Decision>
+
+<Screen name="jobs" caption="Three documents of eight pages each. The change was in the size of the job." />
+
+This changed the interface too. If page 6 couldn’t be read, “no governing law found” is false. The honest answer is “page 6 is still waiting”, and the example at the top says so.
+
+I don’t have a clean before-and-after measurement for this change, so I won’t put a number on it.
+
+## What a correction is worth
+
+When a reviewer changes 60 days to 30, PromptForge keeps both. The first answer shows what went wrong. The second becomes a test for any later prompt or model.
+
+Here is that test. Version 2 of a prompt scores higher than version 1. Would you release it?
+
+<Demo name="prompt-test" caption="Eight checked answers from the made-up agreement, scored against two versions of a prompt. The answers are written for this example, not generated by a model." />
+
+“Not stated” has to be in the test. Without those questions, a prompt that always answers looks like the better one.
+
+## What changed for the teams
 
 <BeforeAfter label="Processing one document, before and with PromptForge" before="90" after="20" unit="min" />
 
-A document used to take about 90 minutes. It now takes about 20. The product manager and the head of operations measured it with the labelling team, from the moment a document arrived until its data was extracted, labelled and checked. That timing covers the whole workflow, including human review.
+The product manager and the head of operations measured this with the labelling team, from the moment a document arrived until its data was extracted, labelled and checked. Human review is included.
+
+More than 15 projects now use PromptForge, and it saves about $1.2M a year.
 
 [See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)

@@ -171,6 +171,32 @@ function Trace() {
   );
 }
 
+function Sheet() {
+  const rows = [
+    ['Suppliers', 'Calder Retail Ltd|Calder Group Ltd', 'p. 1, para 1', 'Both sign as supplier'],
+    ['Liability cap', '{"amount": 2000000, "currency": "EUR"}', 'p. 5, para 1', 'Per contract year'],
+    ['Payment term', '30 days', 'p. 4, para 2', 'From receipt of invoice'],
+  ];
+  return (
+    <div className="scr sheet-x">
+      <div><b>Field</b><b>Value</b><b>Where</b><b>Why</b></div>
+      {rows.map((r) => <div key={r[0]}>{r.map((c, i) => <span key={c} data-code={i === 1 || undefined}>{c}</span>)}</div>)}
+    </div>
+  );
+}
+
+const PATH = [
+  ['Read every page', 'The text, and where each paragraph sits'],
+  ['Name the document', 'From its first three pages'],
+  ['Ask every question', 'The whole document, in one request'],
+  ['Check the answers', 'A second model looks for a reason to doubt them'],
+  ['A person decides', 'Accept, correct or reject, beside the page'],
+  ['Keep both answers', 'The checked one becomes test data'],
+];
+function Path() {
+  return <ol className="path">{PATH.map(([t, d]) => <li key={t} data-key={t === 'A person decides' || undefined}><b>{t}</b><span>{d}</span></li>)}</ol>;
+}
+
 const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
   liquidity: { alt: 'A review screen in three parts. On the left, a list of documents with how many answers are checked in each. In the middle, questions with proposed answers. The notice period is open and shows its history: 15 days in 2019, replaced by 10 days in 2021. On the right, the amendment with the 10 days highlighted.', draw: <Liquidity /> },
   week: { alt: 'On a tablet, a three-day schedule of shop visits with travel time between them and a count of finished visits and tasks. On a phone, the next visit with its four tasks, two of them done.', draw: <Week /> },
@@ -178,6 +204,8 @@ const SCREENS: Record<string, { alt: string; draw: ReactNode }> = {
   jobs: { alt: 'Two ways to split the work. With one job for each document, one stuck page stops the rest of that document. With one job for each page, every other page is finished and only the stuck page is tried again.', draw: <Jobs /> },
   row: { alt: 'Two versions of one row on a timeline. The first shows a start time, a shop and a task. The second adds how long the visit lasts and an arrow that shows the row can be opened.', draw: <Row /> },
   trace: { alt: `Three steps. The model answers ${proposal.days} days and names paragraph ${proposal.paragraphId}. That paragraph is looked up and found on page ${cited.page}, clause ${cited.clause}. The page then highlights ${cited.days} days in a clause about delivery records, so the quote is real but it isn’t about payment.`, draw: <Trace /> },
+  sheet: { alt: 'A spreadsheet with three rows typed by hand. The suppliers are two names joined by a vertical bar. The liability cap is written as code with an amount and a currency. Each row also has a page and paragraph number and a reason.', draw: <Sheet /> },
+  path: { alt: `Six steps in order. ${PATH.map(([t, d]) => `${t}: ${d}.`).join(' ')}`, draw: <Path /> },
   scores: { alt: `Two payment forms. The complete one passes ${FORMS[0].system} design system checks and ${FORMS[0].task} task checks. The other has no reference field and no approve button. It passes ${FORMS[1].system} design system checks and ${FORMS[1].task} task checks.`, draw: <Scores /> },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);

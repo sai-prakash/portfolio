@@ -40,10 +40,14 @@ export default function Home() {
         <div>
           <p className="kicker" id="feature-name">Featured build · PromptForge</p>
           <h2>The right number in the wrong clause.</h2>
-          <p>I built the review tool so you can check a suggestion against the original page. Correct it and the team gets both a verified answer for testing and a record of the mistake.</p>
-          <p className="outcome"><strong>From 90 to 20 minutes</strong>per document, from intake through human verification</p>
+          <p>I designed PromptForge and wrote most of its code. It suggests answers from long loan documents, shows the paragraph behind each one, and turns every correction into a test for the next AI system.</p>
+          <dl className="outcomes">
+            <div><dt>per document</dt><dd>90 to 20 minutes</dd></div>
+            <div><dt>projects</dt><dd>15+</dd></div>
+            <div><dt>saved a year</dt><dd>~$1.2M</dd></div>
+          </dl>
           <div className="actions">
-            <Link href="/work/promptforge#when-big-documents-stalled">How we handled failed scans</Link>
+            <Link href="/work/promptforge#four-engineering-decisions">See the engineering decisions</Link>
           </div>
         </div>
         <div className="sample-frame" id="review" tabIndex={-1}>

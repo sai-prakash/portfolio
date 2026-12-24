@@ -133,3 +133,19 @@
 .trace .scr .trace-text { font-size: var(--fs-m); }
 .trace li + li::before { content: ''; position: absolute; left: -2.2rem; width: 2.2rem; top: 55%; border-top: 2px dashed var(--ink-2); }
 @container (max-width: 700px) { .rows2, .trace { grid-template-columns: 1fr; } .trace li + li::before { left: 1.4rem; width: 0; top: -1.2rem; height: 1.2rem; border-top: 0; border-left: 2px dashed var(--ink-2); } .trace li + li p { margin-top: 0.3rem; } }
+
+.sheet-x { font-size: var(--fs-m); overflow: hidden; }
+.sheet-x > div { display: grid; grid-template-columns: 1fr 2.4fr 1fr 1.4fr; }
+.sheet-x > div + div { border-top: 1px solid var(--line); }
+.sheet-x > div:first-child { background: var(--indigo-wash); }
+.sheet-x > div > * { padding: 0.65rem 0.9rem; overflow-wrap: anywhere; }
+.sheet-x > div > * + * { border-left: 1px solid var(--line); }
+.sheet-x [data-code] { font-family: var(--f-mono); font-weight: 600; }
+@container (max-width: 640px) { .sheet-x > div { grid-template-columns: 1fr 1.7fr; } .sheet-x > div > :nth-child(n + 3) { display: none; } }
+.path { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem clamp(1.2rem, 4cqi, 2.6rem); font-size: var(--fs-m); line-height: 1.45; }
+.path li { counter-increment: step; display: grid; align-content: start; gap: 0.2rem; border-top: 2px solid var(--ink); padding-top: 0.8rem; }
+.path b { font-weight: 600; }
+.path b::before { content: counter(step) '. '; }
+.path span { color: var(--ink-2); }
+.path [data-key] { border-top-color: var(--haldi); border-top-width: 6px; padding-top: calc(0.8rem - 4px); }
+@container (max-width: 640px) { .path { grid-template-columns: 1fr; gap: 1rem; } }

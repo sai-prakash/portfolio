@@ -21,8 +21,11 @@
 }
 .engineer .eng-feature h2 { font-size: var(--fs-2xl); letter-spacing: -.035em; line-height: 1.07; }
 .engineer .eng-feature h2 + p { margin: 1rem 0 1.4rem; color: var(--ink-2); max-width: 35rem; }
-.engineer .outcome { color: var(--ink-2); font-size: var(--fs-m); margin: 0 0 .75rem; }
-.engineer .outcome strong { display: block; font-size: var(--fs-h); font-weight: 600; color: var(--ink); }
+.engineer .outcomes { margin: 0 0 1.2rem; display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 1rem; }
+.engineer .outcomes div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.engineer .outcomes dt { color: var(--ink-2); font-size: var(--fs-m); line-height: 1.4; }
+.engineer .outcomes dd { margin: 0; font-size: var(--fs-h); font-weight: 600; }
+@media (max-width: 420px) { .engineer .outcomes { grid-template-columns: 1fr 1fr; } }
 .engineer .sample-frame { min-width: 0; scroll-margin-top: 1.25rem; }
 .engineer .sample-frame > .kicker { color: var(--ink-2); }
 .engineer .sample {

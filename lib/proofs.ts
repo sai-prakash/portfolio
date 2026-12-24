@@ -6,6 +6,7 @@ import { decide } from './clause.ts';
 import { CRASH_LENGTH, CRASH_PRICE, POINTS, everyNth, lowAndHigh, lowest, makeSeries } from './series.ts';
 import { CATALOGUE, SHOWN, askForMatches, getEverything, seconds } from './tyres.ts';
 import { START, THEMES, copyNextFile, edit, filesLeft, isMixed, send, type Theme } from './theme.ts';
+import { CHECKED, compare, judge, onlyAnswered } from './golden.ts';
 import { STAGES, play, type Event } from './dispute.ts';
 import { decisionRecord, passages } from './review-example.ts';
 import { APPS, V1, V2, answer, check, migrate } from './badge-release.ts';
@@ -53,6 +54,13 @@ export const PROOFS: Record<string, Proof[]> = {
     { name: 'By hand it takes twelve copies', run: () => filesLeft(times(11, copyNextFile, edit(START, 'Plum'))) === 1 && filesLeft(times(12, copyNextFile, edit(START, 'Plum'))) === 0 },
     { name: 'A package never leaves a system half finished', run: () => (Object.keys(THEMES) as Theme[]).every((t) => [[1], [1, 2], [3], [1, 2, 3]].every((to) => !send(edit(START, t), to).some(isMixed))) },
     { name: 'Sending to Test and Staging leaves Production alone', run: () => send(edit(START, 'Plum'), [1, 2])[3].header === 'Slate' },
+  ],
+  'prompt-test': [
+    { name: 'The higher score still hides two broken answers', run: () => { const r = compare(CHECKED); return r.v2 > r.v1 && r.broke.length === 2; } },
+    { name: 'An answer to a question the agreement doesn’t cover counts as invented', run: () => judge(null, { value: '30 days', paragraph: '5.2' }) === 'Invented' && judge(null, null) === 'Right' },
+    { name: 'The right value from the wrong paragraph doesn’t pass', run: () => judge({ value: '2 years', paragraph: '2.2' }, { value: '2 years', paragraph: '7.3' }) === 'Wrong place' },
+    { name: 'Leaving out unanswered questions makes version 2 look better than it is', run: () => { const [all, some] = [compare(CHECKED), compare(onlyAnswered(CHECKED))]; return some.v2 / some.of > all.v2 / all.of && some.broke.length < all.broke.length; } },
+    { name: 'The gap between the totals is what it fixed minus what it broke', run: () => { const r = compare(CHECKED); return r.v2 - r.v1 === r.fixed.length - r.broke.length; } },
   ],
   'screen-check': [
     { name: 'Finds one problem of each kind in the sample', run: () => lint(SAMPLE).map((f) => f.rule).filter((r, i, a) => a.indexOf(r) === i).sort().join() === 'colour,component,label,spacing' },

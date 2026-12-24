@@ -53,9 +53,10 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         {c.slug === 'promptforge' && (
           <nav aria-label="Inside PromptForge" className="pf-jumps">
             <a href="#example">Try the review</a>
-            <a href="#how-a-citation-reaches-the-screen">Source mapping</a>
-            <a href="#when-big-documents-stalled">Failed scans</a>
-            <a href="#what-changed-for-the-team">Measurement</a>
+            <a href="#the-path-of-one-document">How it works</a>
+            <a href="#four-engineering-decisions">Engineering decisions</a>
+            <a href="#when-big-documents-stalled">What broke</a>
+            <a href="#what-a-correction-is-worth">Test two prompts</a>
           </nav>
         )}
         {hasTries(c.art) && <Tries name={c.art} />}

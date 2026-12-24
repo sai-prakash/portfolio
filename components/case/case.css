@@ -282,3 +282,23 @@
 .th-mini div, .th-mini b, .th-mini i, .th-mini em { transition: background 0.25s, color 0.25s; }
 @media (max-width: 640px) { .th-systems { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ty-rows li { grid-template-columns: 1fr 1.3fr; } .ty-rows li span:last-child { display: none; } }
 @media (prefers-reduced-motion: reduce) { .th-mini * { transition: none; } }
+
+/* Reviewed answers as a test */
+.pc-keep > p { width: 100%; color: var(--ink-2); }
+.gt-sheet { color: var(--sheet-ink); padding: 0.4rem clamp(1.1rem, 2.6vw, 1.7rem) 0.6rem; }
+.gt .gt-sheet table { width: 100%; margin: 0; border-collapse: collapse; font-size: var(--fs-m); display: table; }
+.gt .gt-sheet :is(th, td) { text-align: left; font-weight: 400; padding: 0.7rem 1rem 0.7rem 0; border: 0; border-top: 1px solid var(--sheet-line); vertical-align: baseline; color: inherit; background: none; }
+.gt .gt-sheet thead th { border-top: 0; color: var(--sheet-ink-2); }
+.gt .gt-sheet tbody th { font-weight: 600; }
+.gt .gt-sheet td span { color: var(--sheet-ink-2); white-space: nowrap; }
+.gt .gt-sheet [data-bad] td:last-child { color: var(--sheet-fail); }
+.gt-all { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; border-top: 1px solid var(--sheet-line); cursor: pointer; }
+.gt-all input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--sheet-ink); flex: none; }
+@media (max-width: 640px) {
+  .gt .gt-sheet thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gt .gt-sheet tr { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--sheet-line); padding: 0.6rem 0; }
+  .gt .gt-sheet tbody tr:first-child { border-top: 0; }
+  .gt .gt-sheet :is(th, td) { border: 0; padding: 0.1rem 0; }
+  .gt .gt-sheet td[data-label] { grid-column: 1 / -1; order: 1; }
+  .gt .gt-sheet td[data-label]::before { content: attr(data-label) ': '; color: var(--sheet-ink-2); }
+}

@@ -25,7 +25,7 @@ export default function CV() {
         <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
         <p className="cv-contact">{site.location} · Open to relocation to the UK or Germany · <a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="cv-contact"><a href={site.url}>{host}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a></p>
-        <p className="cv-profile">I build tools that help people check AI output. At JPMorgan Chase, I built a document review workflow that turns corrections into test data and a design linter used by over 1,000 designers since launch.</p>
+        <p className="cv-profile">I design and code tools that help people check AI’s work. At JPMorgan Chase I built PromptForge, now used by 15+ projects, and a design linter. Over 1,000 designers have used it since launch. Before that, I spent ten years at SAP across front-end engineering, design systems and customer projects.</p>
       </header>
 
       <section aria-labelledby="bank">
@@ -41,9 +41,11 @@ export default function CV() {
         <div className="cv-job">
           <h3>Software Engineer III <span>Design &amp; AI Engineering · Jan 2023–2026</span></h3>
           <ul>
-            <li>Designed and built the review workflow for <a href="/work/promptforge">PromptForge</a> and mentored two engineers on a five-person team. Average time from document intake to verified data fell from about 90 to 20 minutes. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
-            <li>Linked each proposed value to its source passage and kept the original suggestion alongside the reviewer’s correction. Teams use verified values to test other systems.</li>
-            <li>Investigated stalled scans. Restarting a document repeated the same memory demand, so our team switched to <a href="/work/promptforge#when-big-documents-stalled">retrying individual pages</a> and tracking their order.</li>
+            <li>Designed <a href="/work/promptforge">PromptForge</a> and wrote most of its code, using AI coding tools. It extracts answers from loan documents, has a person check each one, and turns their corrections into test data for other AI systems. Used by 15+ projects, saving about $1.2M a year. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
+            <li>Cut the average time from document intake to verified data from 90 minutes to 20. Observed five operations staff for a week, then built a PDF viewer that links each answer to its paragraph, even on scans.</li>
+            <li>Fixed large documents that stalled in processing. Split them into one job per page, saved each page’s status in PostgreSQL and <a href="/work/promptforge#when-big-documents-stalled">retried only the pages that failed</a>.</li>
+            <li>Replaced search-based prompting with whole-document prompts once the model allowed it, then used vector search and a second model to check the answers.</li>
+            <li>Mentored two engineers on the five-person PromptForge team.</li>
             <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. The team cut processing time per loan facility from about 218 to 37 minutes. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
             <li>Built a pipeline that converts Figma designs into code using Salt components.</li>
           </ul>
@@ -51,8 +53,8 @@ export default function CV() {
       </section>
       <section aria-labelledby="cv-skills">
         <h2 id="cv-skills">Selected engineering work</h2>
-        <p><a href="/playground#method">Interface evaluation playground</a> · Built a test that removes required controls from sample interfaces. All 13 incomplete variants passed six design system rules. Task checks caught every omission in the prepared set.</p>
-        <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
+        <p><a href="/playground#method">Interface evaluation playground</a> · Built a test that removes required controls from sample interfaces. All 13 incomplete versions passed six design system rules. Task checks caught every missing control.</p>
+        <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, PostgreSQL, vector search, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
       </section>
       <section aria-labelledby="sap">
         <h2 id="sap">SAP Labs India</h2>

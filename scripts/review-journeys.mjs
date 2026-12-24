@@ -132,6 +132,13 @@ try {
     await page.getByText('Retry page 6').click();
     assert.match(await page.locator('.wb-fields').innerText(), /Corrected/);
 
+    const prompts = page.locator('.gt');
+    assert.match(await prompts.getByRole('status').innerText(), /5 of 8 right/);
+    await prompts.getByRole('radio', { name: 'Version 2' }).check();
+    assert.match(await prompts.getByRole('status').innerText(), /6 of 8 right, up from 5[\s\S]*broke start date and renewal notice/);
+    await prompts.getByRole('checkbox').uncheck();
+    assert.match(await prompts.getByRole('status').innerText(), /5 of 6 right, up from 3/);
+
     await visit('/playground');
     const form = page.locator('.trial').first();
     for (const checkbox of await form.getByRole('checkbox').all()) await checkbox.check();

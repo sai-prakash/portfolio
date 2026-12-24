@@ -13,6 +13,7 @@ const map = {
   'price-chart': dynamic(() => import('../case/PriceChart')),
   'tyre-search': dynamic(() => import('../case/TyreSearch')),
   'theme-release': dynamic(() => import('../case/ThemeRelease')),
+  'prompt-test': dynamic(() => import('../case/PromptTest')),
   'screen-check': dynamic(() => import('../case/ScreenCheck')),
   'payment-lab': dynamic(() => import('./PaymentLab')),
   'checks-compare': dynamic(() => import('./ChecksCompare')),
