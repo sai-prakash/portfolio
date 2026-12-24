@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow one answer</title>
+<meta name="claude:search" content="An interactive prototype of a document evidence viewer. A person asks a question of a made-up 24-page supply agreement, sees matching paragraphs light up across every page, zooms from the whole document to one sentence, drags a yellow marker to the paragraph that answers it, and keeps the checked answer as a test. Calm black, white and yellow, like a zoomable map of a contract.">
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#eceef1,#15171b);--card:light-dark(#fff,#1f2228);--ink:light-dark(#17191e,#f2f3f5);--ink2:light-dark(#5a5f68,#a8adb7);--line:light-dark(#d9dce1,#383d46);--mark:#ffd84d;--sheet:#fff;--sink:#17191e;--bar:#dfe2e6;--bad:light-dark(#b3261e,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.45 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+</head><body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#map{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+.pg{position:absolute;width:300px;height:480px;background:var(--sheet);color:var(--sink);padding:20px 20px 0;transition:opacity .3s}
+.pg h2{margin:0 0 9px;font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.pg[data-s=wait]{opacity:.35}.pg[data-s=wait]>*{visibility:hidden}
+.pg[data-s=fail]{outline:4px dashed var(--bad)}.pg[data-s=fail]>*{visibility:hidden}
+.pg p{position:relative;margin:0 -6px 5px;padding:2px 6px;font-size:13px;line-height:18px;border-radius:3px;background:color-mix(in srgb,var(--mark) calc(var(--h,0)*100%),transparent);transition:background .35s}
+.far .pg p{color:transparent;background:linear-gradient(color-mix(in srgb,var(--mark) calc(var(--h,0)*130%),var(--bar)) 0 0) 0 50%/100% calc(100% - 7px) no-repeat}
+.far .pg h2{visibility:hidden}
+.pg p i{display:none;position:absolute;right:4px;top:-9px;font:500 10px/14px 'Hanken Grotesk',sans-serif;background:var(--sink);color:#fff;padding:0 5px;border-radius:2px}
+.xray .pg p{box-shadow:inset 0 0 0 1px #17191e55}.xray:not(.far) .pg p i{display:block}
+.pg p[data-on]{box-shadow:0 0 0 2px var(--sink)}
+#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#line path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}
+#mk{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px;border:0;background:none;padding:0;cursor:grab;touch-action:none;border-radius:50%}
+#mk::before{content:'';position:absolute;inset:11px;border-radius:50%;background:var(--mark);border:3px solid var(--sink);box-shadow:0 0 0 2px #fff,0 3px 10px #0005;transition:transform .15s}
+#mk.drag::before,#mk:hover::before{transform:scale(1.25)}
+#top{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:start;gap:10px;pointer-events:none}
+#top>*{pointer-events:auto}
+#top h1{margin:0;font-size:15px;font-weight:600;background:var(--card);padding:5px 12px;border-radius:6px;line-height:17px;box-shadow:0 0 0 1px var(--line)}
+#top h1 small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.tools{display:flex;gap:5px;flex:none}
+.tools button{min-width:44px;height:44px;border:0;border-radius:6px;background:var(--card);cursor:pointer;padding:0 9px;font-weight:600;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#read{position:absolute;left:14px;bottom:12px;margin:0;background:var(--ink);color:var(--card);font-size:14px;padding:6px 10px;border-radius:4px;max-width:calc(100% - 28px)}
+</style>
+<div id="app">
+<div id="map" role="group" aria-label="The agreement, 24 pages. Drag to move, pinch or scroll to zoom.">
+  <div id="world"></div>
+  <svg id="line" aria-hidden="true"><path/></svg>
+  <button id="mk" type="button" aria-describedby="keys"></button>
+  <div id="top"><h1>Follow one answer<small>Made-up document</small></h1>
+    <div class="tools"><button id="xr" type="button" aria-pressed="false">X-ray</button><button id="fit" type="button" aria-label="See all pages">All</button><button id="in" type="button" aria-label="Zoom in">+</button></div></div>
+  <p id="read" hidden></p>
+</div>
+<style>
+#panel{background:var(--card);border-top:1px solid var(--line);padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:auto}#panel>*{flex:none}
+#ask{display:grid;gap:8px}
+#ask label{font-weight:600}
+#q{width:100%;height:46px;border:1.5px solid var(--ink2);border-radius:6px;background:transparent;padding:0 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+#ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:end}
+#ans b{font-size:clamp(28px,5vw,40px);font-weight:500;line-height:1.05;letter-spacing:-.02em}
+#ans span{color:var(--ink2);text-align:right}
+#say{margin:0;min-height:4.2em;line-height:1.4}
+.act{display:grid;grid-template-columns:1.4fr 1.1fr 1.1fr;gap:6px}
+.act button{height:46px;padding:0 6px;border-radius:6px;border:1.5px solid var(--ink2);background:none;font-weight:600;cursor:pointer}
+.act #keep{background:var(--ink);border-color:var(--ink);color:var(--card)}
+#test{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+#test h2{margin:0;font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+#test ul{list-style:none;margin:0;padding:0}
+#test li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0;border-top:1px solid var(--line)}
+#test li s{color:var(--ink2);margin-right:.4em}#test li em{font-style:normal;font-weight:600}#test li em[data-bad]{color:var(--bad)}
+#rank{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#rank legend{padding:0 0 6px;font-weight:600}
+#rank label{display:flex;gap:8px;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;line-height:1.25}
+#rank label:has(:checked){border-color:var(--ink);font-weight:600}
+#rank input{accent-color:var(--ink);width:18px;height:18px;margin:0;flex:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:860px){#app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}#panel{border-top:0;border-left:1px solid var(--line);max-height:none;padding:24px;gap:20px}.chips{flex-wrap:wrap}}
+</style>
+<section id="panel" aria-label="Question and answer">
+  <div id="ask"><label for="q">Ask the agreement</label><input id="q" type="text" autocomplete="off" value="When is payment due?"><div class="chips" id="chips"></div></div>
+  <div id="ans"><b id="val"></b><span id="src"></span></div>
+  <p id="say" role="status"></p>
+  <div class="act"><button id="keep" type="button">That’s it</button><button id="none" type="button">Not stated</button><button id="next" type="button">Next</button></div>
+  <div id="test" hidden><h2><span>Your test</span><span id="score"></span></h2><ul id="kept"></ul><fieldset id="rank"><legend>How should it look for an answer?</legend>
+    <label><input type="radio" name="r" value="a" checked>Count every word</label><label><input type="radio" name="r" value="b">Count each word once</label></fieldset></div>
+  <p class="vh" id="keys">Drag to another paragraph, or use the arrow keys. Up and down move by paragraph, left and right by page. Enter keeps the answer.</p>
+</section>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- The document: 24 pages, the same every time ---------- */
+let seed=11;const rnd=n=>(seed=(seed*1664525+1013904223)>>>0)%n;
+const SEC=['Parties','Definitions','Supply of goods','Payment','Prices','Delivery','Risk and title','Quality','Records','Audit','Insurance','Liability','Confidentiality','Data protection','Staff','Subcontractors','Changes','Force majeure','Term','Ending the agreement','Disputes','Notices','Governing law','Schedule A'];
+const GEN=[()=>`The supplier tells the buyer within ${2+rnd(9)} days if stock runs low.`,()=>`Each party names one person to manage this agreement.`,()=>`The buyer checks goods within ${3+rnd(12)} days of arrival.`,()=>`Pallets remain the property of the supplier until returned.`,()=>`A party may ask for a review meeting every ${2+rnd(5)} months.`,()=>`Goods are stored between ${2+rnd(4)} and ${8+rnd(6)} degrees.`,()=>`The supplier trains its drivers in safe unloading.`,()=>`Orders below ${10+rnd(40)} units carry a small order charge.`,()=>`The buyer gives access to the site during working hours.`,()=>`Labels show the batch, the date and the country of origin.`,()=>`Neither party may use the other’s name in advertising.`,()=>`Samples are kept for ${6+rnd(18)} months after the last delivery.`,()=>`The parties share forecasts for the next ${2+rnd(4)} quarters.`,()=>`Any extra cost is agreed in writing before work starts.`];
+const KEY={4:['The supplier sends one invoice for each delivery.','Payment falls due within 30 days of receipt of a valid invoice.','The buyer may hold back a disputed amount and must say why.'],5:['Prices are fixed for the first 12 months.'],9:['When a payment to a carrier is due, the supplier keeps the payment record for 60 days.','Delivery records are kept for 6 years.'],12:['Neither party’s liability is more than €2,000,000 in any contract year.','The limit has no effect on losses caused by fraud.'],19:['This agreement runs for 2 years from the start date.'],20:['Either party may end this agreement by giving 90 days written notice.','A party may end it at once if the other becomes insolvent.'],23:['This agreement is governed by the laws of England and Wales.']};
+const P=[],PAGES=SEC.map((t,i)=>{const n=i+1,body=[...(KEY[n]||[])];while(body.length<8)body.splice(rnd(body.length+1),0,GEN[rnd(GEN.length)]());return{n,t,ids:body.map((x,j)=>{P.push({id:`p${n}.${j+1}`,page:n,k:j+1,text:x});return P.length-1})}});
+/* ---------- Two real ways to rank every paragraph ---------- */
+const STOP=new Set('a an the is are be to of in on for and or by at it this that when what who how does do can may must if with from'.split(' '));
+const tok=s=>(s.toLowerCase().match(/[a-z]+|\d+/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.replace(/(ies)$/,'y').replace(/(ing|ed|s)$/,''));
+const T=P.map(p=>tok(p.text)),DF={};T.forEach(t=>new Set(t).forEach(w=>DF[w]=(DF[w]||0)+1));
+function rank(q,how){const w=[...new Set(tok(q))],s=T.map(t=>{let v=0;for(const x of w){const c=t.filter(y=>y===x).length;if(c)v+=Math.log(1+P.length/DF[x])*(how==='a'?c:1)}return how==='a'?v:v/Math.sqrt(t.length)});const m=Math.max(...s);return{s:s.map(v=>m?v/m:0),order:s.map((v,i)=>i).filter(i=>s[i]>0).sort((a,b)=>s[b]-s[a]||a-b)}}
+const value=t=>(t.match(/€[\d,]+|\d+ (?:days|months|years)|laws of [A-Z]\w+(?: and [A-Z]\w+)?/)||['Nothing here'])[0].replace('laws of ','');
+/* ---------- State ---------- */
+let cam={x:0,y:0,k:.2},goal=null,at=0,first=0,how='a',res,ms=0,kept=[],ready=false,cols=6,free=false,wide=true;
+const map=$('#map'),world=$('#world'),mk=$('#mk'),W=300,H=480,G=44;
+world.innerHTML=PAGES.map(p=>`<article class="pg" data-n="${p.n}" data-s="wait"><h2><span>${p.t}</span><span>${p.n}</span></h2>${p.ids.map(i=>`<p data-i="${i}">${P[i].text}<i></i></p>`).join('')}</article>`).join('');
+const pgs=[...world.children],ps=[...world.querySelectorAll('p')];
+function place(){const r=map.getBoundingClientRect();cols=[3,4,6,8].reduce((b,c)=>{const k=Math.min(r.width/(c*(W+G)),(r.height-60)/(Math.ceil(24/c)*(H+G)));return k>b.k?{c,k}:b},{k:0}).c;pgs.forEach((e,i)=>{e.style.left=(i%cols)*(W+G)+'px';e.style.top=Math.floor(i/cols)*(H+G)+'px'})}
+const box=i=>{const e=ps[i],g=e.parentElement;return{x:g.offsetLeft+e.offsetLeft,y:g.offsetTop+e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,g}};
+/* ---------- Camera ---------- */
+function all(){const r=map.getBoundingClientRect(),w=cols*(W+G)-G,h=Math.ceil(24/cols)*(H+G)-G,k=Math.min((r.width-28)/w,(r.height-90)/h);return{k,x:(r.width-w*k)/2,y:72+(r.height-86-h*k)/2}}
+function near(i){const r=map.getBoundingClientRect(),b=box(i),k=Math.min(1.9,(r.width-32)/W);return{k,x:(r.width-W*k)/2-b.g.offsetLeft*k,y:r.height*.52-(b.y+b.h/2)*k}}
+function go(c){wide=c.k<.62;goal=c;if(still){cam={...c};goal=null;paint()}else tick()}
+let raf=0,last=0,fps=60;
+function tick(){cancelAnimationFrame(raf);raf=requestAnimationFrame(t=>{const dt=Math.min(40,t-last||16);last=t;fps=fps*.9+1000/dt*.1;if(!goal)return;const e=1-Math.exp(-dt/110),r=map.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;
+ const wx=(cx-cam.x)/cam.k,wy=(cy-cam.y)/cam.k,gx=(cx-goal.x)/goal.k,gy=(cy-goal.y)/goal.k,k=cam.k*Math.pow(goal.k/cam.k,e),f=Math.abs(goal.k-cam.k)<1e-4?e:(1/k-1/cam.k)/(1/goal.k-1/cam.k),nx=wx+(gx-wx)*Math.max(e,Math.min(1,f)),ny=wy+(gy-wy)*Math.max(e,Math.min(1,f));
+ cam={k,x:cx-nx*k,y:cy-ny*k};if(Math.abs(k/goal.k-1)<.002&&Math.hypot(cam.x-goal.x,cam.y-goal.y)<.5){cam=goal;goal=null}paint();if(goal)tick()})}
+function zoom(f,px,py){const r=map.getBoundingClientRect();px??=r.width/2;py??=r.height/2;const lo=all().k*.8,k=Math.max(lo,Math.min(3,cam.k*f));goal=null;cam={k,x:px-(px-cam.x)*k/cam.k,y:py-(py-cam.y)*k/cam.k};paint()}
+/* ---------- Drawing ---------- */
+let hand=null;
+function paint(){world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;map.classList.toggle('far',cam.k<.62);
+ const show=ready&&res.order.length&&at>=0;mk.hidden=!show;$('#line').style.display=show?'':'none';if(show){const b=box(at),r=map.getBoundingClientRect(),x=hand?hand.x:Math.min(r.width-24,cam.x+(b.x+b.w)*cam.k+8),y=hand?hand.y:cam.y+(b.y+b.h/2)*cam.k;mk.style.transform=`translate(${x}px,${y}px)`;
+  const a=$('#ans').getBoundingClientRect(),wide=innerWidth>=860,tx=wide?r.width:Math.min(r.width-30,x),ty=wide?Math.min(r.height-20,a.top-r.top+20):r.height;$('#line path').setAttribute('d',wide?`M${x} ${y}C${x+(tx-x)*.5} ${y} ${x+(tx-x)*.5} ${ty} ${tx} ${ty}`:`M${x} ${y}C${x} ${y+(ty-y)*.5} ${tx} ${y+(ty-y)*.5} ${tx} ${ty}`)}
+ if(map.classList.contains('xray'))$('#read').textContent=`Ranked ${P.length} paragraphs in ${ms.toFixed(2)} ms. Zoom ${cam.k.toFixed(2)}×${still?'':`, ${Math.min(120,Math.round(fps))} frames a second`}.`}
+function answer(){const none=!res.order.length||at<0;$('#val').textContent=!ready?'Reading…':none?'Not stated':value(P[at].text);$('#src').textContent=none||!ready?'':`Page ${P[at].page}, paragraph ${P[at].k}`;ps.forEach((e,i)=>e.toggleAttribute('data-on',i===at&&!none));mk.setAttribute('aria-label',none?'No paragraph chosen':`Evidence marker on page ${P[at].page}: ${P[at].text}`);['keep','next'].forEach(i=>$('#'+i).disabled=!ready||!res.order.length)}
+const say=t=>$('#say').textContent=t;
+function ask(fly=true){const t=performance.now();for(let i=0;i<20;i++)res=rank($('#q').value,how);ms=(performance.now()-t)/20;ps.forEach((e,i)=>{const s=res.s[i];e.style.setProperty('--h',s>.25?(s**1.6).toFixed(3):0);e.lastChild.textContent=`${P[i].id}  ${s.toFixed(2)}`});at=first=res.order[0]??-1;answer();
+ document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===$('#q').value));
+ say(res.order.length?'Yellow is where the words match. Is this the answer? If not, drag the marker to a better paragraph.':'No paragraph uses these words. That is an answer too: press Not stated.');
+ if(fly&&ready){go(all());clearTimeout(ask.t);if(at>=0)ask.t=setTimeout(()=>{if(!free)go(near(at))},still?0:1100)}else paint()}
+function move(i,fly=true){if(i<0||i>=P.length)return;at=i;answer();const same=i===first;say(same?'This is where it looked first.':`“${P[i].text}”`);if(fly)go(near(i));else paint()}
+/* ---------- What the person keeps becomes a test ---------- */
+function keep(id){const q=$('#q').value.trim();if(!q)return;kept=[...kept.filter(k=>k.q!==q),{q,right:id,said:first}];say(id===first?'Kept. It found the right place by itself.':id<0?'Kept as “not stated”. Next time, any answer here counts as invented.':`Kept both. It said ${value(P[first].text)}, you said ${value(P[id].text)}. Now change how it looks, below.`);list();$('#test').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}
+function list(){$('#test').hidden=!kept.length;let ok=0;const ul=$('#kept');ul.replaceChildren(...kept.map(k=>{const top=rank(k.q,how).order[0]??-1,good=top===k.right;ok+=good;const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('em'),c=document.createElement('span');a.textContent=k.q;b.textContent=good?'Right':'Wrong';b.toggleAttribute('data-bad',!good);if(!good){const s=document.createElement('s');s.textContent=top<0?'Not stated':value(P[top].text);c.append(s)}c.append(k.right<0?'Not stated':value(P[k.right].text));li.append(a,b,c);return li}));$('#score').textContent=`${ok} of ${kept.length} right`}
+/* ---------- Reading: three workers, one job per page ---------- */
+function readAll(){const jobs=PAGES.map(p=>p.n-1),tried={};let left=24;const done=()=>{ready=true;ask()};if(still){pgs.forEach(e=>e.dataset.s='done');return done()}
+ const work=()=>{const j=jobs.shift();if(j===undefined)return;setTimeout(()=>{if(j===16&&!tried[j]){tried[j]=1;pgs[j].dataset.s='fail';jobs.push(j)}else{pgs[j].dataset.s='done';if(!--left)setTimeout(done,250)}work()},45+rnd(110))};say('24 pages, one job per page. If one fails, only that page is tried again.');for(let i=0;i<3;i++)work()}
+/* ---------- Input ---------- */
+$('#chips').replaceChildren(...['When is payment due?','How large is the liability?','Who can end the agreement?','Which laws govern this?','Is there a late payment fee?'].map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('#q').value=t;free=false;ask()};return b}));
+let wait;$('#q').addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{free=false;ask()},220)});
+document.querySelectorAll('[name=r]').forEach(r=>r.onchange=()=>{how=r.value;free=false;ask();list();if(kept.length)say('Same questions, new way of looking. Your test shows whether it got better.')});
+$('#keep').onclick=()=>keep(at);$('#none').onclick=()=>keep(-1);$('#next').onclick=()=>{const o=res.order,i=o.indexOf(at);move(o[(i+1)%Math.min(o.length,6)])};
+$('#fit').onclick=()=>{free=true;go(all())};$('#in').onclick=()=>{free=true;zoom(1.5)};
+$('#xr').onclick=e=>{const on=map.classList.toggle('xray');e.target.setAttribute('aria-pressed',on);$('#read').hidden=!on;paint()};
+const under=(x,y)=>{let b=-1,d=1e9;ps.forEach((e,i)=>{const r=e.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(q<d){d=q;b=i}});return b};
+const pts=new Map();let grab=0;
+map.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;map.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);goal=null;free=true;map.classList.add('pan');grab=0});
+map.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const r=map.getBoundingClientRect(),was=[...pts.values()].map(v=>[...v]);pts.set(e.pointerId,[e.clientX,e.clientY]);const now=[...pts.values()];if(now.length>1){const d=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoom(d(now)/(d(was)||1),(now[0][0]+now[1][0])/2-r.left,(now[0][1]+now[1][1])/2-r.top)}else{const dx=e.clientX-p[0],dy=e.clientY-p[1];grab+=Math.abs(dx)+Math.abs(dy);cam.x+=dx;cam.y+=dy;paint()}});
+const lift=e=>{if(!pts.delete(e.pointerId))return;if(!pts.size)map.classList.remove('pan');if(e.type==='pointerup'&&grab<6&&ready){const i=under(e.clientX,e.clientY);if(i>=0&&res.order.length)move(i)}};
+map.addEventListener('pointerup',lift);map.addEventListener('pointercancel',lift);
+map.addEventListener('wheel',e=>{e.preventDefault();free=true;const r=map.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+mk.addEventListener('pointerdown',e=>{mk.setPointerCapture(e.pointerId);mk.classList.add('drag');free=true;goal=null;hand={};mk.onpointermove(e)});
+mk.onpointermove=e=>{if(!hand)return;const r=map.getBoundingClientRect();hand={x:e.clientX-r.left,y:e.clientY-r.top};const i=under(e.clientX-18,e.clientY);if(i!==at)move(i,false);else paint()};
+const drop=()=>{if(!hand)return;hand=null;mk.classList.remove('drag');cam.k<.62?go(near(at)):paint()};mk.addEventListener('pointerup',drop);mk.addEventListener('pointercancel',drop);
+mk.addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowDown:1,ArrowLeft:-8,ArrowRight:8}[e.key];if(d){e.preventDefault();move(Math.max(0,Math.min(P.length-1,at+d)))}else if(e.key==='Enter'){e.preventDefault();keep(at)}});
+const size=new ResizeObserver(()=>{place();goal=null;if(wide||at<0)cam=all();else if(!free)cam=near(at);paint()});
+res=rank($('#q').value,how);place();cam=all();size.observe(map);answer();at=res.order[0];
+const start=d=>{if(d?.kept)kept=d.kept;if(d?.q)$('#q').value=d.q;list();readAll()};window.claude?.hot?.snapshot(()=>({kept,q:$('#q').value}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
