@@ -42,7 +42,7 @@ export default function CV() {
           <h3>Software Engineer III <span>Design &amp; AI Engineering · Jan 2023–2026</span></h3>
           <ul>
             <li>Designed and built <a href="/work/promptforge">PromptForge</a>, where reviewers check extracted values against the source passage. Processing fell from 90 minutes to 20 per document. Mentored two engineers on the five-person team. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
-            <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. A recurring task fell from 218 minutes to 37. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
+            <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. Processing one loan facility fell from 218 minutes to 37. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
             <li>Built a pipeline that converts Figma designs into code using Salt components.</li>
           </ul>
         </div>
@@ -56,10 +56,10 @@ export default function CV() {
         <div className="cv-job">
           <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · 2018–2022</span></h3>
           <ul>
-            <li>Redesigned the dealer portal for a major tyre manufacturer. Dealer adoption rose from 10% to 95%.</li>
+            <li>Redesigned <a href="/work/tyre-portal">the dealer portal</a> for a major tyre manufacturer after tracing slow pages to how they loaded data. At the start 2–3% of orders came through it. Acceptance reached 98% and phone orders fell below 5%.</li>
             <li>Built a code-based living style guide and design system that automated design handoff across more than 50 mobile apps. Engineering rejections fell from 40% to under 5%.</li>
-            <li>Architected a content platform (MongoDB, Express, React, Node) that gave sales teams in Asia Pacific, EMEA and North America one way to tell customer success stories.</li>
-            <li>Architected a COVID certificate validation system connected to SAP SuccessFactors and deployed in more than 50 countries. Used micro-frontends to meet an urgent deadline.</li>
+            <li>Designed <a href="/work/story-library">a platform for sharing customer stories</a> and coded its front end. Live in four weeks with two other developers, then used by presales teams in Asia Pacific, EMEA and North America.</li>
+            <li>Architected a COVID certificate validation system connected to SAP SuccessFactors and launched in India and Asia. Used micro-frontends to meet an urgent deadline.</li>
             <li>Ran workshops and built prototypes with customers across Asia Pacific and Japan.</li>
           </ul>
         </div>
@@ -67,7 +67,7 @@ export default function CV() {
           <h3>Developer Associate <span>Software Engineering · 2014–2018</span></h3>
           <ul>
             <li>Built and ran the internal platform that hosted the design system. Worked as the link between visual design and more than 12 engineering teams.</li>
-            <li>Built interfaces for SAP BusinessObjects, SAP’s analytics product.</li>
+            <li>Designed and helped code <a href="/work/theme-manager">a theme manager</a> for SAP BusinessObjects, SAP’s analytics product. A theme change went from weeks to a few days.</li>
             <li>Built working AR and VR prototypes for banking customers.</li>
           </ul>
         </div>

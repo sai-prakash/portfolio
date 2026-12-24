@@ -1,9 +1,11 @@
 /* The tests behind each example. The same list runs in CI (tests/proofs.test.mjs) and in the page,
    when a visitor presses "Run the tests". */
 import { applyFixes, lint, nearestSpace, nearestToken, SAMPLE, unread } from './lint.ts';
-import { START, VISITS, finish, setSignal, visitState, waiting } from './day.ts';
+import { START as DAY, VISITS, finish, setSignal, visitState, waiting } from './day.ts';
 import { decide } from './clause.ts';
 import { CRASH_LENGTH, CRASH_PRICE, POINTS, everyNth, lowAndHigh, lowest, makeSeries } from './series.ts';
+import { CATALOGUE, SHOWN, askForMatches, getEverything, seconds } from './tyres.ts';
+import { START, THEMES, copyNextFile, edit, filesLeft, isMixed, send, type Theme } from './theme.ts';
 import { STAGES, play, type Event } from './dispute.ts';
 import { decisionRecord, passages } from './review-example.ts';
 import { APPS, V1, V2, answer, check, migrate } from './badge-release.ts';
@@ -38,6 +40,20 @@ export const PROOFS: Record<string, Proof[]> = {
     { name: 'The points stay in the order they happened', run: () => lowAndHigh(makeSeries().prices, 1000).every((d, i, all) => !i || d.at >= all[i - 1].at) },
     { name: 'The crash is three points in 100,000', run: () => makeSeries().prices.filter((p) => p === CRASH_PRICE).length === CRASH_LENGTH && makeSeries().prices.length === POINTS },
   ],
+  'tyre-search': [
+    { name: 'Both ways put the same tyres on the screen', run: () => ['205/55', 'Heron', 'truck', '', 'Tarn 185/60 R15'].every((s) => JSON.stringify(getEverything(s).shown) === JSON.stringify(askForMatches(s).shown)) },
+    { name: 'Asking never sends a tyre the page doesn’t show', run: () => ['205/55', 'Heron', ''].every((s) => { const r = askForMatches(s); return r.rows === r.shown.length && r.rows <= SHOWN; }) },
+    { name: 'Getting everything sends the whole catalogue, whatever you type', run: () => getEverything('Heron').rows === CATALOGUE.length && getEverything('nothing').rows === CATALOGUE.length },
+    { name: 'A faster connection helps, but still carries it all', run: () => { const { bytes } = getEverything('Heron'); return seconds(bytes, 'fast') < seconds(bytes, 'slow') && seconds(bytes, 'fast') > seconds(askForMatches('Heron').bytes, 'fast'); } },
+    { name: 'A search with no match shows nothing', run: () => askForMatches('zzz').shown.length === 0 },
+  ],
+  'theme-release': [
+    { name: 'A change in Development doesn’t touch the others', run: () => edit(START, 'Plum').slice(1).every((s) => s.header === 'Slate') },
+    { name: 'Copying one file leaves a system half finished', run: () => isMixed(copyNextFile(edit(START, 'Plum'))[1]) },
+    { name: 'By hand it takes twelve copies', run: () => filesLeft(times(11, copyNextFile, edit(START, 'Plum'))) === 1 && filesLeft(times(12, copyNextFile, edit(START, 'Plum'))) === 0 },
+    { name: 'A package never leaves a system half finished', run: () => (Object.keys(THEMES) as Theme[]).every((t) => [[1], [1, 2], [3], [1, 2, 3]].every((to) => !send(edit(START, t), to).some(isMixed))) },
+    { name: 'Sending to Test and Staging leaves Production alone', run: () => send(edit(START, 'Plum'), [1, 2])[3].header === 'Slate' },
+  ],
   'screen-check': [
     { name: 'Finds one problem of each kind in the sample', run: () => lint(SAMPLE).map((f) => f.rule).filter((r, i, a) => a.indexOf(r) === i).sort().join() === 'colour,component,label,spacing' },
     { name: 'Fixing everything leaves nothing to find', run: () => lint(applyFixes(SAMPLE, lint(SAMPLE))).length === 0 },
@@ -49,11 +65,11 @@ export const PROOFS: Record<string, Proof[]> = {
     { name: 'Stays silent when the Send button is deleted. This is what it can’t see.', run: () => lint('<Heading>Send money</Heading>').length === 0 },
   ],
   'rep-day': [
-    { name: 'A visit finished with no signal waits on the phone', run: () => waiting(finish(START)) === 1 },
-    { name: 'Getting a signal sends everything that was waiting', run: () => waiting(setSignal(times(2, finish, START), true)) === 0 },
-    { name: 'Losing the signal doesn’t undo what was sent', run: () => setSignal(finish(setSignal(START, true)), false).sent === 1 },
-    { name: 'The day can’t run past its last visit', run: () => times(9, finish, START).done === VISITS.length },
-    { name: 'There is only ever one next visit', run: () => VISITS.filter((_, i) => visitState(finish(START), i) === 'next').length === 1 },
+    { name: 'A visit finished with no signal waits on the phone', run: () => waiting(finish(DAY)) === 1 },
+    { name: 'Getting a signal sends everything that was waiting', run: () => waiting(setSignal(times(2, finish, DAY), true)) === 0 },
+    { name: 'Losing the signal doesn’t undo what was sent', run: () => setSignal(finish(setSignal(DAY, true)), false).sent === 1 },
+    { name: 'The day can’t run past its last visit', run: () => times(9, finish, DAY).done === VISITS.length },
+    { name: 'There is only ever one next visit', run: () => VISITS.filter((_, i) => visitState(finish(DAY), i) === 'next').length === 1 },
   ],
   'clause-trail': [
     { name: 'The later amendment wins', run: () => decide({ base: true, a1: true, a2: true }).answer?.value === '10 business days' },

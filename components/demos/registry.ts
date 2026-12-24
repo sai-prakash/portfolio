@@ -8,6 +8,8 @@ export const DEMOS = {
   'badge-release': { label: 'Release a breaking change to a component', source: 'lib/badge-release.ts', show: ['check', 'migrate'] },
   'delivery': { label: 'Settle a disputed delivery from five phones', source: 'lib/dispute.ts', show: ['play'], also: ['STAGES'] },
   'price-chart': { label: 'Draw 100,000 prices without hiding a crash', source: 'lib/series.ts', show: ['everyNth', 'lowAndHigh'] },
+  'tyre-search': { label: 'Find a tyre without fetching them all', source: 'lib/tyres.ts', show: ['getEverything', 'askForMatches'] },
+  'theme-release': { label: 'Move a theme through four systems', source: 'lib/theme.ts', show: ['edit', 'copyNextFile', 'send'] },
   'screen-check': { label: 'Check a sample screen', source: 'lib/lint.ts', show: ['lint', 'applyFixes'] },
   'checks-compare': { label: 'Same prompt, two agents (checks)' },
   'payment-lab': { label: 'Compare system checks with task requirements' },

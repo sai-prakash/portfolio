@@ -1,0 +1,55 @@
+---
+title: Theme manager
+headline: Changing a theme took weeks. It went down to days.
+summary: A theme manager for SAP’s reporting tool
+description: Companies using SAP BusinessObjects had to copy their theme files between four systems by hand. I designed a theme manager, and coded part of it, so they could edit, preview and send a theme from one place.
+org: SAP Labs India
+role: Designed it and coded part of it
+period: 'Between 2014 and 2018'
+team: ''
+state: shipped
+metric: ''
+metricLabel: ''
+result: From weeks to a few days for a theme change
+hero: theme-release
+heroCaption: Development has a new colour. Move it to the other three systems by copying files, then try it as one package. The screens are made up for this site.
+order: 5
+status: published
+track: design-engineering
+---
+
+## The problem was the copying
+
+Large companies want their reporting tool to carry their own colours. Some of them had around a million users, so nobody edits the live system directly. A change goes through four systems, from development to production.
+
+I heard about this in user interviews. Getting the theme from one system to the next meant copying files by hand, and that was where things went wrong.
+
+I asked the product owner for time to look into it, and did some quick research with customers to narrow the problem down.
+
+## What I made
+
+<Decision title="Move the theme as one package" instead="Copying its files one at a time." cost="You can’t send one small fix alone. The whole theme moves each time.">
+
+I worked with the developers on how a theme could be downloaded and uploaded as a single zip file. A system then gets all of a theme or none of it.
+
+<CodeFrom file="lib/theme.ts" name="send" caption="The same idea in the example, where a system’s files are replaced together. From" />
+
+</Decision>
+
+<Decision title="Show the change before it leaves" instead="Sending it to a test system to see how it looks." cost="A preview is not the real thing. Someone still has to look at it in the test system.">
+
+People could change each part of the interface and see the result beside it. When they were happy, one click sent it to test and staging.
+
+</Decision>
+
+## What the example leaves out
+
+It moves four files between four pretend systems in your browser. A real one also has to answer three questions: who is allowed to send, what happens when a system can’t be reached, and how to go back to the last theme.
+
+## What changed
+
+A theme change went from weeks to a few days.
+
+## What I took with me
+
+A theme is a release. It needs a version, a check and a safe way to move. I use the same thinking when a [design system component changes](/work/design-systems-for-agents#release).

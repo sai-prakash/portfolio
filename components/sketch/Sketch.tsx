@@ -37,6 +37,33 @@ const ART: Record<string, { label: string; draw: ReactNode; view?: string }> = {
       <path className="sk-line" d="M40 186H300" /><circle className="sk-dot" cx="80" cy="186" r="4.5" /><circle className="sk-dot" cx="125" cy="186" r="4.5" /><circle className="sk-dot" cx="170" cy="186" r="4.5" />
     </>,
   },
+  tyres: {
+    label: 'A long list of tyres with a dashed line to the one row that was needed',
+    draw: <>
+      <path className="sk-text" d={words(26, Array.from({ length: 12 }, (_, i) => [34 + i * 16, 60 + ((i * 29) % 46)]))} />
+      <path className="sk-mark" d="M20 106h118v24H20z" /><path className="sk-text dark" d={words(28, [[118, 84]])} />
+      <path className="sk-trace" d="M142 118c34 0 30-8 62-8" /><circle className="sk-dot" cx="208" cy="110" r="4.5" />
+      <path className="sk-line" d={box(214, 74, 98, 72)} /><path className="sk-text dark" d={words(228, [[100, 66], [120, 44]])} />
+    </>,
+  },
+  themes: {
+    label: 'One theme moving through four systems in a row',
+    draw: <>
+      {[24, 98, 172, 246].map((x) => <path key={x} className="sk-line" d={box(x, 70, 62, 84)} />)}
+      <path className="sk-mark" d="M24 70h62v20H24zM98 70h62v20H98zM172 70h62v20h-62zM246 70h62v20h-62z" />
+      <path className="sk-text" d={[24, 98, 172, 246].map((x) => words(x + 10, [[108, 40], [124, 28]])).join('')} />
+      <path className="sk-trace" d="M55 166c0 34 222 34 222 0" /><circle className="sk-dot" cx="55" cy="164" r="4.5" /><circle className="sk-dot" cx="277" cy="164" r="4.5" />
+    </>,
+  },
+  library: {
+    label: 'A wall of story cards with matching tags, two of them found by the same tag',
+    draw: <>
+      {[[26, 30], [128, 30], [230, 30], [26, 126], [128, 126], [230, 126]].map(([x, y]) => <path key={`${x}${y}`} className="sk-line" d={box(x, y, 84, 80)} />)}
+      <path className="sk-text" d={[[26, 30], [128, 30], [230, 30], [26, 126], [128, 126], [230, 126]].map(([x, y]) => words(x + 12, [[y + 20, 56], [y + 36, 42]])).join('')} />
+      <path className="sk-soft" d="M38 84h34v14H38zM242 84h34v14h-34zM140 180h34v14h-34zM242 180h34v14h-34z" />
+      <path className="sk-mark" d="M140 84h34v14h-34zM38 180h34v14H38z" /><path className="sk-trace" d="M140 98L72 180" />
+    </>,
+  },
   prices: {
     label: 'A price line with one sudden drop, marked in yellow',
     draw: <>

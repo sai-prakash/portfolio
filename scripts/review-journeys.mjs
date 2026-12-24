@@ -74,6 +74,7 @@ try {
     assert.match(await work.locator('[data-ran]').innerText(), /add\('spacing'/);
     await press('Fix all 5');
     await press('Delete the Send button');
+    await check.getByText(/Still nothing to find/).first().waitFor();
     assert.match(await check.innerText(), /Still nothing to find[\s\S]*Nobody can send money/);
     await check.getByRole('textbox').fill('<button>Pay</button>');
     assert.match(await check.innerText(), /1 issue found/);
@@ -101,6 +102,27 @@ try {
       assert.match(await chart.getByRole('status').innerText(), /crash to 61 is on the chart/);
       await press('Move the crash');
     }
+
+    await visit('/work/tyre-portal');
+    const tyres = page.locator('.ty');
+    const slowRows = await tyres.locator('.ty-rows').innerText();
+    assert.match(await tyres.getByRole('status').innerText(), /8,000 tyres travelled/);
+    await tyres.getByRole('radio', { name: /Ask for/ }).check();
+    assert.equal(await tyres.locator('.ty-rows').innerText(), slowRows, 'The screen stays the same');
+    assert.match(await tyres.getByRole('status').innerText(), /0\.2 seconds to wait/);
+    await press('Tarn 185/60 R15');
+    assert.match(await tyres.locator('.ty-rows').innerText(), /Tarn/);
+    await tyres.getByRole('searchbox').fill('nothing here');
+    assert.match(await tyres.innerText(), /No tyre matches/);
+
+    await visit('/work/theme-manager');
+    const theme = page.locator('.th');
+    await press('Copy the next file');
+    assert.match(await theme.getByRole('status').innerText(), /Test is half finished/);
+    await theme.getByRole('radio', { name: 'Send one package' }).check();
+    await press('Send to Test and Staging');
+    await press('Send to Production');
+    assert.match(await theme.getByRole('status').innerText(), /All four systems match after 2 clicks/);
 
     await visit('/work/promptforge');
     await page.locator('.wb-pick').press('Enter');

@@ -1,0 +1,64 @@
+---
+title: Tyre ordering portal
+headline: They asked for a new look. The page needed less data.
+summary: An ordering portal that dealers stopped avoiding
+description: A tyre maker’s dealers phoned in almost every order, and I was asked to make the portal look better. The bigger problem was how it loaded its data, so we changed both.
+org: SAP Labs India
+role: Found the cause and redesigned how dealers order
+period: 'Between 2018 and 2022'
+team: ''
+state: shipped
+metric: ''
+metricLabel: ''
+result: 98% acceptance, and phone orders fell below 5%
+hero: tyre-search
+heroCaption: Search for a tyre, then change how the page finds it. The tyres on the screen stay the same and the wait doesn’t. The catalogue and the timings are made up for this site.
+order: 4
+status: published
+track: design-engineering
+---
+
+## Why dealers picked up the phone
+
+Only 2 to 3% of orders came through the portal. I visited a few dealers and watched them order.
+
+They already knew what they wanted. Most reorder the same few sizes, and which ones depends on where they are. A dealer beside a highway sells mostly bus and truck tyres. On the phone they said a model number and were done. The portal asked them to work through filters to find a tyre they could already name.
+
+## The slow part wasn’t the screen
+
+I looked at the network calls to see what the page was waiting for. No request finished in under 30 seconds, and the replies were very large. The page fetched everything first and filtered it in the browser.
+
+I took that to the customer, and they put their core team on it. They traced it further, to how the database queries were written.
+
+A new look would have left all of that in place. In the example above, both ways put the same tyres on the screen, so nobody could find this problem by looking at a design.
+
+<CodeFrom file="lib/tyres.ts" name="askForMatches" caption="The search goes to the server, and only what the screen needs comes back. Made for this site. From" />
+
+## What I changed
+
+<Decision title="Start from what they already know" instead="A longer set of filters." cost="Someone who doesn’t know the model still needs a way to browse, so the filters had to stay.">
+
+Dealers could type a model number and get suggestions. Frequent orders had their own section, and a past order could be copied and sent again. The basket, address and payment stayed on the same page.
+
+</Decision>
+
+<Decision title="Fix the data and the design together" instead="A redesign on top of the old requests." cost="It needed the customer’s own engineers, and their time.">
+
+I worked with the developers as they rewrote the filters and queries. Each one became smaller and no longer depended on the others.
+
+</Decision>
+
+## What the example leaves out
+
+- **Replies in the wrong order.** Asking on every search means more requests. An old reply can arrive after a new one, so the page has to ignore any reply that isn’t for the latest search.
+- **Time in the database.** The example only counts the time to carry the data. In the real portal, the queries were slow too.
+
+## What happened
+
+Acceptance reached 98%, and phone orders fell to between 3 and 5%. What was left came from network trouble and operational issues such as reorders.
+
+Dealers also told me that returning tyres was a struggle. I designed a way to handle returns in the same place. The customer liked it and planned it for later. I don’t know if it was built.
+
+## What I took with me
+
+When someone asks for a better-looking screen, I look at what the screen is waiting for. I did the same with [large scanned documents in PromptForge](/work/promptforge#when-big-documents-stalled).
