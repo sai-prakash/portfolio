@@ -39,17 +39,21 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const source = demo && 'source' in demo ? demo.source : '';
   const work = workFor(c.hero);
   const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
-  return (
-    <article>
-      <header className="wrap page-head">
-        <h1>{c.headline || c.title}</h1>
-        <p>{c.description}</p>
+  const earlyDemo = c.slug === 'promptforge' || c.slug === 'price-dashboard';
+  const facts = (
         <dl className="case-facts">
           {c.role && <div><dt>My part</dt><dd>{c.role}</dd></div>}
           <div><dt>Where</dt><dd>{c.org}{c.team && `, team of ${parseInt(c.team, 10)}`}</dd></div>
           <div><dt>When</dt><dd>{c.period}. {stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd></div>
           {c.result && <div className="is-result"><dt>Result</dt><dd>{c.result}</dd></div>}
         </dl>
+  );
+  return (
+    <article className={earlyDemo ? 'early-demo' : undefined}>
+      <header className="wrap page-head">
+        <h1>{c.headline || c.title}</h1>
+        <p>{c.description}</p>
+        {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'promptforge' ? '15+ projects · 90 to 20 min per document' : 'New experiment'}</p> : facts}
         {c.slug === 'promptforge' && (
           <nav aria-label="Inside PromptForge" className="pf-jumps">
             <a href="#example">Try the review</a>
@@ -63,12 +67,13 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       </header>
       {c.hero && (
         <section id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero" aria-labelledby="try">
-          <h2 id="try">Try it</h2>
+          <h2 id="try">{c.slug === 'promptforge' ? 'Is payment due in 60 days?' : c.slug === 'price-dashboard' ? 'Find the missing drop' : 'Try it'}</h2>
           <p>{c.heroCaption}</p>
           <DemoRenderer name={c.hero} work={work} />
           {source && !work && <p className="case-code"><a href={`${site.github}/portfolio/blob/${revision}/${source}`}>Read the code for this example</a></p>}
         </section>
       )}
+      {earlyDemo && <div className="wrap">{facts}</div>}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
       <div className="wrap case-body"><Mdx source={c.body} /></div>
       <div className="wrap"><nav className="case-next" aria-label="Next project">

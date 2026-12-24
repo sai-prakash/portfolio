@@ -52,11 +52,6 @@ export default function CV() {
           </ul>
         </div>
       </section>
-      <section aria-labelledby="cv-skills">
-        <h2 id="cv-skills">Selected engineering work</h2>
-        <p><a href="/playground#method">Interface evaluation playground</a> · Built a test that removes required controls from sample interfaces. All 13 incomplete versions passed six design system rules. Task checks caught every missing control.</p>
-        <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, PostgreSQL, vector search, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
-      </section>
       <section aria-labelledby="sap">
         <h2 id="sap">SAP Labs India</h2>
         <div className="cv-job">
@@ -85,6 +80,11 @@ export default function CV() {
           <h3>Front-end Developer <span>Scholar @ SAP programme · Aug 2012–2014</span></h3>
           <ul><li>Built real-time dashboards for algorithmic trading in D3.js and YUI, and tuned them to handle more than 100,000 live data points.</li></ul>
         </div>
+      </section>
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">Engineering project and tools</h2>
+        <p><a href="/playground#method">Interface evaluation playground</a> · Built a test that removes required controls from sample interfaces. All 13 prepared, incomplete versions passed six design system rules. Task checks caught every missing control.</p>
+        <p><strong>Tools</strong> · React, TypeScript, Next.js, Python, FastAPI, PostgreSQL, vector search, Figma plugins, design tokens, accessibility testing, MCP and LLM evaluation.</p>
       </section>
       <section aria-labelledby="cv-edu">
         <h2 id="cv-edu">Education and awards</h2>

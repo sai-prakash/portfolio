@@ -106,3 +106,5 @@ html { scroll-padding-top: 8rem; }
 
 /* A select cuts long text on a phone, so repeat it in full there */
 @media(max-width:600px){.pg .field .chosen {display:block}}
+
+@media print { .cv section[aria-labelledby="sap"] { break-before:page; margin-top:0; } }

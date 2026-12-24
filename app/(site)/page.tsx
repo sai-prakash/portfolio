@@ -26,10 +26,10 @@ export default function Home() {
       <header className="eng-intro">
         <p className="kicker">Sai Prakash · Staff Design Engineer</p>
         <h1>I make AI show its work.</h1>
-        <p>At JPMorgan Chase, I design and build tools that help banking teams verify AI answers and designers catch mistakes before publishing.</p>
+        <p>I build software at JPMorgan Chase that helps people check AI answers and catch design errors before release.</p>
         <div className="actions">
           <a className="btn" href="#review">Try PromptForge</a>
-          <Link href="/work/promptforge">Read the case study</Link>
+          <Link href="/work/promptforge">How I built it</Link>
           <Link href="/cv">View CV</Link>
           <span>Bengaluru · Open to the UK and Germany</span>
         </div>
@@ -39,8 +39,8 @@ export default function Home() {
         <div className="eng-feature-top">
         <div>
           <p className="kicker" id="feature-name">Featured build · PromptForge</p>
-          <h2>The right number in the wrong clause.</h2>
-          <p>I designed PromptForge and wrote most of its code. It suggests answers from long loan documents, shows the paragraph behind each one, and turns corrections into tests for the next AI system.</p>
+          <h2>Would you trust this answer?</h2>
+          <p>I designed PromptForge and wrote most of its code. Check the payment deadline against the agreement. Your correction becomes a test for the next model.</p>
           <dl className="outcomes">
             <div><dt>per document</dt><dd>90 to 20 minutes</dd></div>
             <div><dt>projects</dt><dd>15+</dd></div>
@@ -59,6 +59,7 @@ export default function Home() {
       </section>
       <section className="more-builds" aria-labelledby="selected">
         <h2 id="selected">Selected work</h2>
+        <p>For a hands-on engineering example, <Link href="/work/price-dashboard#example">find a hidden drop in 100,000 prices</Link>.</p>
         {cases.map(c => (
           <Link className="project" key={c.slug} href={`/work/${c.slug}`}>
             <div className="project-art" aria-hidden="true"><Sketch name={c.art} /></div>
