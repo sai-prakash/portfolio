@@ -60,11 +60,11 @@ Then several large documents arrived at once. They filled the memory and stalled
 
 I first tried setting the stuck documents aside and restarting them automatically. That didn’t help, because a restarted document needed just as much memory as before. We thought about allowing only two documents at a time, but that was too slow.
 
-So the team changed the size of the job.
+<Diagram name="retry" />
 
 <Decision title="Work page by page" instead="One job for each document." cost="More to keep track of. Pages can finish out of order and have to be put back together.">
 
-Each page became its own job, and we saved the status of every page. When a page failed, only that page was tried again.
+The team saved a status for each page and used it to decide which pages needed another attempt.
 
 </Decision>
 

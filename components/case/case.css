@@ -211,3 +211,16 @@
 @media (max-width: 800px) { .br { grid-template-columns: 1fr; } .br-panel { order: -1; border-left: 0; border-bottom: 1px solid var(--line); } }
 .prose .sc-asks, .sc-asks { margin: 0; padding-left: 1.1rem; }
 .sc-asks li { margin: 0 0 0.3rem; }
+
+.case-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.4rem;
+  margin-block: 2.25rem;
+  font-size: var(--fs-m);
+  line-height: 1.5;
+  break-inside: avoid;
+}
+.case-comparison > div { border-top: 1px solid var(--line); padding-top: .85rem; }
+.case-comparison svg { display: block; width: 100%; max-width: 21rem; margin: .65rem auto; }
+.case-comparison figcaption { grid-column: 1 / -1; color: var(--ink-2); margin: 0; }
