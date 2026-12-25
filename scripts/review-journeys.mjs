@@ -31,14 +31,22 @@ try {
     await page.keyboard.press('Enter');
     await home.getByText('They filled the memory and stalled.').waitFor();
     assert.ok(await home.locator('.ask-passage[data-to]').count() >= 2);
-    await press('How did it find this?');
     await press('Show the data');
     assert.match(await home.getByLabel('The messages behind this answer').innerText(), /updateComponents/);
     await home.getByRole('textbox', { name: 'Ask about my work' }).fill('Do you know Kubernetes?');
     await page.keyboard.press('Enter');
     await home.getByText(/I won’t make something up/).waitFor();
     await press('Back to the start');
-    await press('Paste a job description');
+    // Five steps explain the search, and the field acts them out.
+    await press('See how it works');
+    await home.getByRole('heading', { name: 'My site is cut into pieces' }).waitFor();
+    for (const title of ['Your question becomes search words', 'Every passage gets a score', 'The best ones win', 'Then I stop, on purpose']) {
+      await press('Next');
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), title);
+    }
+    await press('Ask your own question');
+    await press('Recruiter');
+    await press('Check your job description');
     await press('Try a made-up job');
     await home.getByText('6 of 8 with evidence').waitFor();
     assert.match(decodeURIComponent(await home.getByRole('link', { name: 'Ask me about the 2 gaps' }).getAttribute('href')), /Swift[\s\S]*German/);
@@ -46,9 +54,9 @@ try {
     await press('Recruiter');
     assert.match(await home.innerText(), /three months after an offer/);
     await press('Back to the start');
-    await press('By year');
+    await press('Year');
     await home.getByText('SAP, 2012 to 2023').waitFor();
-    await press('As a picture');
+    await press('Picture');
     await home.getByRole('link', { name: 'Draw it yourself' }).waitFor();
     await press('Another picture');
     await home.getByText('A temple on my road to school').waitFor();
@@ -60,7 +68,7 @@ try {
     await page.waitForFunction(t => document.querySelector('.field-read p').innerText !== t, first);
     await page.keyboard.press('Escape');
     await line.waitFor({ state: 'detached' });
-    await press('As a page');
+    await press('Page');
     const lesson = page.locator('.lesson');
     await lesson.getByRole('button', { name: 'A person…' }).press('Enter');
     await lesson.getByRole('button', { name: 'Let it finish' }).press('Enter');

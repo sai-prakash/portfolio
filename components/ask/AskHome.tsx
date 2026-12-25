@@ -12,10 +12,11 @@ import type { Who } from '@/lib/notice';
 import { site } from '@/lib/site';
 import Field, { type FieldApi, type Sentence } from './Field';
 import PickTime from './PickTime';
+import Steps, { EXAMPLE } from './Steps';
 import './ask.css';
 
 type Kit = { passages: Passage[]; lines: (Sentence & { of: number })[]; live: ReturnType<typeof makeLive>; answer: (q: string) => Answer; jobLines: (t: string) => string[]; sample: string };
-type View = 'rest' | 'answer' | 'job' | 'who';
+type View = 'rest' | 'answer' | 'job' | 'who' | 'steps';
 
 let kit: Promise<Kit> | null = null;
 /** The search and its pages load when someone shows interest, not before. */
@@ -26,11 +27,11 @@ const loadKit = () => kit ??= Promise.all([fetch('/search-index.json').then((r) 
   }).catch((e) => { kit = null; throw e; });
 
 const QUESTIONS: Record<Who | '', string[]> = {
-  '': ['Can you really code?', 'What went wrong?', 'Do people use what you build?'],
-  manager: ['What went wrong?', 'Do people use what you build?', 'How do you work with stakeholders?'],
-  recruiter: ['Would you move to Germany?', 'When can you start?', 'How much time did it save?'],
-  maker: ['Can you really code?', 'How do you evaluate AI?', 'What did you do with MCP?'],
-  curious: ['How did you start as a kid?', 'What went wrong?', 'Have you built anything in 3D?'],
+  '': ['Can you really code?', 'What went wrong?'],
+  manager: ['What went wrong?', 'Do people use it?'],
+  recruiter: ['When can you start?', 'How much time did it save?'],
+  maker: ['Can you really code?', 'How do you evaluate AI?'],
+  curious: ['How did you start as a kid?', 'What went wrong?'],
 };
 const WHO: { key: Who; label: string }[] = [{ key: 'manager', label: 'Hiring manager' }, { key: 'recruiter', label: 'Recruiter' }, { key: 'maker', label: 'Designer or engineer' }, { key: 'curious', label: 'Just curious' }];
 
@@ -52,8 +53,9 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
   const [heat, setHeat] = useState<Map<number, number>>(NO_HEAT);
   const [won, setWon] = useState<number[]>([]);
   const [say, setSay] = useState('');
+  const [picked, setPicked] = useState(false), [guided, setGuided] = useState(false);
   const [found, setFound] = useState<Answer | null>(null);
-  const [detail, setDetail] = useState<'' | 'how' | 'xray'>('');
+  const [detail, setDetail] = useState<'' | 'xray'>('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [job, setJob] = useState('');
@@ -69,7 +71,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     return () => { removeEventListener(WHO_EVENT, hear); tellDot({ visit: null }); };
   }, []);
 
-  const start = (next: View) => { setView(next); setMessages([]); setHeat(NO_HEAT); setWon([]); setSay(''); setFound(null); setDetail(''); setError(''); tellDot({ visit: null }); return ++run.current; };
+  const start = (next: View) => { setView(next); setGuided(false); setMessages([]); setHeat(NO_HEAT); setWon([]); setSay(''); setFound(null); setDetail(''); setError(''); tellDot({ visit: null }); return ++run.current; };
   const reset = () => { start('rest'); setQuestion(''); setAsked(''); field.current?.focus(); };
   const load = useCallback(async () => { const k = await loadKit(); setTools(k); return k; }, []);
   const loadLines = useCallback(async () => (await load()).lines, [load]);
@@ -138,6 +140,12 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
   }
 
   const choose = (w: Who) => { flushSync(() => { start('who'); setWho(w); }); tellDot({ who: w }); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); };
+  /** The walkthrough, with their own question if they asked one that matched something. */
+  async function explain(q: string) {
+    const by = found?.how === 'picked', id = start('steps'); setQuestion(q); setAsked(q); tellDot({ note: 'opened' });
+    try { await load(); } catch { if (id === run.current) setError('This didn’t load. Try again, or email me.'); return; }
+    if (id !== run.current) return; setPicked(by); flushSync(() => setGuided(true)); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }
   const gaps = shown.filter((p) => p.component === 'Need' && p.how === 'none') as Extract<Part, { component: 'Need' }>[];
   const active = view !== 'rest';
 
@@ -147,19 +155,18 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
         {intro}
         <form className="ask-field" onSubmit={(e) => { e.preventDefault(); if (question.length > 160) check(question); else ask(question); }}>
           <label className="visually-hidden" htmlFor="ask-home">Ask about my work</label>
-          <input id="ask-home" ref={field} value={question} placeholder="Ask about my work" autoComplete="off" enterKeyHint="search" onFocus={() => { load().catch(() => {}); }} onChange={(e) => type(e.target.value)}
+          <input id="ask-home" ref={field} value={question} placeholder="Ask, or paste a job description" autoComplete="off" enterKeyHint="search" onFocus={() => { load().catch(() => {}); }} onChange={(e) => type(e.target.value)}
             onPaste={(e) => { const t = e.clipboardData.getData('text'); if (t.length > 160 || /\n.+\n/.test(t)) { e.preventDefault(); check(t); } }} />
           <button type="submit">Ask</button>
         </form>
-      </div>
-
-      <Field lines={lines} starts={starts} small={active} heat={heat} won={won} say={say} api={blocksApi} load={loadLines} />
-
-      <div className="ask-start">
         <ul className="ask-links" aria-label="Questions to start with">
           {QUESTIONS[who].filter((q) => q !== asked || !active).map((q) => <li key={q}><button type="button" onPointerEnter={() => { load().catch(() => {}); }} onClick={() => ask(q)}>{q}</button></li>)}
-          <li><button type="button" onClick={() => { start('job'); setJob(''); load().catch(() => {}); }}>Paste a job description</button></li>
         </ul>
+      </div>
+
+      <Field lines={lines} starts={starts} small={active} heat={heat} won={won} say={say} api={blocksApi} load={loadLines} how={() => explain(EXAMPLE)} />
+
+      <div className="ask-start">
         <div className="ask-who" role="group" aria-labelledby="who"><span id="who">{guessed && !who ? `You came from ${from}. Are you a…` : 'I’m a…'}</span>
           {WHO.map((w) => <button key={w.key} type="button" aria-pressed={who === w.key} data-guess={guessed === w.key && !who ? '' : undefined} onClick={() => choose(w.key)}>{w.label}</button>)}
         </div>
@@ -168,6 +175,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
       {active && <div className="ask-out" ref={out}>
         <div className="ask-back"><button type="button" onClick={reset}>Back to the start</button></div>
         {error && <p role="alert">{error}</p>}
+        {view === 'steps' && guided && tools && <Steps question={asked} passages={tools.passages} lines={tools.lines} picked={picked} land={fly} show={(x) => { blocksApi.current?.order(x.order); setHeat(x.heat); setWon(x.won); }} again={reset} />}
         {view === 'who' && who && <ForWho who={who} ask={ask} paste={() => { start('job'); setJob(''); }} />}
         {view === 'job' && !job && !busy && <form className="ask-job" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('job') ?? '').trim(); if (t) check(t); }}>
           <h2><label htmlFor="job">Paste your job description</label></h2>
@@ -189,11 +197,10 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
         </div>}
         {!busy && view === 'answer' && found && <div className="ask-after">
           <div className="ask-more">
-            {found.found.max > 0 && <button type="button" aria-expanded={detail === 'how'} onClick={() => { setDetail(detail === 'how' ? '' : 'how'); tellDot({ note: 'opened' }); }}>How did it find this?</button>}
+            {found.found.max > 0 && <button type="button" onClick={() => explain(asked)}>See how it works</button>}
             <button type="button" aria-expanded={detail === 'xray'} onClick={() => { setDetail(detail === 'xray' ? '' : 'xray'); tellDot({ note: 'opened' }); }}>Show the data</button>
             <Link href="/hire#time">Talk to me about it</Link>
           </div>
-          {detail === 'how' && tools && <How answer={found} passages={tools.passages} />}
           {detail === 'xray' && <div className="ask-xray"><p>The answer arrives as this list of parts, in the shape of A2UI 0.9.1. The page decides how to draw each one, so an answer can’t run code.</p><pre tabIndex={0} aria-label="The messages behind this answer">{messages.map((m) => JSON.stringify(m)).join('\n')}</pre></div>}
         </div>}
       </div>}
@@ -209,21 +216,6 @@ function PartView({ part: p }: { part: Part }) {
   if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.block}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url} onClick={() => tellDot({ note: 'opened' })}>{p.source}</Link></cite></blockquote>;
   if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i role="img" aria-label={{ picked: 'Evidence', words: 'Word match only', none: 'Nothing on this site' }[p.how]} /><div><b>{p.need}</b><p>{p.how === 'none' ? 'Nothing on this site. Ask me.' : p.url ? <Link href={p.url}>{p.quote}</Link> : p.quote}</p></div></div>;
   return null;
-}
-
-/** The search, drawn. Each word in the question adds its own piece to a passage's bar. */
-function How({ answer, passages }: { answer: Answer; passages: Passage[] }) {
-  const { found } = answer, top = found.order.slice(0, 5);
-  const [n, setN] = useState(0);
-  const used = found.words.map((_, j) => j).filter((j) => top.some((r) => r.parts[j].value)).slice(0, 4);
-  useEffect(() => { if (n >= used.length) return; const t = setTimeout(() => setN(n + 1), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650); return () => clearTimeout(t); }, [n, used.length]);
-  return (
-    <div className="ask-how">
-      <p>Your words are compared with every passage. A rare word makes a longer piece, and the longest bar wins.</p>
-      <ol>{top.map((r) => <li key={r.i}><div aria-hidden="true">{used.map((j, k) => r.parts[j].value > 0 && <i key={j} data-n={k} style={{ width: k < n ? `${r.parts[j].value / found.max * 100}%` : 0 }}>{found.words[j]}</i>)}</div><span>{sourceOf(passages[r.i])}</span></li>)}</ol>
-      <p>{answer.how === 'picked' ? 'Matching words can miss the point. So for common questions like yours I picked the evidence by hand, and those pairs test the search every time the site is built.' : answer.how === 'none' ? 'No bar was long enough to count as an answer.' : 'The longest bars became your answer.'}</p>
-    </div>
-  );
 }
 
 function ForWho({ who, ask, paste }: { who: Who; ask: (q: string) => void; paste: () => void }) {

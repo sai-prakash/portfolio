@@ -8,17 +8,17 @@ import { DOT_HELD, tellDot } from '@/components/dot/bus';
 
 /** A very short sentence brings the one before it, so it makes sense on its own. */
 export type Sentence = { text: string; before: string; source: string; url: string };
-export type FieldApi = { rect: (i: number) => DOMRect | null; visit: (i: number) => void; read: (i: number) => void };
+export type FieldApi = { rect: (i: number) => DOMRect | null; visit: (i: number) => void; order: (o: Arrange) => void };
 /** `over` lifts the sentence clear of a finger or the dragged dot. */
 type Open = { i: number; how: 'near' | 'kept' | 'shown'; over?: boolean };
-type Props = { lines: Line[]; starts: number[]; small: boolean; heat: Map<number, number>; won: number[]; say: string; api: React.Ref<FieldApi>; load: () => Promise<Sentence[]> };
+type Props = { lines: Line[]; starts: number[]; small: boolean; heat: Map<number, number>; won: number[]; say: string; api: React.Ref<FieldApi>; load: () => Promise<Sentence[]>; how: () => void };
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Every sentence on this site as a bar. Read one, light some up by typing, or rearrange them all. */
-export default function Field({ lines, starts, small, heat, won, say, api, load }: Props) {
+export default function Field({ lines, starts, small, heat, won, say, api, load, how }: Props) {
   const slot = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), reader = useRef<HTMLDivElement>(null), spot = useRef<HTMLElement>(null);
   const engine = useRef<Engine | null>(null), texts = useRef<Sentence[] | null>(null), touched = useRef(false);
   const [, ready] = useState(0);
@@ -35,8 +35,8 @@ export default function Field({ lines, starts, small, heat, won, say, api, load 
   useImperativeHandle(api, () => ({
     rect: (i) => { const b = engine.current?.goal(i), o = slot.current?.getBoundingClientRect(); return b && o ? new DOMRect(o.left + b.x, o.top + b.y, b.w, b.h) : null; },
     visit: (i) => { const b = engine.current?.goal(i); if (!b || !spot.current) return; spot.current.style.transform = `translate(${b.x + Math.min(b.w / 2, 12)}px, ${b.y + b.h / 2}px)`; tellDot({ visit: spot.current, snap: true }); },
-    read: (i) => read(i, 'kept'),
-  }), [read]);
+    order: setOrder,
+  }), []);
 
   useEffect(() => {
     const e = engine.current = makeEngine(canvas.current!, lines), box = slot.current!, timers: ReturnType<typeof setTimeout>[] = [];
@@ -87,7 +87,7 @@ export default function Field({ lines, starts, small, heat, won, say, api, load 
 
   return (
     <div className="field" data-small={small || undefined} data-tall={order === 'time' || order === 'project' || undefined}>
-      <p className="field-say" role="status">{say || (picture ? <>{picture.say}. <Link href={picture.href}>{picture.link}</Link></> : count >= 4 ? <>You’ve read {count} of my {lines.length} sentences. <Link href="/hire#time">Hear the rest from me</Link></> : count ? `You’ve read ${count} of the ${lines.length} sentences on this site.` : `This site in ${lines.length} sentences, one bar each. Start with a yellow one.`)}</p>
+      <div className="field-top"><p className="field-say" role="status">{say || (picture ? <>{picture.say}. <Link href={picture.href}>{picture.link}</Link></> : count >= 4 ? <>You’ve read {count} of my {lines.length} sentences. <Link href="/hire#time">Hear the rest from me</Link></> : count ? `You’ve read ${count} of the ${lines.length} sentences on this site.` : `${lines.length} sentences from this site.${quiet ? ' Start with a yellow one.' : ' One bar each.'}`)}</p>{!small && <button type="button" onClick={how}>See how it works</button>}</div>
       <div className="field-slot" ref={slot} onPointerMove={point} onPointerUp={lift} onPointerLeave={() => setOpen((o) => o?.how === 'near' ? null : o)} onClick={keep}>
         <canvas ref={canvas} aria-hidden="true" />
         {labels.map((l) => <span key={l.text} className="field-label" style={{ left: l.x, top: l.y - 16, maxWidth: l.w }}>{l.text}</span>)}
@@ -98,8 +98,8 @@ export default function Field({ lines, starts, small, heat, won, say, api, load 
         </div>}
       </div>
       <div className="field-ways" role="group" aria-label="Arrange the sentences">
-        {button('page', 'As a page')}{button('time', 'By year')}{button('project', 'By project')}
-        <button type="button" aria-pressed={Boolean(picture)} onClick={() => setOrder(PICTURES[picture ? (PICTURES.indexOf(picture) + 1) % PICTURES.length : 0].kind)}>{picture ? 'Another picture' : 'As a picture'}</button>
+        {button('page', 'Page')}{button('time', 'Year')}{button('project', 'Project')}
+        <button type="button" aria-pressed={Boolean(picture)} onClick={() => setOrder(PICTURES[picture ? (PICTURES.indexOf(picture) + 1) % PICTURES.length : 0].kind)}>{picture ? 'Another picture' : 'Picture'}</button>
         <button type="button" onClick={surprise}>Surprise me</button>
       </div>
     </div>

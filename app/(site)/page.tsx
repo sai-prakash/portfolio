@@ -40,7 +40,7 @@ export default function Home() {
     <div className="wrap engineer">
       <AskHome blocks={blocks} starts={starts} groups={groups} intro={<>
         <h1>I design AI tools, and I write the code that runs them<span data-dot-home="" /></h1>
-        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase in Bengaluru. I’m open to moving to the UK or Germany.</p>
+        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the UK or Germany.</p>
       </>} />
       <section className="eng-feature" aria-labelledby="feature-name">
         <ShowWork name="review" source={readSource('lib/review-example.ts', ['decisionRecord', 'advance'])}>
