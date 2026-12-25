@@ -11,7 +11,7 @@ import DemoRenderer from '@/components/demos/DemoRenderer';
 import { workFor } from '@/components/work/source';
 import Film from '@/components/film/Film';
 import { FILMS } from '@/components/film/films';
-import PickTime from '@/components/ask/PickTime';
+import TrackLink from '@/components/TrackLink';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 
@@ -81,9 +81,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
       <div className="wrap case-body"><Mdx source={c.body} /></div>
       <section className="wrap case-talk" aria-labelledby="talk">
-        <h2 id="talk">Want to go deeper?</h2>
-        <p>I can walk you through the decisions, the code and what I would change. Pick a time.</p>
-        <PickTime />
+        <h2 id="talk">Working on something similar?</h2>
+        <div className="row" style={{ marginTop: '1.25rem' }}>
+          <TrackLink className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('A conversation about ' + c.title)}`} event="cta_email" data={{ where: c.slug }}>Email Sai</TrackLink>
+          <Link className="btn ghost" href="/hire#time">Suggest a call</Link>
+          <Link href="/cv">Read my CV</Link>
+        </div>
       </section>
       <div className="wrap"><nav className="case-next" aria-label="Next project">
         <p>Next</p>
