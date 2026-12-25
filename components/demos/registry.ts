@@ -11,7 +11,7 @@ export const DEMOS = {
   'tyre-search': { label: 'Find a tyre without fetching them all', source: 'lib/tyres.ts', show: ['getEverything', 'askForMatches'] },
   'theme-release': { label: 'Move a theme through four systems', source: 'lib/theme.ts', show: ['edit', 'copyNextFile', 'send'] },
   'prompt-test': { label: 'Score two prompts with reviewed answers', source: 'lib/golden.ts', show: ['judge', 'compare', 'onlyAnswered'] },
-  'screen-check': { label: 'Check a sample screen', source: 'lib/lint.ts', show: ['lint', 'applyFixes'] },
+  'screen-check': { label: 'Check one screen from four places', source: 'lib/lint.ts', show: ['lint', 'lintCompose', 'applyFixes'] },
   'checks-compare': { label: 'Same prompt, two agents (checks)' },
   'payment-lab': { label: 'Compare system checks with task requirements' },
   'contrast-checker': { label: 'Token contrast checker' },

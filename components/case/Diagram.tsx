@@ -11,6 +11,16 @@ const FLOWS: Record<string, { label: string; steps: Step[]; back?: string }> = {
     ],
     back: 'Differences between suggestions and decisions show what to test next.',
   },
+  compliance: {
+    label: 'What happens when something is checked',
+    steps: [
+      { t: 'Read', d: 'It reads the code or the live page. Web, iOS and Android each have their own reader.' },
+      { t: 'Rules', d: 'Fixed rules catch what can be counted, like a colour or a gap. They give the same answer every time.' },
+      { t: 'Second look', d: 'A second AI model judges what the rules can’t.', who: 'model' },
+      { t: 'Fix', d: 'A rule makes the clear changes. For the rest, an agent gets a written instruction.' },
+    ],
+    back: 'Then the check runs again.',
+  },
   liquidity: {
     label: 'Who does what',
     steps: [

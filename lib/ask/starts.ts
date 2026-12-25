@@ -7,7 +7,7 @@ export const STARTS = [
   'On the phone they said a model number and were done.',
   'I typed a few commands and the computer drew a triangle.',
   'A fast screen with last night’s numbers was more useful in front of a shop manager than a slow one with today’s.',
-  'Over 1,000 designers have used it since launch.',
+  'Over 1,000 designers have used the Figma plugin since launch.',
   'Nobody could see all of it, or whose turn it was.',
   'At first it went over my head, like a bouncer in cricket.',
 ] as const;

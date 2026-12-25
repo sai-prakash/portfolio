@@ -1,56 +1,68 @@
 ---
-title: Design system linter
-headline: What a design linter can miss
-description: I built a linter that finds where an app breaks the design system, then an evaluator that scores code written by AI. A separate experiment showed why a form can pass every check with its approval button missing.
+title: Design system compliance
+headline: One design check, from the code to the live site
+description: A design system only helps when products follow it. I built a check that finds where they don’t, gives designers and developers the same list, and helps fix it.
 org: JPMorgan Chase, Manhattan Design System
-role: Designed and built the linter and the checks
+role: Designed and built the tool and its checks
 period: '2026'
 state: shipped
 metric: 1,000+
-metricLabel: designers have used the linter since launch
+metricLabel: designers have used the Figma plugin since launch
 hero: screen-check
-heroCaption: This one is small but real. Run it, fix the screen, then try to fool it.
+heroCaption: This payment screen breaks the design system in four ways. Switch places, and the list stays the same. It’s a small public version with made-up rules.
 order: 3
 status: published
 track: design-engineering
-summary: A linter for design systems
-result: Over 1,000 designers have used it since launch. Errors in AI-built and other apps fell from 137 to 39 on average.
+summary: "Design system compliance: one check for designers, developers and AI agents"
+result: Over 1,000 designers have used the Figma plugin since launch. Errors in AI-built and other apps fell from 137 to 39 on average.
 art: linter
 ---
 
-## From a hackathon to a habit
+## Everyone had a different list
 
-The linter started as a hackathon project. You point it at an app, on screen or in code, and it shows where the design system is being broken. It won, and after the first demos teams began asking for it. Most of them had apps that had never used the system and needed somewhere to begin.
+Checking a screen was slow, manual work. A designer opened Chrome’s inspector and dug through classes and styles to find out why something looked wrong. Then the screen went back and forth with a developer. A lot depended on how well each person knew the design system, and there was no result they could both trust.
 
-I helped teams add the linter to their final check before publishing. Over 1,000 designers have used it since launch. That counts people who tried it. To measure whether the review helps, I’d track which teams return, which findings they resolve and which problems still reach users.
+<SharedList />
 
-## Then AI started writing interfaces
+Now there is one score and one list, wherever someone looks:
 
-The same checks turned out to be useful for a newer problem. AI tools write interfaces quickly, and they guess: a hard-coded colour here, a hand-made switch there. So I built an evaluator for code written by AI. Fixed rules catch what can be counted, and a second AI model judges what the rules can’t. It started with web and now covers Android and iOS code.
+- **Developers** see it as they write, through an ESLint plugin that runs on their own machine.
+- **AI coding agents** get it as a skill, so the screens they write are checked too.
+- **Designers** see it in Figma, or on top of a live site. There they can change it on the spot, or copy the issue for a developer or an agent.
 
-In the AI-built and other apps we checked, design system errors fell from 137 to 39 on average. That counts broken rules. It doesn’t say whether a screen does its job, which is the problem further down this page.
+It reads web, iOS and Android code, and it works in development, in test and in production.
 
-I sat down with one team and mapped how they took a change from development to review. We identified where problems surfaced late, then ran the evaluator on their own AI-generated code. They kept using it after that first review.
+## Two steps to find it, two ways to fix it
+
+<Diagram name="compliance" />
+
+## What changed
+
+<BeforeAfter before="137" after="39" unit="errors" label="Design system errors on average, in the AI-built and other apps we checked" />
+
+Over 1,000 designers have used the Figma plugin since launch. That counts people who tried it, not people who use it every day.
+
+The first version won an internal hackathon. After the early demos, technology and product teams asked for it, mostly to help move older apps onto the design system. One team I worked with ran it on their own AI-written code and kept using it after that first review.
 
 ## How a finding becomes a fix
 
-The example above is a small public version made for this site, with invented rules. It isn’t the code we use at work, but it shows the part that matters.
+The example above is a small public version made for this site. It isn’t the code we use at work, but it shows the part that matters.
 
-It gives every problem an exact position: where it starts, where it ends and what belongs there. A list of complaints still leaves the work to a person. A list of positions can be applied.
-
-That creates a trap. Fix the first problem and everything after it moves, so the second fix lands in the wrong place. The way out is to start at the end of the file and work backwards. A change never moves what comes before it.
+It gives every problem an exact position: where it starts, where it ends and what belongs there. That creates a trap. Fix the first problem and everything after it moves, so the second fix lands in the wrong place. The way out is to start at the end of the file and work backwards.
 
 <CodeFrom file="lib/lint.ts" name="applyFixes" caption="The whole fixer, from" />
 
-It also has clear limits. It reads simple, flat markup, and it would miss a colour built from two variables. A linter for real apps needs a proper parser.
+The Android view has its own reader but the same four rules. A test checks six screens in both kinds of code and fails if the two lists ever differ.
 
-## What happens when an action disappears?
+It has clear limits. It reads simple, flat markup, and it would miss a colour built from two variables. A tool for real apps needs a proper parser.
 
-Deleting the Send button in the example above fools the check, because it only looks at parts that exist. The same thing happens with interfaces written by AI. [The payment form in the playground](/playground) passes every system check even when both the reference field and approval button are missing. A rule asking whether every field has a label has nothing to flag when no fields exist.
+## What a perfect score can’t tell you
 
-<Screen name="scores" caption="A complete form and an incomplete one, scored by the same checks you can run in the playground. The design system can’t tell them apart." />
+Delete the Send button in the example and the score stays perfect, because the check only looks at parts that exist. Screens written by AI fail the same way. [A payment form in the playground](/playground) passes every system check with its approval button missing.
 
-## How I separated the checks
+So I ask two questions and report them separately. Does it follow the system? Can someone finish the task?
+
+## Three decisions
 
 <Decision title="Grade the output, not the model" instead="Pick the best model and trust it." cost="The checks need upkeep every time the design system changes.">
 
@@ -64,22 +76,14 @@ A tool that only reads tidy code is least useful to the teams with the most to f
 
 </Decision>
 
-<Decision title="Ask two questions, and never average them" instead="One score out of 100." cost="Someone has to write down what each task needs.">
+<Decision title="Keep the task out of the score" instead="One number that covers everything." cost="Someone has to write down what each task needs.">
 
-“Does it follow the system?” and “does it do the job?” are different questions. Pool the checks and the form passes six of eight, or 75%. Report the two scores separately and the failure is obvious. It meets zero of two task requirements.
+Pool all the checks and the broken payment form passes six of eight, or 75%. Report the task separately and the failure is obvious. It meets zero of two requirements.
 
 </Decision>
 
 ## Testing the test
 
-A checker can be wrong too, so it gets its own tests. In the public version, one test builds the payment form in all four combinations: with and without the field, with and without the button. All four must pass the system rules. Only the complete form may pass the task.
+A checker can be wrong too, so it gets its own tests. In the playground version, I removed parts from three forms in every combination. All 13 incomplete examples passed the system rules. The task checks caught every missing part in this prepared set. [Inspect the cases and the test code](/playground#method).
 
-For this site, I extended the test to a newsletter form and an account summary. All 13 incomplete examples passed the system rules. The task checks flagged every omission in this prepared set. [Inspect the cases and the test code](/playground#method).
-
-## What it still can’t see
-
-- The task check looks for a label and a component type. A button with a sensible but unexpected name can fail.
-- A button with the right name can pass and do nothing. That is why the playground asks you to press it.
-- Neither score says whether the screen is clear, calm or pleasant to use. A person still has to look.
-
-[Try it on other screens in the playground](/playground), or [read the evaluation code](https://github.com/sai-prakash/portfolio/blob/3a1e931e3fee8515822feb0867ba27e9a5746914/lib/playground.ts).
+It still has blind spots. A button with the right name can pass and do nothing. And no score says whether a screen is clear, calm or pleasant to use. A person still has to look.

@@ -7,6 +7,7 @@ import './case/case.css';
 import Decision from './case/Decision';
 import Pipeline from './case/Pipeline';
 import Diagram from './case/Diagram';
+import SharedList from './case/SharedList';
 import Sketch from './sketch/Sketch';
 import Screen from './screens/Screen';
 import CodeFrom from './work/CodeFrom';
@@ -55,6 +56,7 @@ const components = {
   Decision,
   Diagram,
   Pipeline,
+  SharedList,
   Screen,
   CodeFrom,
   Sketch: ({ name, caption }: { name: string; caption?: string }) => (

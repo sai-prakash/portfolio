@@ -43,7 +43,9 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const source = demo && 'source' in demo ? demo.source : '';
   const work = workFor(c.hero);
   const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
-  const earlyDemo = c.slug === 'promptforge' || c.slug === 'price-dashboard';
+  const check = c.slug === 'design-system-checks';
+  const earlyDemo = c.slug === 'promptforge' || c.slug === 'price-dashboard' || check;
+  const cut = c.body.indexOf('## How a finding becomes a fix');
   const facts = (
         <dl className="case-facts">
           {c.role && <div><dt>My part</dt><dd>{c.role}</dd></div>}
@@ -57,8 +59,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <header className="wrap page-head">
         <h1>{c.headline || c.title}</h1>
         <p>{c.description}</p>
-        {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'promptforge' ? '15+ projects · 90 to 20 min per document' : 'New experiment'}</p> : facts}
-        {c.slug !== 'promptforge' && c.slug in FILMS && <Film name={c.slug} />}
+        {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'promptforge' ? '15+ projects · 90 to 20 min per document' : check ? '1,000+ designers have used the Figma plugin' : 'New experiment'}</p> : facts}
+        {c.slug !== 'promptforge' && !check && c.slug in FILMS && <Film name={c.slug} />}
         {c.slug === 'promptforge' && (
           <nav aria-label="Inside PromptForge" className="pf-jumps">
             <a href="#example">Review the PDF</a>
@@ -66,11 +68,18 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
             <a href="#pf-film">Watch the film</a>
           </nav>
         )}
+        {check && (
+          <nav aria-label="Inside this case study" className="pf-jumps">
+            <a href="#what-changed">What changed</a>
+            <a href="#check-build">How I built it</a>
+            <a href="#check-film">Watch the film</a>
+          </nav>
+        )}
         {hasTries(c.art) && <Tries name={c.art} />}
       </header>
       {c.hero && (
         <section id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero" aria-labelledby="try">
-          <h2 id="try">{c.slug === 'promptforge' ? 'Check the payment term' : c.slug === 'price-dashboard' ? 'Find the missing drop' : 'Try it'}</h2>
+          <h2 id="try">{c.slug === 'promptforge' ? 'Check the payment term' : c.slug === 'price-dashboard' ? 'Find the missing drop' : check ? 'One screen, seen from four places' : 'Try it'}</h2>
           <p>{c.heroCaption}</p>
           <DemoRenderer name={c.hero} work={work} />
           {source && !work && <p className="case-code"><a href={`${site.github}/portfolio/blob/${revision}/${source}`}>Read the code for this example</a></p>}
@@ -84,6 +93,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <Mdx source={c.body.slice(0, c.body.indexOf('## What changed for the teams'))} />
         </Fold>
         <Fold id="pf-film" title="Watch the walkthrough" note="30 seconds"><Film name="promptforge" /></Fold>
+      </> : check && cut > 0 ? <>
+        <Mdx source={c.body.slice(0, cut)} />
+        <Fold id="check-build" title="How I built it" note="The fixer, what a score can’t see, three decisions and the tests">
+          <Mdx source={c.body.slice(cut)} />
+        </Fold>
+        <Fold id="check-film" title="Watch the walkthrough" note="30 seconds"><Film name={c.slug} /></Fold>
       </> : <Mdx source={c.body} />}</div>
       <section className="wrap case-talk" aria-labelledby="talk">
         <h2 id="talk">Working on something similar?</h2>

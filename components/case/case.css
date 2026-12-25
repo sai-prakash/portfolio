@@ -149,11 +149,49 @@
 .sc-code span { display: block; font-size: var(--fs-s); color: var(--ink-2); font-weight: 600; margin-bottom: 0.2rem; }
 .prose .sc-code code, .sc-code code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--kumkum-wash); color: var(--ink); padding: 0.55rem 0.7rem; border-radius: var(--r-inset); font-size: var(--fs-s); line-height: 1.5; }
 .sc-code.ok code, .prose .sc-code.ok code { background: var(--pass-wash); }
-/* One screen lives above its own source, the way they do in an editor. */
-.sc-edit { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 1rem clamp(1.1rem, 2.6vw, 1.7rem) 1.2rem; display: grid; gap: 0.5rem; }
-.sc-edit label { font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); }
-.sc-edit textarea { width: 100%; resize: vertical; font: 400 var(--fs-m)/1.6 var(--f-mono); font-variant-ligatures: none; color: var(--ink); background: var(--paper-2); border: 1px solid var(--ink-2); border-radius: var(--r-inset); padding: 0.7rem 0.8rem; }
-.sc-edit textarea:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+/* One check, four places */
+.oc-places { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.oc-places button { font: 600 var(--fs-m)/1.25 var(--f-text); min-height: 52px; padding: 0.5rem 0.6rem; color: var(--ink-2); background: var(--card); border: 0; border-bottom: 4px solid transparent; cursor: pointer; }
+.oc-places button + button { border-left: 1px solid var(--line); }
+.oc-places button:hover { color: var(--ink); background: var(--paper-2); }
+.oc-places button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--haldi); }
+.oc-places button:focus-visible { outline-offset: -3px; }
+.oc-stage { min-height: 23rem; }
+.oc-file { width: 100%; min-width: 0; display: grid; gap: 0.9rem; justify-items: start; align-content: center; }
+.oc-file p, .oc-file label { font-size: var(--fs-s); color: var(--ink-2); }
+.oc-code, .prose .oc-code { width: 100%; margin: 0; padding: 1rem 1.1rem; background: var(--sheet); color: var(--sheet-ink); border: 1px solid var(--sheet-line); border-radius: var(--r-inset); white-space: pre-wrap; overflow-wrap: anywhere; }
+.oc-code code { font: 400 var(--fs-s)/1.9 var(--f-mono); font-variant-ligatures: none; color: inherit; background: none; padding: 0; border: 0; }
+.oc-code mark { color: inherit; background: var(--sheet-mark); padding: 0.15em 0.1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.oc-code mark[data-on] { background: var(--haldi); box-shadow: 0 2px 0 var(--sheet-ink); }
+.oc-file textarea { width: 100%; resize: vertical; font: 400 var(--fs-m)/1.6 var(--f-mono); font-variant-ligatures: none; color: var(--sheet-ink); background: var(--sheet); border: 1px solid var(--sheet-ink-2); border-radius: var(--r-inset); padding: 0.7rem 0.8rem; }
+.oc-file textarea:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.oc .sc-el.hit { outline-color: var(--sheet-ink); background: var(--sheet-mark); }
+.oc .sc-pin { background: var(--haldi); color: var(--sheet-ink); border-color: var(--sheet-ink); }
+.oc .sc-pin[aria-pressed='true'] { background: var(--sheet-ink); color: var(--on-night); }
+.oc .sc-list b { background: var(--haldi); color: var(--sheet-ink); }
+.oc-gone { display: block; text-align: center; padding: 0.75rem; border: 2px dashed var(--sheet-ink-2); border-radius: var(--r-inset); color: var(--sheet-ink-2); }
+.oc-score strong { font: 600 var(--fs-2xl)/1.1 var(--f-display); font-variant-numeric: tabular-nums; margin-right: 0.15rem; }
+.oc-same { color: var(--ink-2); }
+.oc .btn.small { min-height: 44px; border-radius: var(--r-inset); font-size: var(--fs-m); }
+.oc .sc-pins { right: -24px; }
+.case-body .prose + .fold { margin-top: clamp(2.4rem, 5vw, 4rem); }
+@media (max-width: 760px) { .oc-places { grid-template-columns: repeat(2, minmax(0, 1fr)); } .oc-places button:nth-child(3) { border-left: 0; } .oc-places button:nth-child(n + 3) { border-top: 1px solid var(--line); } .oc-stage { min-height: 21rem; } }
+
+/* Two lists become one */
+.prose .sl, .sl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem clamp(2rem, 6vw, 5rem); margin: 2.6rem 0; max-width: 54rem; }
+.sl figure, .prose .sl figure { margin: 0; }
+.sl figcaption, .prose .sl figcaption { margin: 0 0 1rem; font: 500 var(--fs-h)/1.2 var(--f-display); color: var(--ink); }
+.sl svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sl-box { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+.sl-t { font: 500 var(--fs-m) var(--f-text); fill: var(--ink); text-anchor: middle; }
+.sl-say { fill: var(--ink-2); }
+.sl-row { stroke: var(--field); stroke-width: 6; stroke-linecap: round; }
+.sl-dot { fill: var(--card); stroke: var(--ink-2); stroke-width: 1.5; }
+.sl-dot.on { fill: var(--haldi); stroke: var(--ink); }
+.sl-go { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sl-one { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+.sl-on { font-weight: 600; }
+@media (max-width: 640px) { .sl, .prose .sl { grid-template-columns: 1fr; } .sl svg { max-width: 22rem; } }
 @media (max-width: 760px) { .sc { grid-template-columns: 1fr; } .sc-panel { border-left: 0; border-top: 1px solid var(--line); } }
 
 /* A sales rep's day */

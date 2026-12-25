@@ -8,7 +8,7 @@ import '@/components/case/case.css';
 export const metadata = pageMetadata(
   '/work',
   'Work: case studies in applied AI and design engineering',
-  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system linter, and a mobile app for field sales at SAP.',
+  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system compliance check, and a mobile app for field sales at SAP.',
 );
 
 const art: Record<string, string> = {
@@ -21,7 +21,7 @@ const art: Record<string, string> = {
 /** What someone can do on the page, so they know before they open it. */
 const inside: Record<string, string> = {
   promptforge: 'Check the highlighted clause and correct the payment term.',
-  'design-system-checks': 'Break a screen and see if the linter notices.',
+  'design-system-checks': 'See one screen in four places, then break it without the check noticing.',
   'liquidity-co-pilot': 'Turn an amendment on and watch the answer change.',
   'tyre-portal': 'Search the slow version, then the fast one.',
 };

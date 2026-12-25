@@ -1,6 +1,6 @@
 /* The tests behind each example. The same list runs in CI (tests/proofs.test.mjs) and in the page,
    when a visitor presses "Run the tests". */
-import { applyFixes, lint, nearestSpace, nearestToken, SAMPLE, unread } from './lint.ts';
+import { applyFixes, asked, askedCompose, lint, lintCompose, nearestSpace, nearestToken, SAMPLE, toCompose, unread } from './lint.ts';
 import { START as DAY, VISITS, finish, setSignal, visitState, waiting } from './day.ts';
 import { decide } from './clause.ts';
 import { CRASH_LENGTH, CRASH_PRICE, POINTS, everyNth, lowAndHigh, lowest, makeSeries } from './series.ts';
@@ -65,6 +65,7 @@ export const PROOFS: Record<string, Proof[]> = {
   'screen-check': [
     { name: 'Finds one problem of each kind in the sample', run: () => lint(SAMPLE).map((f) => f.rule).filter((r, i, a) => a.indexOf(r) === i).sort().join() === 'colour,component,label,spacing' },
     { name: 'Fixing everything leaves nothing to find', run: () => lint(applyFixes(SAMPLE, lint(SAMPLE))).length === 0 },
+    { name: 'Android code gets the same score and the same list', run: () => { const app = toCompose(SAMPLE); return lintCompose(app).map((f) => f.rule).join() === lint(SAMPLE).map((f) => f.rule).join() && askedCompose(app) === asked(SAMPLE); } },
     { name: 'Picks the closest colour, not the first', run: () => nearestToken('#b52a22') === '--danger' && nearestToken('#fefefe') === '--surface' },
     { name: 'Picks the closest step in both directions', run: () => nearestSpace(13) === 12 && nearestSpace(22) === 24 },
     { name: 'Ignores pixels that aren’t in a style', run: () => lint('<Heading>Move 13px left</Heading>').length === 0 },

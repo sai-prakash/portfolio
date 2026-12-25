@@ -224,7 +224,7 @@ function ForWho({ who, ask, paste, close }: { who: Who; ask: (q: string) => void
   );
   if (who === 'maker') return (
     <div className="ask-for"><h2>Take something apart</h2>
-      <ol><li><button type="button" onClick={() => ask('Can you really code?')}>Can you really code?</button><p>See what I wrote, with the source.</p></li><li><Link href="/work/design-system-checks">Break a screen</Link><p>Delete the Send button and see if the linter notices.</p></li><li><a href="/playground#lesson">Train a tiny language model</a><p>It learned only from this site, and it runs in your browser.</p></li><li><a href={`${site.github}/portfolio`}>Read the code</a><p>Every example on this site has its source and tests.</p></li></ol>{back}</div>
+      <ol><li><button type="button" onClick={() => ask('Can you really code?')}>Can you really code?</button><p>See what I wrote, with the source.</p></li><li><Link href="/work/design-system-checks">Break a screen</Link><p>Delete the Send button and see if the check notices.</p></li><li><a href="/playground#lesson">Train a tiny language model</a><p>It learned only from this site, and it runs in your browser.</p></li><li><a href={`${site.github}/portfolio`}>Read the code</a><p>Every example on this site has its source and tests.</p></li></ol>{back}</div>
   );
   return (
     <div className="ask-for"><h2>Then start anywhere</h2>

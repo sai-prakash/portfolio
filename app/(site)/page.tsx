@@ -18,7 +18,7 @@ const starts = STARTS.map((s) => said.indexOf(s));
 const groups = passages.map((p) => ({ place: placeOf(p), page: pageOf(p) }));
 
 const cases = [
-  { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', title: 'How can a broken form pass every check?', result: 'Over 1,000 designers have used my linter.' },
+  { slug: 'design-system-checks', art: 'linter', name: 'Design system compliance', title: 'Designers and developers had different lists. Now they share one.', result: 'Over 1,000 designers have used the Figma plugin.' },
   { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', title: 'They asked for a new look. The page needed less data.', result: 'Phone orders went from almost all to 3–5%.' },
   { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', title: 'Which amendment changes the answer?', result: 'One loan facility went from 218 minutes to 37.' },
 ];

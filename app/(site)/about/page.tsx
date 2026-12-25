@@ -25,7 +25,7 @@ const stops = [
 ];
 
 const path = [
-  { when: '2026 to now', what: 'Staff Design Engineer (Vice President), JPMorgan Chase', note: 'The Manhattan Design System: a linter, an evaluator for AI-written code, documentation AI tools can read, and ways for designers to test models.' },
+  { when: '2026 to now', what: 'Staff Design Engineer (Vice President), JPMorgan Chase', note: 'The Manhattan Design System: a compliance check for designers, developers and AI agents, an evaluator for AI-written code, documentation AI tools can read, and ways for designers to test models.' },
   { when: 'Jan 2023 to 2026', what: 'Software Engineer III, Design & AI Engineering, JPMorgan Chase', note: 'Tools that help bank specialists check AI’s answers, including PromptForge and Liquidity Co-Pilot.' },
   { when: '2022 to Jan 2023', what: 'Senior UX Design Specialist, SAP Labs India', note: 'Led the design of a mobile app for field sales teams.' },
   { when: '2018 to 2022', what: 'Solution Advisor Specialist, SAP Labs India', note: 'Prototypes and workshops with customers across Asia Pacific and Japan.' },
@@ -71,7 +71,7 @@ export default function About() {
       <section className="block" aria-labelledby="awards">
         <h2 id="awards">Awards</h2>
         <ul className="pairs">
-          <li><time>2026</time><div><strong>Winner, internal hackathon</strong><p>JPMorgan Chase, for <Link href="/work/design-system-checks">the design system linter</Link>.</p></div></li>
+          <li><time>2026</time><div><strong>Winner, internal hackathon</strong><p>JPMorgan Chase, for <Link href="/work/design-system-checks">the design system compliance check</Link>.</p></div></li>
           <li><time>2024</time><div><strong>Finalist, Asia Pacific CEO Award</strong><p>JPMorgan Chase</p></div></li>
           <li><time>2016</time><div><strong>SAP VP Award</strong><p>SAP Labs India</p></div></li>
         </ul>

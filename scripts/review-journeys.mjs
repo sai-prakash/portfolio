@@ -129,20 +129,30 @@ try {
     const check = page.locator('.sc');
     const work = page.locator('.case-hero .work');
     await page.locator('.case-hero').getByRole('switch', { name: 'Show the work' }).press('Space');
-    await press('Run the check');
-    assert.match(await check.getByRole('status').innerText(), /5 issues found/);
-    assert.ok(await check.getByRole('status').evaluate(el => el === document.activeElement), 'Focus follows the result');
-    assert.match(await work.locator('[data-ran]').innerText(), /add\('spacing'/);
-    await press('Fix all 5');
+    const score = () => check.getByRole('status').first().innerText();
+    assert.match(await score(), /6 of 10/);
+    for (const place of ['In the code', 'Android app', 'AI agent', 'On the live site']) {
+      await press(place);
+      assert.match(await score(), /6 of 10/, `${place} has the same score`);
+      assert.equal(await check.locator('.sc-list li').count(), 4, `${place} has the same list`);
+    }
+    assert.match(await work.locator('[data-ran]').first().innerText(), /add\('spacing'/);
+    await press('Fix 3 by rule');
+    assert.match(await score(), /9 of 10/);
+    assert.ok(await check.getByRole('status').first().evaluate(el => el === document.activeElement), 'Focus follows the score');
+    await press('Hand the last one to an agent');
+    assert.match(await check.locator('.oc-code').innerText(), /Use: <Switch label="Save this payee"/);
+    await press('Use the prepared change');
+    assert.match(await score(), /10 of 10/);
     await press('Delete the Send button');
-    await check.getByText(/Still nothing to find/).first().waitFor();
-    assert.match(await check.innerText(), /Still nothing to find[\s\S]*Nobody can send money/);
+    assert.match(await check.innerText(), /8 of 8[\s\S]*Nobody can send money/);
+    await press('In the code'); await press('Edit this code');
     await check.getByRole('textbox').fill('<button>Pay</button>');
-    assert.match(await check.innerText(), /1 issue found/);
+    assert.match(await score(), /0 of 1/);
     await check.getByRole('textbox').fill('<Button>Send');
     assert.match(await check.innerText(), /couldn’t check this/);
     await work.getByRole('button', { name: 'Run the tests' }).press('Enter');
-    assert.match(await work.getByRole('status').innerText(), /8 of 8 passed/);
+    assert.match(await work.getByRole('status').innerText(), /9 of 9 passed/);
 
     await visit('/work/fuel-delivery');
     const phones = page.locator('.dl');

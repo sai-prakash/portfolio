@@ -14,7 +14,7 @@ const LOOP = [
   { do: 'Choose a tool', say: 'I’ll search this site for “used” and “projects”.' },
   { do: 'Look at the result', say: 'The PromptForge page says 15+ projects use it. That is a number with a source.' },
   { do: 'Check if it’s enough', say: 'One project isn’t the whole answer. I’ll search again.' },
-  { do: 'Look at the result', say: 'The linter page says over 1,000 designers have used it since launch.' },
+  { do: 'Look at the result', say: 'The compliance page says over 1,000 designers have used the Figma plugin since launch.' },
   { do: 'Stop and answer', say: 'Two numbers, two pages. I can answer, and show both.' },
 ];
 

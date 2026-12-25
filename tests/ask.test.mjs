@@ -90,7 +90,7 @@ for (const box of [{ x: 20, y: 40, w: 346, h: 300 }, { x: 0, y: 0, w: 358, h: 96
 test('typing lights up the sentences that contain the words, even half a word', () => {
   const live = makeLive(passages.flatMap((p) => sentences(p.text)));
   assert.equal(live('').any, 0); assert.equal(live('can you').any, 0); assert.equal(live('zzqx').any, 0);
-  assert.ok(live('linter').full > 5); assert.ok(live('lint').full >= live('linter').full); assert.ok(live('design system').full < live('design').full);
+  assert.ok(live('designers').full > 5); assert.ok(live('designer').full >= live('designers').full); assert.ok(live('design system').full < live('design').full);
 });
 
 test('every sentence that glows on the home page is still on the site, word for word', () => {

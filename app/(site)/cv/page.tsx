@@ -25,7 +25,7 @@ export default function CV() {
         <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
         <p className="cv-contact">{site.location} · Open to relocation to the UK or Germany · <a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="cv-contact"><a href={site.url}>{host}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a></p>
-        <p className="cv-profile">I build tools for checking AI answers and catching design errors before release. At JPMorgan Chase, 15+ projects use PromptForge and over 1,000 designers have used my linter since launch.</p>
+        <p className="cv-profile">I build tools for checking AI answers and catching design errors before release. At JPMorgan Chase, 15+ projects use PromptForge and over 1,000 designers have used my design system plugin for Figma since launch.</p>
       </header>
 
       <section aria-labelledby="bank">
@@ -33,8 +33,8 @@ export default function CV() {
         <div className="cv-job">
           <h3>Staff Design Engineer (Vice President) <span>Manhattan Design System · 2026–present</span></h3>
           <ul>
-            <li>Built <a href="/work/design-system-checks">a design linter</a> that won an internal hackathon, and helped teams adopt it in their reviews before publishing. Over 1,000 designers have used it since launch.</li>
-            <li>Built an evaluator that scores AI-written interface code against the design system, using fixed rules and a second model as judge. Design system errors fell from 137 to 39 on average across the apps checked.</li>
+            <li>Built <a href="/work/design-system-checks">a design system compliance check</a> that gives designers and developers one score and one list of issues: in Figma, in code through an ESLint plugin, as a skill for AI coding agents, and as an overlay on live sites. The first version won an internal hackathon. Over 1,000 designers have used the Figma plugin since launch.</li>
+            <li>Built an evaluator that scores AI-written interface code for web, iOS and Android against the design system, using fixed rules and a second model as judge. Design system errors fell from 137 to 39 on average across the apps checked.</li>
             <li>Set <a href="/work/design-systems-for-agents">the strategy for giving coding agents access to component guidance</a>. Wrote the MCP specifications and built a prototype server.</li>
             <li>Built an SDK, API and playground so designers could test prompts without engineering tickets. Retained responsibility for research and interaction design after handing the plugin code to engineering.</li>
           </ul>

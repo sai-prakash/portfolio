@@ -18,7 +18,7 @@
     },
     {
       "topic": "Design systems and agents",
-      "text": "I built a design linter that won an internal hackathon. Over 1,000 designers have used it since launch, and my evaluator for AI-written code helped cut design system errors from 137 to 39 on average in the apps checked, and I helped teams adopt it before publishing. I build tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
+      "text": "I built a design system compliance check that gives designers and developers one score and one list of issues: in Figma, in code through an ESLint plugin, as a skill for AI coding agents, and as an overlay on live sites. It reads web, iOS and Android code. The first version won an internal hackathon. Over 1,000 designers have used the Figma plugin since launch. My evaluator for AI-written code helped cut design system errors from 137 to 39 on average in the apps checked. I build tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the first version of the check."
     },
     {
       "topic": "Roles I am open to",
@@ -30,7 +30,7 @@
     },
     {
       "topic": "Awards",
-      "text": "I was a finalist for the Asia Pacific CEO Award at JPMorgan Chase in 2024 and received an SAP VP Award in 2016. My design linter won an internal hackathon in 2026."
+      "text": "I was a finalist for the Asia Pacific CEO Award at JPMorgan Chase in 2024 and received an SAP VP Award in 2016. My design system compliance check won an internal hackathon in 2026."
     },
     {
       "topic": "Contact",

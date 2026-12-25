@@ -104,16 +104,16 @@ function screen(p: Pen, x: number, wrong: number, send: number) {
 const check = (p: Pen, y: number, label: string, o: number, ok: boolean) => { p.box(222, y, 162, 44, { o, line: 'var(--line)' }); p.ring(244, y + 22, 10 * o, ok ? {} : { fill: 'none', dash: '4 4' }); p.text(264, y + 28, label, 15.5, { o }); };
 
 const LINTER: Film = {
-  title: 'Design system linter', cuts: [30],
+  title: 'Design system compliance', cuts: [30],
   scenes: [
     { id: 'looks', say: 'An AI made this screen. It looks finished.', at: { 30: 4 }, draw(t, p) { screen(p, 116, 1, 1); const s = ramp(t, 0.1, 0.8); p.at(mix(130, 268, s), 60 + s * 200); } },
-    { id: 'scan', say: 'My linter checks each part against the design system.', at: { 30: 5 }, draw(t, p) {
+    { id: 'scan', say: 'My check compares each part with the design system.', at: { 30: 5 }, draw(t, p) {
       screen(p, 22, 1, 1); const y = mix(38, 300, ramp(t, 0.05, 0.75)); p.path(`M14 ${y}H198`, { line: 'var(--ink)', w: 2.5 }); [[189, 'Field off the grid'], [273, 'Wrong colour'], [286, 'Wrong corner']].forEach(([at, l], i) => { const o = ramp(y, at as number, (at as number) + 10); p.box(222, 96 + i * 52, 162, 42, { o, line: 'var(--kumkum)' }); p.text(236, 122 + i * 52, l as string, 15.5, { o }); }); p.at(198, y);
     } },
     { id: 'fix', say: 'It marks the exact spot and can fix it.', at: { 30: 4 }, draw(t, p) { const f = ramp(t, 0.25, 0.7); screen(p, 22, 1 - f, 1); ['Field', 'Colour', 'Corner'].forEach((l, i) => check(p, 90 + i * 56, `${l} fixed`, ramp(t, 0.3 + i * 0.12, 0.45 + i * 0.12), true)); p.at(mix(180, 48, f), mix(188, 273, f)); } },
     { id: 'delete', say: 'Then I deleted the Send button. The score stayed perfect.', at: { 30: 6 }, draw(t, p) { const g = ramp(t, 0.15, 0.35); screen(p, 22, 0, 1 - g); p.box(40, 256, 132, 34, { o: g, fill: 'none', line: 'var(--ink-2)', dash: '5 5', r: 5 }); p.text(222, 84, 'Design system', 16, { fill: 'var(--ink-2)' }); p.text(222, 126, '100%', 40, { bold: true }); p.at(106, 273); } },
     { id: 'task', say: 'So I added a second question. Can someone finish the task?', at: { 30: 5 }, draw(t, p) { screen(p, 22, 0, 0); p.box(40, 256, 132, 34, { fill: 'none', line: 'var(--ink-2)', dash: '5 5', r: 5 }); check(p, 96, 'Follows rules', 1, true); check(p, 154, 'Can send money', ramp(t, 0.3, 0.5), false); p.at(mix(106, 210, ramp(t, 0.15, 0.5)), mix(273, 176, ramp(t, 0.15, 0.5))); } },
-    { id: 'result', say: 'Errors fell from 137 to 39 on average. Over 1,000 designers have used it.', at: { 30: 6 }, draw(t, p) { const b = ramp(t, 0.15, 0.45), w = mix(352, 352 * 39 / 137, b); p.box(24, 66, 352, 76, { fill: 'var(--line)' }); p.text(42, 116, '137 errors', 32, { bold: true }); p.box(24, 156, w, 76, { fill: 'var(--haldi)' }); p.text(42, 206, `${Math.round(mix(137, 39, b))}`, 32, { bold: true, fill: 'var(--sheet-ink)' }); p.text(24, 268, 'on average, in the apps we checked', 17, { fill: 'var(--ink-2)' }); p.at(24 + w, 194); } },
+    { id: 'result', say: 'Errors fell from 137 to 39 on average. Over 1,000 designers used the plugin.', at: { 30: 6 }, draw(t, p) { const b = ramp(t, 0.15, 0.45), w = mix(352, 352 * 39 / 137, b); p.box(24, 66, 352, 76, { fill: 'var(--line)' }); p.text(42, 116, '137 errors', 32, { bold: true }); p.box(24, 156, w, 76, { fill: 'var(--haldi)' }); p.text(42, 206, `${Math.round(mix(137, 39, b))}`, 32, { bold: true, fill: 'var(--sheet-ink)' }); p.text(24, 268, 'on average, in the apps we checked', 17, { fill: 'var(--ink-2)' }); p.at(24 + w, 194); } },
   ],
 };
 
