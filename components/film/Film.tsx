@@ -54,11 +54,10 @@ export default function Film({ name }: { name: string }) {
     <figure className="film" data-playing={playing || undefined} ref={box} aria-label={`${film.title}, a ${cut}-second film`}>
       <div className="film-stage">
         <svg viewBox={`0 0 ${FRAME[0]} ${FRAME[1]}`} role="img" aria-label={shot.say} dangerouslySetInnerHTML={{ __html: shot.svg }} />
-        {!started.current && !playing && <button type="button" className="film-start" onClick={play}><span>Play {cut} seconds</span></button>}
       </div>
       <figcaption aria-live={playing ? 'off' : 'polite'}>{shot.say}</figcaption>
       <div className="film-bar">
-        <button type="button" className="btn" onClick={play}>{playing ? 'Pause' : over ? 'Play again' : 'Play'}</button>
+        <button type="button" className="btn" data-first={started.current ? undefined : ''} onClick={play}>{playing ? 'Pause' : over ? 'Play again' : started.current ? 'Play' : `Play ${cut} seconds`}</button>
         <label className="film-scrub"><span className="visually-hidden">Move through the film</span><input type="range" min={0} max={cut} step={0.1} value={Math.min(time, cut)} aria-valuetext={`${Math.round(Math.min(time, cut))} of ${cut} seconds`} onChange={(e) => { setPlaying(false); jump(+e.target.value); }} style={{ '--at': `${Math.min(time, cut) / cut * 100}%` } as React.CSSProperties} />
           <i aria-hidden="true">{list.slice(0, -1).map((s, i) => <b key={s.id} style={{ left: `${list.slice(0, i + 1).reduce((n, x) => n + x.len, 0) / cut * 100}%` }} />)}</i></label>
       </div>
