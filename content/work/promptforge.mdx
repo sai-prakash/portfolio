@@ -54,6 +54,8 @@ Here is that test. Version 2 of a prompt scores higher than version 1. Would you
 
 Many of the documents were scans. People couldn’t select the text on them, so marking up a source was slow.
 
+To save reviewers time, I gave them two ways to fill in an answer straight from the page. They could select the text or draw a box around it. Either way, they could correct the value without typing it again.
+
 I built a PDF viewer that puts the evidence on the page itself. When the file is read, every paragraph is saved with an ID, its text and its position. The model has to return the ID with its answer. The viewer looks it up and highlights that paragraph, even on a scan.
 
 <Screen name="trace" caption="The wrong answer from the example above, followed back to its paragraph." />

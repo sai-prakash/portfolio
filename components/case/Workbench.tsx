@@ -97,8 +97,8 @@ export default function Workbench() {
           <a href="/viewer-study/agreement.pdf">Open PDF extract</a>
         </div>}
         {!transcript && (page.n === 4 || page.n === 5) ?
-          <EvidencePage page={page.n} cite={cite} canCorrect={active === 'term' && !decision}
-            correct={() => decide({kind: 'corrected', value: '30 days'}, 'Corrected to 30 days. Clause 4.2 sets payment. The original citation is preserved.')} />
+          <EvidencePage key={active + (decision?.kind ?? 'open')} page={page.n} cite={cite} canCorrect={active === 'term' && !decision}
+            correct={value => decide({kind: 'corrected', value}, 'Corrected to 30 days. Clause 4.2 sets payment. The original citation is preserved.')} />
           : <div className="wb-sheet">
           <p className="wb-sheet-title">{page.title}</p>
           {waiting ? (
@@ -139,7 +139,7 @@ export default function Workbench() {
           {!waiting && !decision && <>
             {field.value && <button type="button" className="cbtn solid" onClick={() => decide({ kind: 'approved', value: field.value }, active === 'term'
               ? 'You approved 60 days. Read the passage again: it is about delivery records. A wrong value has just become reference data.' : `${field.name} approved.`)}>Approve</button>}
-            {active === 'term' && <span className="wb-tip">or click a better passage on the page</span>}
+            {active === 'term' && <span className="wb-tip">or select the payment term on the page</span>}
             <button type="button" className="cbtn" onClick={() => decide({ kind: 'unresolved', value: null }, `${field.name} stays open. It is kept out of the reference data instead of becoming a guess.`)}>Reject, leave open</button>
           </>}
           {decision && <button type="button" className="cbtn" onClick={undo}>Undo</button>}

@@ -198,6 +198,18 @@ try {
     await pipe.getByRole('button', { name: 'The two models disagree' }).press('Enter');
     await pipe.getByRole('button', { name: /30 days/ }).press('Enter');
     assert.match(await pipe.innerText(), /Clause 4.2 is about payment/);
+    for (const tool of ['Select text', 'Draw a box']) {
+      await page.getByRole('button', { name: tool, exact: true }).click();
+      await page.locator('.pf-window').scrollIntoViewIfNeeded();
+      const paper = await page.locator('.pf-paper').boundingBox();
+      const point = (x, y) => [paper.x + x * paper.width / 460, paper.y + y * paper.height / 550];
+      await page.mouse.move(...point(208, 249));
+      await page.mouse.down();
+      await page.mouse.move(...point(250, 269), { steps: 6 });
+      await page.mouse.up();
+      assert.match(await page.locator('.pf-caption').innerText(), /30 days/);
+      if (tool === 'Select text') await page.getByRole('button', { name: 'Clear selection' }).click();
+    }
     await page.locator('.wb-pick').press('Enter');
     assert.ok(await page.locator('.wb-say').evaluate(el => el === document.activeElement));
     assert.match(await page.locator('.wb-say').innerText(), /Corrected to 30/);
