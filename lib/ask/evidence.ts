@@ -61,7 +61,10 @@ export function makeAnswerer(passages: Passage[]) {
   };
   function answer(question: string): Answer {
     const found = find(question), all = TOPICS.filter((t) => t.test.test(question));
-    if (all.some((t) => t.key === 'gap')) return { how: 'none', evidence: [], found };
+    // Relocation and total career length cannot establish these specific eligibility criteria.
+    const eligibility = /\b(visa\w*|sponsor\w*|work permit\w*|work authori[sz]\w*|(?:right|eligible|eligibility|authori[sz]ed|permitted) to (?:live and )?work)\b/i;
+    const duration = /\b(?:\d+(?:\.\d+)?\+?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)[\s-]+(?:years?|yrs?)\b/i;
+    if (eligibility.test(question) || duration.test(question) || all.some((t) => t.key === 'gap')) return { how: 'none', evidence: [], found };
     const named = /\b(cod\w+|react|typescript|front[- ]?end)\b/i.test(question);
     const topics = all.filter((t) => !broad.has(t.key) || (t.key === 'code' && named) || all.every((x) => broad.has(x.key)))
       .sort((a, b) => question.search(a.test) - question.search(b.test)).slice(0, 2);
@@ -70,6 +73,14 @@ export function makeAnswerer(passages: Passage[]) {
       for (let n = 0; n < 3; n++) for (const t of topics) {
         const e = t.picks[n] && pick(t.picks[n]);
         if (e && evidence.length < 3 && !evidence.some((x) => x.quote === e.quote)) evidence.push(e);
+      }
+      const skills = question.match(/\b(?:react|typescript|fastapi|python|postgresql)\b/gi);
+      if (skills?.length) {
+        const tools = pick(['JPMorgan Chase', 'React, TypeScript, Next.js']);
+        if (tools && skills.every(skill => tools.quote.toLowerCase().includes(skill.toLowerCase()))) {
+          const rest = evidence.filter(e => e.quote !== tools.quote).slice(0, 2);
+          return { how: 'picked', evidence: [tools, ...rest], key: 'code', found };
+        }
       }
       if (evidence.length) return { how: 'picked', evidence, key: topics[0].key, bars: topics[0].bars ? BARS[topics[0].bars] : undefined, found };
     }
@@ -80,8 +91,8 @@ export function makeAnswerer(passages: Passage[]) {
 }
 
 /** The lines of a job description that ask for something. */
-export const jobLines = (text: string) => text.split(/\n|(?<=[.;])\s+(?=[A-Z])/).map((l) => l.replace(/^[\s•\-*–\d.)]+/, '').trim())
-  .filter((l) => l.split(/\s+/).length > 1 && !/^(about|requirements?|responsibilities|what you|who you|benefits|we offer|our )|made-up|:$/i.test(l)).slice(0, 16);
+export const jobLines = (text: string) => text.split(/\n|(?<=[.;])\s+(?=[A-Z])/).map((l) => l.replace(/^\s*(?:[•*–-]\s*|\d+[.)]\s+)?/, '').trim())
+  .filter((l) => l.split(/\s+/).length > 1 && !/^(about|requirements?|responsibilities|what you|who you|benefits|we offer|our )|made-up|:$/i.test(l));
 
 export const SAMPLE_JOB = `Design Engineer, AI tools (a made-up job)
 Build AI products that people use every day

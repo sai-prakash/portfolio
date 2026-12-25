@@ -35,7 +35,7 @@ try {
     assert.match(await home.getByLabel('The messages behind this answer').innerText(), /updateComponents/);
     await home.getByRole('textbox', { name: 'Ask about my work' }).fill('Do you know Kubernetes?');
     await page.keyboard.press('Enter');
-    await home.getByText(/I won’t make something up/).waitFor();
+    await home.getByText(/I can’t verify that from this site/).waitFor();
     await press('Back to the start');
     // Five steps explain the search, and the field acts them out.
     await press('See how it works');
@@ -48,7 +48,7 @@ try {
     await press('Recruiter');
     await press('Check your job description');
     await press('Try a made-up job');
-    await home.getByText('6 of 8 with evidence').waitFor();
+    await home.getByText('Related passages').waitFor();
     assert.match(decodeURIComponent(await home.getByRole('link', { name: 'Ask me about the 2 gaps' }).getAttribute('href')), /Swift[\s\S]*German/);
     await press('Back to the start');
     await press('Recruiter');

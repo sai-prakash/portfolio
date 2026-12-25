@@ -91,3 +91,15 @@ test('no sentence is cut short or runs into the next one', () => {
   const site = passages.filter((p) => p.kind === 'case study' || p.kind === 'article').flatMap((p) => sentences(p.text));
   assert.deepEqual(site.filter((s) => !/[.!?)”]$/.test(s) || / - |[a-z]\. [A-Z]/.test(s)), []);
 });
+
+test('a general career quote cannot verify sponsorship or a required duration', () => {
+  for (const q of ['Can Sai work in London without sponsorship?', 'UK work authorization',
+    '10 years building AI products', 'Five years of experience leading design systems teams']) {
+    assert.equal(answer(q).how, 'none', q);
+  }
+  assert.match(answer('Experience with React and TypeScript').evidence[0].quote, /React, TypeScript/);
+});
+test('job requirements retain quantities and the UI can disclose any cutoff', () => {
+  assert.deepEqual(jobLines('1. 10 years building products\n• 5+ years of React'), ['10 years building products', '5+ years of React']);
+  assert.equal(jobLines(Array(18).fill('A requirement').join('\n')).length, 18);
+});

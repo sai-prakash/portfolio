@@ -106,7 +106,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     if (a.how !== 'none') setHeat(new Map(k.lines.flatMap((l, n) => near.has(l.of) ? [[n, 0.4 * near.get(l.of)!] as const] : [])));
     const list: Part[] = a.evidence.map((e, n) => ({ id: `e${n}`, component: 'Passage', before: e.before, quote: e.quote, source: sourceOf(k.passages[e.i]), url: k.passages[e.i].url, block: blockOf(k, e.i, e.quote) }));
     if (a.bars) list.splice(a.key === 'saved' ? 0 : 1, 0, { id: 'bars', component: 'Bars', ...a.bars });
-    list.push({ id: 'note', component: 'Text', variant: 'note', text: a.how === 'picked' ? 'These are my own sentences from this site.' : a.how === 'words' ? 'I found these by matching your words, so check that they answer you.' : 'Nothing on this site answers that, and I won’t make something up.' });
+    list.push({ id: 'note', component: 'Text', variant: 'note', text: a.how === 'picked' ? 'I picked these excerpts by topic. They may only answer part of your question.' : a.how === 'words' ? 'I found these by matching your words, so check that they answer you.' : 'I can’t verify that from this site.' });
     if (a.how === 'none') list.push({ id: 'mail', component: 'Link', text: 'Ask me directly', url: `mailto:${site.email}?subject=${encodeURIComponent(q)}` });
     const sent: Message[] = [openSurface('answer'), update('answer', { id: 'root', component: 'Column', children: list.map((p) => p.id) })];
     setMessages([...sent]);
@@ -124,18 +124,23 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     let k: Kit;
     try { k = await load(); } catch { if (id === run.current) { setBusy(false); setError('The check didn’t load. Try again, or email me the job.'); } return; }
     if (id !== run.current) return;
-    const lines = k.jobLines(text || k.sample);
+    const requirements = k.jobLines(text || k.sample);
+    const lines = requirements.slice(0, 16);
     if (!lines.length) { setBusy(false); setJob(''); setError('I couldn’t find any requirements in that. Put one on each line.'); return; }
     const sent: Message[] = [openSurface('job'), update('job', { id: 'root', component: 'Column', children: ['sum', ...lines.map((_, n) => `n${n}`)] })];
-    let ok = 0;
+    const title = requirements.length > lines.length
+      ? `Related passages for the first ${lines.length} of ${requirements.length} lines`
+      : 'Related passages';
+    sent.push(update('job', { id: 'sum', component: 'Text', variant: 'title', text: title }));
+    const blocks = new Set<number>();
     for (const [n, need] of lines.entries()) {
       const a = k.answer(need), e = a.evidence[0], block = e ? blockOf(k, e.i, e.quote) : -1;
-      if (e) { setWon((w) => [...w, block]); blocksApi.current?.visit(block); }
-      await wait(330); if (id !== run.current) return;
-      if (a.how === 'picked') ok++;
-      sent.push(update('job', { id: 'sum', component: 'Text', variant: 'title', text: `${ok} of ${n + 1} with evidence` }, { id: `n${n}`, component: 'Need', need, how: a.how, ...(e && { quote: e.quote, url: k.passages[e.i].url, block }) }));
-      flushSync(() => setMessages([...sent])); if (e) fly(block, `.ask-need[data-n="n${n}"] i`);
+      if (e) blocks.add(block);
+      sent.push(update('job', { id: `n${n}`, component: 'Need', need, how: a.how, ...(e && { quote: e.quote, url: k.passages[e.i].url, block }) }));
     }
+    setMessages(sent);
+    setWon([...blocks]);
+    blocks.forEach(block => blocksApi.current?.visit(block));
     setBusy(false);
   }
 
@@ -189,9 +194,9 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
           {shown.map((p) => <PartView key={p.id} part={p} />)}
         </div>
         {!busy && view === 'job' && shown.length > 0 && <div className="ask-after">
-          <p className="muted">A full dot means evidence. {shown.some((p) => p.component === 'Need' && p.how === 'words') ? 'Half a dot is only a word match. ' : ''}{gaps.length ? `An empty one means this site has nothing, and I’d rather say so.` : ''}</p>
+          <p className="muted">These are excerpts from my site. Please check each requirement with me.</p>
           <div className="row">
-            <a className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('Your work and our role')}&body=${encodeURIComponent(gaps.length ? `Hi Sai,\n\nYour site had no evidence for:\n${gaps.map((g) => `- ${g.need}`).join('\n')}\n\nCan you tell me more?` : 'Hi Sai,\n\nYour work fits a role we have. Can we talk?')}`}>{gaps.length ? `Ask me about the ${gaps.length === 1 ? 'gap' : `${gaps.length} gaps`}` : 'Email me about this job'}</a>
+            <a className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('A design engineering role')}&body=${encodeURIComponent(gaps.length ? `Hi Sai,\n\nCould you clarify these requirements?\n${gaps.map((g) => `- ${g.need}`).join('\n')}\n\nCan you tell me more?` : 'Hi Sai,\n\nCan we talk about a role?')}`}>{gaps.length ? `Ask me about the ${gaps.length === 1 ? 'gap' : `${gaps.length} gaps`}` : 'Email me about this job'}</a>
             <button className="btn ghost" type="button" onClick={() => { start('job'); setJob(''); }}>Check another job</button>
           </div>
         </div>}
@@ -214,7 +219,7 @@ function PartView({ part: p }: { part: Part }) {
   if (p.component === 'Link') return <p><a className="btn" href={p.url}>{p.text}</a></p>;
   if (p.component === 'Bars') return <figure className="ask-bars" style={{ '--to': p.to / p.from } as React.CSSProperties}><div>{p.from}</div><div>{p.label ?? p.to}</div><figcaption>{p.unit}</figcaption></figure>;
   if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.block}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url} onClick={() => tellDot({ note: 'opened' })}>{p.source}</Link></cite></blockquote>;
-  if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i role="img" aria-label={{ picked: 'Evidence', words: 'Word match only', none: 'Nothing on this site' }[p.how]} /><div><b>{p.need}</b><p>{p.how === 'none' ? 'Nothing on this site. Ask me.' : p.url ? <Link href={p.url}>{p.quote}</Link> : p.quote}</p></div></div>;
+  if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i role="img" aria-label={{ picked: 'Related passage', words: 'Word match only', none: 'Unverified' }[p.how]} /><div><b>{p.need}</b><p>{p.how === 'none' ? 'Unverified. Ask me directly.' : p.url ? <Link href={p.url}>{p.quote}</Link> : p.quote}</p></div></div>;
   return null;
 }
 
