@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
-import Fold from '@/components/Fold';
-import Road, { type Stop } from '@/components/road/Road';
+import Story, { type Say } from '@/components/story/Story';
+import { site } from '@/lib/site';
 import journey from '@/content/journey.json';
 import { QUOTES } from '@/lib/quotes';
 import '@/components/case/case.css';
@@ -13,16 +13,20 @@ export const metadata = pageMetadata(
 );
 
 const files = journey.stops.flatMap((s) => s.files);
-const stop = (file: string, short: string, title: string): Stop => ({ file, short, title, text: files.find((f) => f.id === file)!.text });
-const stops = [
-  stop('school-road', 'School', 'The road to school'),
-  stop('cards', 'Cards', 'First I drew'),
-  stop('triangle', 'Triangle', 'Then a computer drew for me'),
-  stop('marquee', 'Marquee', 'I got scolded for this one'),
-  stop('invite', 'Invite', 'You had to be invited'),
-  stop('themes', 'Themes', 'A whole page could look new'),
-  stop('visual-basic', 'Patna', 'Stories or software?'),
-  stop('design-team', 'Design', 'The odd one out'),
+const text = (id: string) => files.find((f) => f.id === id)!.text;
+const says: Say[] = [
+  { id: 'school-road', where: 'Chapra, Bihar', title: 'The road to school', text: text('school-road') },
+  { id: 'cards', where: 'Chapra', title: 'First I drew', text: text('cards') },
+  { id: 'triangle', where: 'Chapra', title: 'Then a computer drew for me', text: text('triangle') },
+  { id: 'marquee', where: 'The computer lab', title: 'I got scolded for this one', text: text('marquee') },
+  { id: 'invite', where: 'Chapra', title: 'You had to be invited', text: text('invite') },
+  { id: 'themes', where: 'Orkut', title: 'Changing my page, again', text: text('themes') },
+  { id: 'visual-basic', where: 'Patna', title: 'Stories or software?', text: text('visual-basic') },
+  { id: 'first-job', where: 'Mesra, then Bengaluru', title: 'Work and study', text: `${text('bca')} ${text('first-job')}` },
+  { id: 'design-team', where: 'SAP, Bengaluru', title: 'The odd one out', text: text('design-team') },
+  { id: 'intuition', where: 'SAP, Bengaluru', title: 'What they taught me', text: text('intuition') },
+  { id: 'sap', where: 'SAP, 2012 to 2023', title: 'More than ten years of making', text: 'I built live dashboards, designed a theme manager and coded part of it, found out why an ordering portal was slow, and led the design of a field sales app.' },
+  { id: 'bank', where: 'JPMorgan Chase, 2023 to today', title: 'Can you trust what AI says?', text: 'Now I build tools that help people check it. With one of them, a 90-minute job takes 20.' },
 ];
 
 const path = [
@@ -36,29 +40,27 @@ const path = [
 
 export default function About() {
   return (
-    <div className="wrap page-head page-end">
-      <h1>From a triangle in Chapra to AI in a bank</h1>
-      <p>I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. Walk the road with me. There is something to try at every stop.</p>
-      <Road stops={stops} />
-
-      <section className="block" aria-labelledby="now">
-        <h2 id="now">I design it, build it, then find out if it works</h2>
-      <div className="prose" style={{ marginTop: '1.6rem' }}>
-        <p>Most of my work now is about AI. It is good at making something that looks finished. I care about what happens next: how a person checks it, what happens when it is wrong, and how a team knows it is getting better.</p>
-        <p>My favourite way to answer a question is to build something small and try to break it.</p>
-      </div>
-      </section>
-
-      <section className="block" aria-labelledby="said">
-        <h2 id="said">What it’s like to work with me</h2>
-        <div className="quotes">{QUOTES.map((q) => <figure className="quote" key={q.who}><blockquote>“{q.text}”</blockquote><figcaption>{q.who}</figcaption></figure>)}</div>
-      </section>
-
+    <div>
+    <Story says={says} intro={<>
+      <h1>I design it, build it, then find out if it works</h1>
+      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the UK or Germany.</p>
+    </>} end={<>
+      <p className="tale-where">What’s next</p>
+      <h2>Maybe we meet here</h2>
+      <p>I’m looking for a team that builds AI products or design systems.</p>
+      <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><Link className="btn ghost" href="/hire#time">Suggest a call</Link></div>
+    </>} />
+    <div className="wrap page-end tale-after">
       <section className="block" aria-labelledby="path">
         <h2 id="path">Where I’ve worked</h2>
         <ol className="pairs">
           {path.map((p) => <li key={p.when}><time>{p.when}</time><div><strong>{p.what}</strong><p>{p.note}</p></div></li>)}
         </ol>
+      </section>
+
+      <section className="block" aria-labelledby="said">
+        <h2 id="said">What it’s like to work with me</h2>
+        <div className="quotes">{QUOTES.map((q) => <figure className="quote" key={q.who}><blockquote>“{q.text}”</blockquote><figcaption>{q.who}</figcaption></figure>)}</div>
       </section>
 
       <section className="block" aria-labelledby="awards">
@@ -78,11 +80,7 @@ export default function About() {
         </div>
       </section>
 
-      <div className="folds"><Fold id="story" title="My story in words" note="Chapra, Patna, Mesra and Bengaluru, without the drawings">
-        <ol className="story">
-          {journey.stops.map((s) => <li key={s.id}><h3>{s.place}</h3><div>{s.files.map((f) => <p key={f.id} id={stops.some((x) => x.file === f.id) ? undefined : f.id}>{f.text}</p>)}</div></li>)}
-        </ol>
-      </Fold></div>
+    </div>
     </div>
   );
 }

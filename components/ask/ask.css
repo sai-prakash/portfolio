@@ -9,12 +9,21 @@
 .ask-field input::placeholder { color: var(--ink-2); opacity: 1; }
 .ask-field button { border: 0; padding: 0 1.4rem; background: var(--ink); color: var(--paper); font: 600 var(--fs-m) var(--f-text); cursor: pointer; }
 .ask-field button:focus-visible { outline: 3px solid var(--paper); outline-offset: -6px; }
-.ask-links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
-:is(.ask-links, .ask-more, .ask-back, .ask-for li) button, .ask-more a { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
+:is(.ask-more, .ask-back, .ask-for li) button, .ask-more a { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
 .ask-more a { display: inline-flex; align-items: center; }
-.ask-who { margin: 0; color: var(--ink-2); line-height: 2; }
+.ask-stage { display: grid; min-width: 0; }
+.ask-stage > * { grid-area: 1 / 1; min-width: 0; }
+.ask-stage[data-who] .field { visibility: hidden; opacity: 0; }
+.ask-stage .field { transition: opacity 0.25s; }
+.ask-person:empty { display: none; }
+.ask-close { min-height: 44px; margin-top: 0.4rem; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.ask-for .pick-time li { padding: 0; border: 0; }
+.ask-for h3 { margin-top: 1.2rem; }
+.ask-person .ask-for > ol > li { padding: 0.45rem 0 0.6rem; }
+.ask-who { margin: 1rem 0 0; color: var(--ink-2); line-height: 2; }
 .ask-who button { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--fs-m) var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
 .ask-who button:hover { text-decoration-thickness: 2px; }
+.ask-who button[aria-pressed='true'] { background: linear-gradient(var(--haldi) 0 0) 0 100% / 100% 0.4em no-repeat; text-decoration: none; }
 
 /* The field: one bar for each sentence on the site */
 .field { min-width: 0; }
@@ -137,19 +146,18 @@
 .lesson-loop span { color: var(--ink-2); }
 
 @media (min-width: 900px) {
-  .ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr auto; column-gap: clamp(2.6rem, 5vw, 4.5rem); row-gap: 0.6rem; align-items: start; }
-  .ask[data-view='rest'] .ask-top { align-self: center; grid-row: 1 / span 2; padding-bottom: 3rem; }
-  .field { grid-column: 2; grid-row: 1 / span 2; }
-  .ask-start { grid-column: 1 / -1; grid-row: 3; margin-top: 1.6rem; }
-  .ask:not([data-view='rest']) { grid-template-rows: auto 1fr; }
-  :is(.field, .field[data-tall]) .field-slot { height: clamp(440px, 100vh - 270px, 680px); }
+  .ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: clamp(2.6rem, 5vw, 4.5rem); row-gap: 0.6rem; align-items: start; }
+  .ask:not([data-open]) .ask-top { align-self: center; grid-row: 1 / span 2; padding-bottom: 3rem; }
+  .ask-stage { grid-column: 2; grid-row: 1 / span 2; }
+  .ask[data-open] { grid-template-rows: auto 1fr; }
+  :is(.field, .field[data-tall]) .field-slot { height: clamp(380px, 100vh - 320px, 680px); }
   .ask-out { grid-column: 1; }
   .ask h1 { font-size: var(--fs-3xl); line-height: 1.04; }
-  .ask:not([data-view='rest']) .field { position: sticky; top: 1.4rem; }
+  .ask[data-open] .ask-stage { position: sticky; top: 1.4rem; }
 }
-.ask:not([data-view='rest']) :is(.ask-role, .ask-links, .ask-start) { display: none; }
-.ask:not([data-view='rest']) h1 { font-size: var(--fs-h); letter-spacing: -0.015em; line-height: 1.25; }
-.ask:not([data-view='rest']) .ask-field { margin-top: 0.8rem; }
+.ask[data-open] :is(.ask-role, .ask-who, .ask-person) { display: none; }
+.ask[data-open] h1 { font-size: var(--fs-h); letter-spacing: -0.015em; line-height: 1.25; }
+.ask[data-open] .ask-field { margin-top: 0.8rem; }
 @media (max-width: 899px) {
   .field[data-small] :is(.field-top, .field-ways) { display: none; }
   .field[data-small] .field-slot { height: 104px; }
@@ -168,4 +176,4 @@
   @keyframes ask-mark { from { background-size: 0 100%; } }
   @keyframes ask-shrink { from { width: 100%; } }
 }
-@media print { .ask-field, .ask-start, .field { display: none; } }
+@media print { .ask-field, .ask-who, .ask-stage { display: none; } }

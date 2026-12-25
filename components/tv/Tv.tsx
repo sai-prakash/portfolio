@@ -27,7 +27,7 @@ export default function Tv() {
     if (on < 0) { show.current = null; tellDot({ visit: null }); return; }
     const x = canvas.current!.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches; setLine('');
     const s = show.current = CHANNELS[on].show!({ x, say: setLine, still }); let frame = 0, last = performance.now(), seen = true;
-    const step = (now: number) => { frame = 0; if (!seen) return; x.clearRect(0, 0, ...SIZE); const p = s.frame(now, Math.min(50, now - last)); last = now; const m = marker.current; if (p && m) { m.style.left = `${p[0] / SIZE[0] * 100}%`; m.style.top = `${p[1] / SIZE[1] * 100}%`; tellDot({ visit: m, snap: true }); } frame = requestAnimationFrame(step); };
+    const step = (now: number) => { frame = 0; if (!seen) return; x.clearRect(0, 0, ...SIZE); const p = s.frame(now, Math.min(50, now - last)); last = now; const m = marker.current; if (p && m) { m.style.left = `${p[0] / SIZE[0] * 100}%`; m.style.top = `${p[1] / SIZE[1] * 100}%`; tellDot({ visit: m }); } frame = requestAnimationFrame(step); };
     const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !frame) frame = requestAnimationFrame(step); if (!seen) tellDot({ visit: null }); }); view.observe(canvas.current!);
     frame = requestAnimationFrame(step); screen.current?.focus({ preventScroll: true });
     return () => { cancelAnimationFrame(frame); view.disconnect(); tellDot({ visit: null }); };

@@ -121,3 +121,6 @@
 .tries p { margin: 0; line-height: 1.5; color: var(--ink-2); max-width: 27rem; }
 
 @media print { .site-header, .site-footer { display: none; } }
+
+.copy-says { display: inline-grid; justify-items: center; }
+.copy-says > span { grid-area: 1 / 1; }

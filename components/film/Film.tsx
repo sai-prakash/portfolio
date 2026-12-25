@@ -17,7 +17,7 @@ export default function Film({ name }: { name: string }) {
   const shot = drawAt(film, cut, Math.min(time, cut));
   const over = time >= cut;
 
-  useEffect(() => { setCanSpeak('speechSynthesis' in window); return () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); tellDot({ visit: null }); }; }, []);
+  useEffect(() => { setCanSpeak('speechSynthesis' in window); return () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); }; }, []);
 
   /* The clock. With the voice on, a scene waits for its sentence to end. */
   useEffect(() => {
@@ -31,14 +31,12 @@ export default function Film({ name }: { name: string }) {
         if (next >= cut) { setPlaying(false); return cut; }
         return next;
       });
-      dispatchEvent(new Event('dot:wake')); frame = requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tellDot({ visit: box.current?.querySelector('.film-mark') ?? null, snap: true });
-    return () => { cancelAnimationFrame(frame); tellDot({ visit: null }); };
+    return () => { cancelAnimationFrame(frame); };
   }, [playing, cut, film]);
   /* The drawing is replaced on every frame, so tell the dot where its marker went. */
-  useEffect(() => { if (playing && !matchMedia('(prefers-reduced-motion: reduce)').matches) tellDot({ visit: box.current?.querySelector('.film-mark') ?? null, snap: true }); });
 
   useEffect(() => {
     if (!voice || !playing || !canSpeak || speaking.current === shot.i) return;

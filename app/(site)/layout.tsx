@@ -14,6 +14,7 @@ import AskSai from '@/components/AskSai';
 import Toast from '@/components/Toast';
 import AgentView from '@/components/AgentView';
 import Dot from '@/components/dot/Dot';
+import Turn from '@/components/Turn';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 import { themeScript } from '@/components/ThemeToggle';
@@ -47,7 +48,7 @@ const person = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <Dot />
+        <Turn />
         <AskSai />
         <Toast />
         <AgentView />

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { arrange, PICTURES, type Arrange, type Box, type Label, type Line } from '@/lib/ask/field';
 import { PLACES } from '@/lib/ask/places';
 import { palette } from '@/lib/palette';
-import { DOT_HELD, tellDot } from '@/components/dot/bus';
+import { LENDERS } from '@/components/Turn';
+import { tellDot } from '@/components/dot/bus';
 
 /** A very short sentence brings the one before it, so it makes sense on its own. */
 export type Sentence = { text: string; before: string; source: string; url: string };
@@ -38,12 +39,13 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
 
   useImperativeHandle(api, () => ({
     rect: (i) => { const b = engine.current?.goal(i), o = slot.current?.getBoundingClientRect(); return b && o ? new DOMRect(o.left + b.x, o.top + b.y, b.w, b.h) : null; },
-    visit: (i) => { const b = engine.current?.goal(i); if (!b || !spot.current) return; spot.current.style.transform = `translate(${b.x + Math.min(b.w / 2, 12)}px, ${b.y + b.h / 2}px)`; tellDot({ visit: spot.current, snap: true }); },
+    visit: (i) => { const b = engine.current?.goal(i); if (!b || !spot.current) return; spot.current.style.transform = `translate(${b.x + Math.min(b.w / 2, 12)}px, ${b.y + b.h / 2}px)`; tellDot({ visit: spot.current }); },
     order: setOrder,
   }), []);
 
   useEffect(() => {
     const e = engine.current = makeEngine(canvas.current!, lines), box = slot.current!, timers: ReturnType<typeof setTimeout>[] = [];
+    const lend = () => { const o = box.getBoundingClientRect(); return e.all().map((b) => ({ x: o.left + b.x, y: o.top + b.y, w: b.w, h: b.h })); }; LENDERS.add(lend);
     const size = new ResizeObserver(() => setLabels(e.size(box.clientWidth, box.clientHeight))); size.observe(box);
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 600)), first = () => { get().catch(() => {}); };
     /* Once per visit: the triangle becomes the page, then the dot opens one sentence to show how this works. */
@@ -54,10 +56,8 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
     } else { e.start('page'); idle(first); }
     const other = (ev: PointerEvent) => { touched.current = true; if (now.current?.how === 'shown' || !box.contains(ev.target as Node)) { look.current++; setOpen(null); } };
     const key = (ev: KeyboardEvent) => { touched.current = true; if (ev.key === 'Escape') { look.current++; setOpen(null); } };
-    const held = (ev: Event) => { const d = (ev as CustomEvent).detail as { x: number; y: number; done: boolean }, o = box.getBoundingClientRect(), x = d.x - o.left, y = d.y - o.top;
-      if (x < 0 || y < 0 || x > o.width || y > o.height) { if (now.current?.how === 'near') setOpen(null); return; } read(e.near(x, y), d.done ? 'kept' : 'near', true); };
-    addEventListener('pointerdown', other); addEventListener('keydown', key); addEventListener(DOT_HELD, held);
-    return () => { timers.forEach(clearTimeout); size.disconnect(); e.end(); removeEventListener('pointerdown', other); removeEventListener('keydown', key); removeEventListener(DOT_HELD, held); };
+    addEventListener('pointerdown', other); addEventListener('keydown', key);
+    return () => { timers.forEach(clearTimeout); size.disconnect(); LENDERS.delete(lend); e.end(); removeEventListener('pointerdown', other); removeEventListener('keydown', key); };
   }, [lines, starts, get, read]);
 
   /* Before anyone asks, a few good sentences glow. Each stops once it has been read. */
@@ -74,7 +74,7 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
     const b = e.goal(open.i), w = el.offsetWidth, h = el.offsetHeight, x = clamp(b.x + b.w / 2 - w / 2, 0, box.clientWidth - w), mid = open.over ? (b.y > 104 ? b.y - h - 26 : b.y + b.h + 34) : b.y + b.h / 2 - h / 2, y = clamp(mid, 0, Math.max(0, box.clientHeight - h));
     el.style.transform = `translate(${x}px, ${y}px)`; e.part({ x, y, w, h }, open.i, open.over);
     if (spot.current) spot.current.style.transform = `translate(${x}px, ${y}px)`;
-    if (open.how !== 'near' || !document.querySelector('.dot:active')) tellDot({ visit: spot.current, snap: true });
+    tellDot({ visit: spot.current });
     const t = setTimeout(() => { if (open.how === 'shown' || seen.current.has(open.i)) return; seen.current.add(open.i); e.seen(open.i); setCount(seen.current.size); }, open.how === 'near' ? 380 : 0);
     return () => clearTimeout(t);
   }, [open, labels, won.length]);
@@ -155,6 +155,7 @@ function makeEngine(canvas: HTMLCanvasElement, lines: Line[]) {
     light(heat: Map<number, number>, won: number[], quiet: boolean) { aim.fill(0); heat.forEach((v, i) => { aim[i] = v; }); won.forEach((i) => { aim[i] = 1; }); winners = new Set(won); someAim = !quiet && (heat.size || won.length) ? 1 : 0; wake(); },
     part(box: Box | null, i = -1, over = false) { want = box; chosen = i; apart = over; wake(); },
     seen(i: number) { read[i] = 1; wake(); },
+    all: () => to,
     goal: (i: number) => to[i] ?? { x: 0, y: 0, w: 0, h: 0 },
     near(x: number, y: number) { let best = 0, top = Infinity; to.forEach((b, i) => { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = Math.hypot(dx, dy * 2) - (aim[i] === 1 ? 14 : 0); if (d < top) { top = d; best = i; } }); return best; },
     end() { cancelAnimationFrame(frame); look.end(); },

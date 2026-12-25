@@ -18,6 +18,14 @@ const art: Record<string, string> = {
   'tyre-portal': 'tyres',
 };
 
+/** What someone can do on the page, so they know before they open it. */
+const inside: Record<string, string> = {
+  promptforge: 'Watch a 30-second film, then correct the AI yourself.',
+  'design-system-checks': 'Break a screen and see if the linter notices.',
+  'liquidity-co-pilot': 'Turn an amendment on and watch the answer change.',
+  'tyre-portal': 'Search the slow version, then the fast one.',
+};
+
 const studies = new Set(['design-systems-for-agents', 'price-dashboard']);
 const notes = new Set(['ds-bench-de', 'this-site']);
 
@@ -39,7 +47,8 @@ export default function WorkPage() {
             <Sketch name={art[c.slug]} />
             <div>
               <h2>{c.slug === 'promptforge' ? 'PromptForge: AI answers from loan documents that people can check' : c.summary}</h2>
-              {c.result && <p className="is-result">{c.slug === 'promptforge' ? 'Used by 15+ projects. Processing fell from about 90 to 20 minutes per document.' : c.result}</p>}
+              <p className="is-result">{c.slug === 'promptforge' ? 'Used by 15+ projects. A 90-minute job now takes about 20.' : c.result}</p>
+              <dl><div><dt>My part</dt><dd>{c.role}</dd></div><div><dt>Try it</dt><dd>{inside[c.slug]}</dd></div></dl>
             </div>
           </Link></li>
         ))}

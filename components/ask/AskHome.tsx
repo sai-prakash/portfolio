@@ -27,13 +27,6 @@ const loadKit = () => kit ??= Promise.all([fetch('/search-index.json').then((r) 
     return { passages, lines, live: makeLive(lines.map((l) => l.text)), answer: a.answer, check: m.makeChecker(a), jobLines: m.jobLines, sample: m.SAMPLE_JOB };
   }).catch((e) => { kit = null; throw e; });
 
-const QUESTIONS: Record<Who | '', string[]> = {
-  '': ['Can you really code?', 'What went wrong?'],
-  manager: ['What went wrong?', 'Do people use it?'],
-  recruiter: ['When can you start?', 'How much time did it save?'],
-  maker: ['Can you really code?', 'How do you evaluate AI?'],
-  curious: ['How did you start as a kid?', 'What went wrong?'],
-};
 const WHO: { key: Who; label: string }[] = [{ key: 'manager', label: 'hiring manager' }, { key: 'recruiter', label: 'recruiter' }, { key: 'maker', label: 'fellow maker' }, { key: 'curious', label: 'curious visitor' }];
 
 /** The bar that holds a quote. */
@@ -75,7 +68,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     return () => { removeEventListener(WHO_EVENT, hear); tellDot({ visit: null }); };
   }, []);
 
-  const start = (next: View) => { setView(next); setGuided(false); setMessages([]); setHeat(NO_HEAT); setWon([]); setSay(''); setFound(null); setDetail(''); setError(''); tellDot({ visit: null }); return ++run.current; };
+  const start = (next: View) => { setView(next); setBusy(false); setGuided(false); setMessages([]); setHeat(NO_HEAT); setWon([]); setSay(''); setFound(null); setDetail(''); setError(''); tellDot({ visit: null }); return ++run.current; };
   const reset = () => { start('rest'); setQuestion(''); setAsked(''); field.current?.focus(); };
   const load = useCallback(async () => { const k = await loadKit(); setTools(k); return k; }, []);
   const loadLines = useCallback(async () => (await load()).lines, [load]);
@@ -142,7 +135,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     setBusy(false);
   }
 
-  const choose = (w: Who) => { flushSync(() => { start('who'); setWho(w); }); tellDot({ who: w }); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); };
+  const choose = (w: Who) => { if (view === 'who' && who === w) return void start('rest'); start('who'); setWho(w); tellDot({ who: w }); };
   /** The walkthrough, with their own question if they asked one that matched something. */
   async function explain(q: string) {
     const by = found?.how === 'picked', id = start('steps'); setQuestion(q); setAsked(q); tellDot({ note: 'opened' });
@@ -150,10 +143,10 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     if (id !== run.current) return; setPicked(by); flushSync(() => setGuided(true)); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }
   const gaps = shown.filter((p) => p.component === 'Need' && (p.how === 'none' || p.how === 'ask')) as Extract<Part, { component: 'Need' }>[];
-  const active = view !== 'rest';
+  const active = view !== 'rest' && view !== 'who';
 
   return (
-    <section className="ask" data-view={view} ref={root} aria-label="Ask about my work">
+    <section className="ask" data-view={view} data-open={active || undefined} ref={root} aria-label="Ask about my work">
       <div className="ask-top">
         {intro}
         <form className="ask-field" onSubmit={(e) => { e.preventDefault(); if (question.length > 160) check(question); else ask(question); }}>
@@ -162,23 +155,20 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
             onPaste={(e) => { const t = e.clipboardData.getData('text'); if (t.length > 160 || /\n.+\n/.test(t)) { e.preventDefault(); check(t); } }} />
           <button type="submit">Ask</button>
         </form>
-        <ul className="ask-links" aria-label="Questions to start with">
-          {QUESTIONS[who].filter((q) => q !== asked || !active).map((q) => <li key={q}><button type="button" onPointerEnter={() => { load().catch(() => {}); }} onClick={() => ask(q)}>{q}</button></li>)}
-        </ul>
+        <p className="ask-who" role="group" aria-label="Choose what fits you">{guessed && !who ? `You came from ${from}. Are you a ` : 'Short on time? I’m a '}
+          {WHO.map((w, i) => <span key={w.key}>{i > 0 && (i === WHO.length - 1 ? ' or ' : ', ')}<button type="button" data-as={w.key} aria-pressed={view === 'who' && who === w.key} onClick={() => choose(w.key)}>{w.label}</button></span>)}{guessed && !who ? '?' : '.'}</p>
       </div>
 
-      <Field lines={lines} starts={starts} small={active} heat={heat} won={won} say={say} api={blocksApi} load={loadLines} how={() => explain(EXAMPLE)} />
-
-      <div className="ask-start">
-        <p className="ask-who" role="group" aria-label="Choose what fits you">{guessed && !who ? `You came from ${from}. Are you a ` : 'Short on time? I’m a '}
-          {WHO.map((w, i) => <span key={w.key}>{i > 0 && (i === WHO.length - 1 ? ' or ' : ', ')}<button type="button" onClick={() => choose(w.key)}>{w.label}</button></span>)}{guessed && !who ? '?' : '.'}</p>
+      {/* What fits you appears in the same place as the bars, so nothing else on the page moves. */}
+      <div className="ask-stage" data-who={view === 'who' || undefined}>
+        <Field lines={lines} starts={starts} small={active} heat={heat} won={won} say={say} api={blocksApi} load={loadLines} how={() => explain(EXAMPLE)} />
+        <div className="ask-person" aria-live="polite">{view === 'who' && who && <ForWho who={who} ask={ask} paste={() => { start('job'); setJob(''); }} close={() => { start('rest'); root.current?.querySelector<HTMLElement>(`[data-as="${who}"]`)?.focus(); }} />}</div>
       </div>
 
       {active && <div className="ask-out" ref={out}>
         <div className="ask-back"><button type="button" onClick={reset}>Back to the start</button></div>
         {error && <p role="alert">{error}</p>}
         {view === 'steps' && guided && tools && <Steps question={asked} passages={tools.passages} lines={tools.lines} picked={picked} land={fly} show={(x) => { blocksApi.current?.order(x.order); setHeat(x.heat); setWon(x.won); }} again={reset} />}
-        {view === 'who' && who && <ForWho who={who} ask={ask} paste={() => { start('job'); setJob(''); }} />}
         {view === 'job' && !job && !busy && <form className="ask-job" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('job') ?? '').trim(); if (t) check(t); }}>
           <h2><label htmlFor="job">Paste your job description</label></h2>
           <p>I’ll check it line by line against my work.</p>
@@ -220,24 +210,25 @@ function PartView({ part: p }: { part: Part }) {
   return null;
 }
 
-function ForWho({ who, ask, paste }: { who: Who; ask: (q: string) => void; paste: () => void }) {
+function ForWho({ who, ask, paste, close }: { who: Who; ask: (q: string) => void; paste: () => void; close: () => void }) {
+  const back = <p><button type="button" className="ask-close" onClick={close}>Show the bars again</button></p>;
   if (who === 'recruiter') return (
-    <div className="ask-for"><h2 tabIndex={-1}>The facts you need</h2>
+    <div className="ask-for"><h2>The facts you need</h2>
       <dl><div><dt>Looking for</dt><dd>Staff Design Engineer, in AI products or design systems</dd></div><div><dt>Experience</dt><dd>14 years at SAP and JPMorgan Chase, in design and engineering</dd></div><div><dt>Where</dt><dd>Bengaluru, open to moving to the UK or Germany</dd></div><div><dt>Start</dt><dd>About three months after an offer</dd></div><div><dt>Languages</dt><dd>English. German at beginner level, and learning</dd></div></dl>
-      <div className="row"><a className="btn" href="/Sai-Prakash-CV.pdf" download>Download my CV</a><button type="button" className="btn ghost" onClick={paste}>Check your job description</button><a className="btn ghost" href={`mailto:${site.email}`}>Email me</a></div></div>
+      <div className="row"><a className="btn" href="/Sai-Prakash-CV.pdf" download>Download my CV</a><button type="button" className="btn ghost" onClick={paste}>Check your job description</button><a className="btn ghost" href={`mailto:${site.email}`}>Email me</a></div>{back}</div>
   );
   if (who === 'manager') return (
-    <div className="ask-for"><h2 tabIndex={-1}>Two minutes, then decide</h2>
+    <div className="ask-for"><h2>Two minutes, then decide</h2>
       <ol><li><Link href="/work/promptforge">What I built</Link><p>PromptForge, in a 30-second film. A 90-minute job now takes 20.</p></li><li><button type="button" onClick={() => ask('What went wrong?')}>What went wrong</button><p>Stalled documents, two failed versions, and one thing I still don’t know.</p></li><li><Link href="/work/design-system-checks">How I think</Link><p>A form that passes every check, and nobody can use it.</p></li></ol>
-      <h3>If that sounds useful, pick a time</h3><PickTime /></div>
+      <h3>If that sounds useful, pick a time</h3><PickTime />{back}</div>
   );
   if (who === 'maker') return (
-    <div className="ask-for"><h2 tabIndex={-1}>Take something apart</h2>
-      <ol><li><Link href="/work/design-system-checks">Break a screen</Link><p>Delete the Send button and see if the linter notices.</p></li><li><a href="/playground#lesson">Train a tiny language model</a><p>It learned only from this site, and it runs in your browser.</p></li><li><a href={`${site.github}/portfolio`}>Read the code</a><p>Every example on this site has its source and tests.</p></li></ol></div>
+    <div className="ask-for"><h2>Take something apart</h2>
+      <ol><li><button type="button" onClick={() => ask('Can you really code?')}>Can you really code?</button><p>See what I wrote, with the source.</p></li><li><Link href="/work/design-system-checks">Break a screen</Link><p>Delete the Send button and see if the linter notices.</p></li><li><a href="/playground#lesson">Train a tiny language model</a><p>It learned only from this site, and it runs in your browser.</p></li><li><a href={`${site.github}/portfolio`}>Read the code</a><p>Every example on this site has its source and tests.</p></li></ol>{back}</div>
   );
   return (
-    <div className="ask-for"><h2 tabIndex={-1}>Then start anywhere</h2>
-      <ol><li><Link href="/about">Walk from Chapra to Bengaluru</Link><p>One line, a turtle and a lab teacher who wasn’t impressed.</p></li><li><Link href="/playground">Open the playground</Link><p>Things I made because I was curious.</p></li><li><a href="/playground#lesson">See why AI makes things up</a><p>Play with it for a minute.</p></li></ol></div>
+    <div className="ask-for"><h2>Then start anywhere</h2>
+      <ol><li><Link href="/about">Watch my story</Link><p>Under a minute, with a turtle and a lab teacher who wasn’t impressed.</p></li><li><Link href="/playground">Open the playground</Link><p>Things I made because I was curious.</p></li><li><a href="/playground#lesson">See why AI makes things up</a><p>Play with it for a minute.</p></li></ol>{back}</div>
   );
 }
 

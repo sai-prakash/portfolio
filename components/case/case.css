@@ -181,7 +181,11 @@
 .work-leads a { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.4rem clamp(2rem, 6vw, 5.5rem); align-items: center; text-decoration: none; color: var(--ink); }
 .work-leads h2 { font-size: var(--fs-xl); text-wrap: balance; }
 .work-leads p { margin: 0.8rem 0 0; max-width: 33rem; color: var(--ink-2); }
-.work-leads p.is-result { color: var(--ink); }
+.work-leads p.is-result { color: var(--ink); font-weight: 600; }
+.work-leads dl { margin: 0.7rem 0 0; font-size: var(--fs-m); }
+.work-leads dl div { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0.6rem; padding: 0.2rem 0; }
+.work-leads dt { color: var(--ink-2); }
+.work-leads dd { margin: 0; }
 .work-leads a:hover h2 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
 @media (max-width: 760px) { .work-leads a { grid-template-columns: 1fr; } .work-leads .sketch { max-width: 16rem; } }
 

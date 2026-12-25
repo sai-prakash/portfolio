@@ -32,5 +32,5 @@
   .film-stage { grid-row: auto; }
   .film figcaption { order: -1; align-self: start; min-height: 3.7em; font-size: var(--fs-xl); }
 }
-@media (prefers-reduced-motion: no-preference) { .film[data-playing] .film-mark { opacity: 0; } }
+
 @media print { .film { display: none; } }
