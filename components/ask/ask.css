@@ -98,7 +98,7 @@
 .step-wins { display: grid; gap: 0.7rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .step-wins li p { display: inline; padding: 0.06em 0.2em; background: var(--haldi); color: var(--sheet-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .step-wins li a { display: flex; align-items: center; min-height: 32px; font-size: var(--fs-s); color: var(--ink-2); }
-.ask-xray pre { max-height: 18rem; margin: 0; padding: 1rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--night); color: var(--on-night-2); border-radius: var(--r-inset); font-size: var(--fs-s); line-height: 1.5; }
+.ask-xray pre { color-scheme: dark; max-height: 18rem; margin: 0; padding: 1rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--night); color: var(--on-night-2); border-radius: var(--r-inset); font-size: var(--fs-s); line-height: 1.5; }
 .ask-job textarea { width: 100%; margin: 0.8rem 0; padding: 0.8rem 1rem; border: 1.5px solid var(--ink); border-radius: var(--r-inset); background: var(--card); color: var(--ink); font: 400 var(--fs-m)/1.5 var(--f-text); }
 .ask-job p { margin: 0.5rem 0 0; }
 .ask-for dl { margin: 1rem 0 1.4rem; }

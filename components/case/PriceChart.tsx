@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CRASH_PRICE, CRASH_LENGTH, POINTS, everyNth, lowAndHigh, lowest, makeSeries, type Dot } from '@/lib/series';
 import { useWork } from '../work/ShowWork';
 
@@ -14,7 +14,6 @@ const PLACES = [63_200, 21_800, 88_400, 40_100];
 const original = makeSeries(POINTS).prices;
 
 export default function PriceChart() {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [keep, setKeep] = useState<'nth' | 'range'>('nth');
   const [place, setPlace] = useState(0);
   const [offset, setOffset] = useState(18);
@@ -35,21 +34,9 @@ export default function PriceChart() {
     (i ? 'L' : 'M') + i + ' ' + yDetail(price)).join(' ');
   const retained = dots.filter(d => d.at >= start && d.at <= start + 100);
 
-  useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext('2d');
-    if (!el || !ctx) return;
-    const css = getComputedStyle(el);
-    const x = (at: number) => (at / POINTS) * COLUMNS;
-    const y = (price: number) => ((TOP - price) / (TOP - BOTTOM)) * HEIGHT;
-    ctx.clearRect(0, 0, COLUMNS, HEIGHT);
-    ctx.fillStyle = css.getPropertyValue('--sheet-mark'); ctx.fillRect(x(sample) - 9, 0, 18, HEIGHT);
-    ctx.strokeStyle = css.getPropertyValue('--sheet-ink');
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (const d of dots) ctx.lineTo(x(d.at), y(d.price));
-    ctx.stroke();
-  }, [dots, sample]);
+  // Drawn as a path, so the chart is already in the page before any script runs.
+  const overview = useMemo(() => dots.map((d, i) =>
+    `${i ? 'L' : 'M'}${(d.at / POINTS * COLUMNS).toFixed(1)} ${((TOP - d.price) / (TOP - BOTTOM) * HEIGHT).toFixed(1)}`).join(''), [dots]);
 
   useWork(
     keep === 'nth' ? ['i += step'] : ['prices[i] < prices[low]', 'prices[i] > prices[high]'],
@@ -64,7 +51,10 @@ export default function PriceChart() {
         <label><input type="radio" name="keep" checked={keep === 'range'} onChange={() => setKeep('range')} /> Lowest and highest in each column</label>
       </fieldset>
       <div className="pc-sheet">
-        <canvas ref={canvas} width={COLUMNS} height={HEIGHT} role="img" aria-label={`Price chart. The lowest price drawn is ${low.toFixed(1)}. ${seen ? 'The crash is visible.' : 'The crash is missing.'}`} />
+        <svg viewBox={`0 0 ${COLUMNS} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={`Price chart. The lowest price drawn is ${low.toFixed(1)}. ${seen ? 'The crash is visible.' : 'The crash is missing.'}`}>
+          <rect className="pc-here" x={sample / POINTS * COLUMNS - 9} width="18" height={HEIGHT} />
+          <path d={overview} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
       </div>
       <div className="pc-zoom">
         <div className="pc-bridge" style={{ left: (sample / POINTS * 100) + '%' }} aria-hidden="true" />

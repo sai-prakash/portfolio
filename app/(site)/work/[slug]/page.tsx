@@ -42,7 +42,9 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const revision = process.env.VERCEL_GIT_COMMIT_SHA || 'main';
   const source = demo && 'source' in demo ? demo.source : '';
   const work = workFor(c.hero);
-  const next = all[(all.findIndex((w) => w.slug === c.slug) + 1) % all.length];
+  // ds-bench has no results yet, so nobody is sent there as the next project.
+  const onward = all.filter((w) => w.slug !== 'ds-bench-de' || w.slug === c.slug);
+  const next = onward[(onward.findIndex((w) => w.slug === c.slug) + 1) % onward.length];
   const check = c.slug === 'design-system-checks';
   const earlyDemo = c.slug === 'promptforge' || c.slug === 'price-dashboard' || check;
   const cut = c.body.indexOf('## How a finding becomes a fix');

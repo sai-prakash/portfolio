@@ -27,14 +27,16 @@ const inside: Record<string, string> = {
 };
 
 const studies = new Set(['design-systems-for-agents', 'price-dashboard']);
-const notes = new Set(['ds-bench-de', 'this-site']);
+const notes = new Set(['this-site']);
+// Kept off this list until it has results to show. The page is still linked from the study it belongs to.
+const waiting = new Set(['ds-bench-de']);
 
 export default function WorkPage() {
-  const work = getWork();
+  const work = getWork().filter(c => !waiting.has(c.slug));
   const sections = [
     { id: 'technical', title: 'Engineering studies', items: work.filter(c => studies.has(c.slug)) },
     { id: 'sap', title: 'More work at SAP', items: work.filter(c => !art[c.slug] && !studies.has(c.slug) && !notes.has(c.slug)) },
-    { id: 'methods', title: 'Research and site notes', items: work.filter(c => notes.has(c.slug)) },
+    { id: 'methods', title: 'How this site is made', items: work.filter(c => notes.has(c.slug)) },
   ];
 
   return (

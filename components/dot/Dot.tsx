@@ -20,13 +20,22 @@ export default function Dot() {
   const notes = useRef<Notes>({ ...EMPTY }), names = useRef<Record<string, string>>({}), at = useRef(path);
   const [open, setOpen] = useState(false);
   const [say, setSay] = useState<keyof typeof SAYS>('visit');
-  const [ready, setReady] = useState(false), [away, setAway] = useState(false);
+  const [ready, setReady] = useState(false), [away, setAway] = useState(false), [covers, setCovers] = useState(false);
   const [, refresh] = useState(0);
   const look = useRef(() => {});
 
   useEffect(() => {
     const n = notes.current; Object.assign(n, read()); if (!n.from) n.from = host(document.referrer, location.hostname);
     let acted = performance.now(), dir = 0, lastY = scrollY, turnedAt = 0;
+    /* Would the button sit on top of something else a visitor can press or drag? Its resting place is worked out, not measured, because it may be moved aside. */
+    const room = () => {
+      const b = button.current; if (!b) return;
+      const right = document.documentElement.clientWidth - 16, bottom = innerHeight - 16, w = b.offsetWidth, h = b.offsetHeight;
+      setCovers([0, 1, 2, 3, 4, 5, 6].some((i) => [0, 1, 2, 3].some((j) => document.elementsFromPoint(right - 1 - (i / 6) * (w - 2), bottom - 1 - (j / 3) * (h - 2)).some((el) =>
+        !el.closest('.dot, .dot-panel') && el.matches('button, input, select, textarea, summary, a, [role=switch]') && el.getBoundingClientRect().height < 90))));
+    };
+    let settle: ReturnType<typeof setTimeout>;
+    const later = () => { clearTimeout(settle); settle = setTimeout(room, 120); };
     const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(n)); } catch { /* private windows */ } };
     const active = () => { acted = performance.now(); };
     look.current = () => {
@@ -38,20 +47,20 @@ export default function Dot() {
       if (document.hidden || performance.now() - acted > 45000) return;
       n.active += 1000; const p = at.current; n.pages[p] = (n.pages[p] ?? 0) + 1000;
       if (n.turns > 0 && performance.now() - turnedAt > 6000) n.turns = Math.max(0, n.turns - 1);
-      save(); look.current(); refresh((v) => v + 1);
+      save(); look.current(); later(); refresh((v) => v + 1);
     }, 1000);
     const scroll = () => {
       active(); const d = scrollY - lastY;
       if (Math.abs(d) > 24) { const s = Math.sign(d); if (dir && s !== dir) { n.turns++; turnedAt = performance.now(); } dir = s; lastY = scrollY; setAway(s > 0 && scrollY > 80); }
-      look.current();
+      look.current(); later();
     };
     const click = (e: MouseEvent) => { active(); const t = e.target as Element; if (!t.closest('.dot, .dot-panel') && t.closest('button, input, select, summary, [role=switch], canvas')) n.tried++; };
     const off = hearDot((s) => { active(); if (s.note) n[s.note]++; if (s.who) n.who = s.who as Notes['who']; refresh((v) => v + 1); });
-    addEventListener('scroll', scroll, { passive: true }); addEventListener('click', click); addEventListener('keydown', active); addEventListener('pointermove', active, { passive: true }); addEventListener('resize', look.current);
-    look.current(); setReady(true);
+    addEventListener('scroll', scroll, { passive: true }); addEventListener('click', click); addEventListener('keydown', active); addEventListener('pointermove', active, { passive: true }); addEventListener('resize', look.current); addEventListener('resize', later);
+    look.current(); setReady(true); later();
     dispatchEvent(new CustomEvent(WHO_EVENT, { detail: { who: n.who, guess: guess(n.from), from: n.from } }));
     const resize = look.current;
-    return () => { clearInterval(second); off(); removeEventListener('scroll', scroll); removeEventListener('click', click); removeEventListener('keydown', active); removeEventListener('pointermove', active); removeEventListener('resize', resize); };
+    return () => { clearInterval(second); clearTimeout(settle); removeEventListener('resize', later); off(); removeEventListener('scroll', scroll); removeEventListener('click', click); removeEventListener('keydown', active); removeEventListener('pointermove', active); removeEventListener('resize', resize); };
   }, []);
 
   /* A new page: remember how long the last one held them. */
@@ -79,7 +88,7 @@ export default function Dot() {
   if (!ready) return null;
   return (
     <>
-      <button ref={button} type="button" className="dot" data-away={away && !open && say === 'visit' ? '' : undefined} data-mood={mood(n)} aria-expanded={say === 'scroll' ? undefined : open} aria-controls={say === 'scroll' ? undefined : 'dot-panel'} onClick={press}>
+      <button ref={button} type="button" className="dot" data-away={away && !open && say === 'visit' ? '' : undefined} data-covers={covers && !open ? '' : undefined} data-mood={mood(n)} aria-expanded={say === 'scroll' ? undefined : open} aria-controls={say === 'scroll' ? undefined : 'dot-panel'} onClick={press}>
         <i aria-hidden="true" style={{ '--r': `${radius(n.active) * 0.62}px` } as React.CSSProperties} />{open ? 'Close' : SAYS[say]}
       </button>
       {open && (

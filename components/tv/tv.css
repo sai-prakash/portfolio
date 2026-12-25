@@ -1,6 +1,6 @@
 /* Passion TV. A dark object on a white page; colour belongs to the programmes. */
 .tv-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 1.1rem clamp(1.6rem, 4vw, 3.4rem); align-items: center; margin-top: clamp(1.4rem, 3vw, 2.4rem); font-size: var(--fs-m); scroll-margin-top: 1rem; }
-.tv { position: relative; padding: 12px; background: var(--night); border-radius: var(--r-card); box-shadow: 0 0 0 2px var(--night-line); }
+.tv { position: relative; margin-bottom: 12px; padding: 12px; background: var(--night); border-radius: var(--r-card); box-shadow: 0 0 0 2px var(--night-line); }
 .tv::after { content: ''; position: absolute; left: 34%; right: 34%; top: 100%; height: 10px; background: var(--night-line); border-radius: 0 0 var(--r-inset) var(--r-inset); }
 .tv-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-small); background: var(--night); color: var(--on-night); }
 .tv-screen:focus-visible { outline-color: var(--haldi); outline-offset: 5px; }

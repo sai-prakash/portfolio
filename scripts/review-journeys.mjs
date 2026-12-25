@@ -102,7 +102,21 @@ try {
     await lesson.getByRole('button', { name: 'A person…' }).press('Enter');
     await lesson.getByRole('button', { name: 'Let it finish' }).press('Enter');
     await lesson.getByText('Nobody checked if it’s true').waitFor();
+    // The big chart has to be there before any script runs, not only after.
+    const still = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width, height: 844 } });
+    await still.goto('/work/price-dashboard');
+    assert.ok((await still.locator('.pc-sheet path').getAttribute('d')).length > 5000, 'The price chart is drawn on first paint');
+    await still.close();
+
     await visit('/work/liquidity-co-pilot');
+    // The floating button moves aside when it would sit on the film's slider.
+    const slider = page.getByRole('slider', { name: 'Move through the film' }).first();
+    await slider.evaluate(el => scrollTo(0, el.getBoundingClientRect().bottom + scrollY - innerHeight + 24));
+    await page.waitForTimeout(700);
+    assert.ok(await page.evaluate(() => {
+      const dot = document.querySelector('.dot'), a = dot.getBoundingClientRect(), b = document.querySelector('.film-scrub input').getBoundingClientRect();
+      return getComputedStyle(dot).opacity === '0' || a.left >= b.right || a.top >= b.bottom;
+    }), 'The floating button leaves the slider free');
     assert.equal(await page.locator('.tries del').count(), 2);
     await page.getByRole('checkbox', { name: /Amendment 1/ }).press('Space');
     await page.locator('.ct-value', { hasText: '15 business days' }).waitFor();

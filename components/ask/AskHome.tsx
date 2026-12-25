@@ -242,12 +242,16 @@ function Threads({ root, api, on, dep }: { root: React.RefObject<HTMLElement | n
       const o = r.getBoundingClientRect();
       setLines([...r.querySelectorAll<HTMLElement>('.ask-passage')].flatMap((q) => {
         const b = api.current?.rect(Number(q.dataset.to)); if (!b) return [];
-        const a = q.getBoundingClientRect(), x = a.right - o.left, y = a.top - o.top + 26, tx = b.left - o.left - 3, ty = b.top - o.top + b.height / 2, m = x + (tx - x) * 0.5;
+        const a = q.getBoundingClientRect(), x = a.right - o.left, y = a.top - o.top + 26, tx = b.left - o.left - 3, ty = b.top - o.top + b.height / 2, inView = (v: number) => v + o.top > 0 && v + o.top < innerHeight, m = x + (tx - x) * 0.5;
+        // A line needs both of its ends on the screen. With one end gone it looks loose.
+        if (!inView(y) || !inView(ty)) return [];
         return [`M${x} ${y}C${m} ${y} ${m} ${ty} ${tx} ${ty}`];
       }));
     };
+    // Opening the data panel changes the height, which moves the bars without any scrolling.
+    const size = new ResizeObserver(draw); if (root.current) size.observe(root.current);
     const t = setTimeout(draw, 380); addEventListener('resize', draw); addEventListener('scroll', draw, { passive: true });
-    return () => { clearTimeout(t); removeEventListener('resize', draw); removeEventListener('scroll', draw); };
+    return () => { clearTimeout(t); size.disconnect(); removeEventListener('resize', draw); removeEventListener('scroll', draw); };
   }, [on, dep, root, api]);
   return lines.length ? <svg className="ask-threads" aria-hidden="true">{lines.map((d, i) => <path key={i} d={d} />)}</svg> : null;
 }

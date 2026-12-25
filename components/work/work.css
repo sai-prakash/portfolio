@@ -9,7 +9,7 @@
 .work-bar p { margin: 0; font-size: var(--fs-s); color: var(--on-night-2); }
 .work-bar button:focus-visible, .work :focus-visible, .code-from pre:focus-visible { outline: 3px solid var(--haldi); outline-offset: 3px; }
 
-.work { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); background: var(--night); color: var(--on-night-2); font-size: var(--fs-s); line-height: 1.5; border-top: 1px solid var(--night-line); }
+.work { color-scheme: dark; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); background: var(--night); color: var(--on-night-2); font-size: var(--fs-s); line-height: 1.5; border-top: 1px solid var(--night-line); }
 .work[hidden] { display: none; }
 .work > * { padding: 1.2rem 1.1rem; min-width: 0; animation: work-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .work-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-content: start; border-left: 1px solid var(--night-line); animation-delay: 0.06s; }
@@ -43,5 +43,5 @@
 @media (prefers-reduced-motion: reduce) { .work > *, .work-bar i, .work-bar i::after, .work-line { animation: none; transition: none; } }
 
 .code-from { margin: 1.8rem 0; }
-.code-from pre, .prose .code-from pre { margin: 0; background: var(--night); padding: 1.1rem 0.5rem; border-radius: var(--r-inset); overflow-x: auto; }
+.code-from pre, .prose .code-from pre { color-scheme: dark; margin: 0; background: var(--night); padding: 1.1rem 0.5rem; border-radius: var(--r-inset); overflow-x: auto; }
 .code-from figcaption { margin-top: 0.6rem; font-size: var(--fs-s); color: var(--ink-2); }

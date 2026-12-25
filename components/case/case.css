@@ -269,8 +269,9 @@
 .pc-keep legend { float: left; width: 100%; padding: 0; font-weight: 700; }
 .pc-keep label { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
 .pc-keep input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); }
-.pc-sheet { background: var(--sheet); border-block: 1px solid var(--line); }
-.pc-sheet canvas { display: block; width: 100%; height: clamp(190px, 28vw, 300px); }
+.pc-here { fill: var(--sheet-mark); }
+.pc-sheet { background: var(--sheet); color: var(--sheet-ink); border-block: 1px solid var(--line); }
+.pc-sheet svg { display: block; width: 100%; height: clamp(190px, 28vw, 300px); }
 .pc-read { padding: 1.1rem clamp(1.1rem, 2.6vw, 1.7rem) 1.3rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
 .pc-read > div { flex: 1 1 20rem; min-height: 4.8rem; }
 .pc-read .sc-lead { margin-bottom: 0.3rem; }
@@ -346,7 +347,7 @@
 }
 
 /* The yellow band locates the detail view. Never interpolate a price. */
-.pc .pc-sheet canvas { height: clamp(110px, 14vw, 170px); }
+.pc .pc-sheet svg { height: clamp(110px, 14vw, 170px); }
 .pc-zoom { position: relative; padding: 1.25rem clamp(1.1rem, 2.6vw, 1.7rem) 1rem; background: var(--sheet); color: var(--sheet-ink); border-bottom: 1px solid var(--sheet-line); }
 .pc-bridge { position:absolute; top:-1px; width: 1rem; height: .75rem; background: var(--sheet-mark); clip-path:polygon(0 0,100% 0,50% 100%); transform: translateX(-50%); }
 .pc-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem 1rem; justify-content:space-between; font-size:var(--fs-s); font-variant-numeric:tabular-nums; }
