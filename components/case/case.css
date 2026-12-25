@@ -177,13 +177,13 @@
 .case-code a { color: var(--ink-2); }
 
 /* Work page */
-.work-leads { list-style: none; margin: clamp(3rem, 7vw, 5.5rem) 0 0; padding: 0; display: grid; gap: clamp(3rem, 7vw, 5.5rem); }
-.work-leads a { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: 1.4rem clamp(2rem, 6vw, 5.5rem); align-items: center; text-decoration: none; color: var(--ink); }
-.work-leads h2 { font-size: var(--fs-2xl); }
+.work-leads { list-style: none; margin: clamp(2rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; gap: clamp(2.2rem, 5vw, 3.6rem); }
+.work-leads a { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.4rem clamp(2rem, 6vw, 5.5rem); align-items: center; text-decoration: none; color: var(--ink); }
+.work-leads h2 { font-size: var(--fs-xl); text-wrap: balance; }
 .work-leads p { margin: 0.8rem 0 0; max-width: 33rem; color: var(--ink-2); }
 .work-leads p.is-result { color: var(--ink); }
 .work-leads a:hover h2 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
-@media (max-width: 760px) { .work-leads a { grid-template-columns: 1fr; } .work-leads .sketch { max-width: 22rem; } }
+@media (max-width: 760px) { .work-leads a { grid-template-columns: 1fr; } .work-leads .sketch { max-width: 16rem; } }
 
 .demo :is(ol, ul).checks.demo-body { padding-inline: 1.1rem; margin: 0; }
 

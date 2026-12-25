@@ -158,7 +158,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
         {intro}
         <form className="ask-field" onSubmit={(e) => { e.preventDefault(); if (question.length > 160) check(question); else ask(question); }}>
           <label className="visually-hidden" htmlFor="ask-home">Ask about my work</label>
-          <input id="ask-home" ref={field} value={question} placeholder="Ask, or paste a job description" autoComplete="off" enterKeyHint="search" onFocus={() => { load().catch(() => {}); }} onChange={(e) => type(e.target.value)}
+          <input id="ask-home" ref={field} value={question} placeholder="Ask, or paste a job ad" autoComplete="off" enterKeyHint="search" onFocus={() => { load().catch(() => {}); }} onChange={(e) => type(e.target.value)}
             onPaste={(e) => { const t = e.clipboardData.getData('text'); if (t.length > 160 || /\n.+\n/.test(t)) { e.preventDefault(); check(t); } }} />
           <button type="submit">Ask</button>
         </form>

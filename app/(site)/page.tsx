@@ -28,7 +28,7 @@ export default function Home() {
     <div className="wrap engineer">
       <AskHome blocks={blocks} starts={starts} groups={groups} intro={<>
         <h1>I design AI tools, and I write the code that runs them<span data-dot-home="" /></h1>
-        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the UK or Germany.</p>
+        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. One of my tools cut a <span style={{ whiteSpace: 'nowrap' }}>90-minute</span> job to 20. I’m open to moving to the UK or Germany.</p>
       </>} />
       <section className="eng-feature" aria-labelledby="feature-name">
         <div className="eng-feature-top">
@@ -62,7 +62,7 @@ export default function Home() {
       </section>
       <section className="home-end" aria-labelledby="talk">
         <h2 id="talk">Shall we talk?</h2>
-        <PickTime short />
+        <PickTime />
         <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download my CV</a></div>
       </section>
     </div>

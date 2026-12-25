@@ -5,8 +5,7 @@ export default function ControlStudy() {
   const incomplete = groups.flatMap(g => g.trials).filter(t => t.missing.length);
   const missed = incomplete.filter(t => t.systemPass);
   const stillMissed = missed.filter(t => t.taskPass);
-  return <section className="stories study" id="method">
-    <h2>What does a passing score miss?</h2>
+  return <div className="study">
     <p className="lede">I took three hand-built interfaces and removed every combination of required elements. The six system rules passed {missed.length} of {incomplete.length} incomplete examples. With the task checks added, {stillMissed.length} incomplete examples passed.</p>
     <table>
       <caption>Incomplete examples that passed each check set</caption>
@@ -25,5 +24,5 @@ export default function ControlStudy() {
         <li key={missing.join() || 'intact'}>{missing.length ? 'Removed ' + missing.join(', ') : 'Intact'} · System {systemPass ? 'passed' : 'failed'} · Task {taskPass ? 'passed' : 'failed'}</li>)}</ul></div>)}
       <p>Run <code>node --test tests/playground.test.mjs</code> with Node 24. <a href="https://github.com/sai-prakash/portfolio/blob/3a1e931e3fee8515822feb0867ba27e9a5746914/tests/playground.test.mjs">Read the assertions on GitHub</a>.</p>
     </details>
-  </section>;
+  </div>;
 }

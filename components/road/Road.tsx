@@ -60,7 +60,7 @@ export default function Road({ stops }: { stops: Stop[] }) {
   return (
     <section className="road" aria-label="The road from Chapra to Bengaluru">
       <div className="road-street"><canvas ref={canvas} aria-hidden="true" /><i ref={marker} className="road-marker" aria-hidden="true" /></div>
-      <nav className="road-stops" aria-label="Stops on the road"><ol>{stops.map((p, i) => <li key={p.file}><button type="button" aria-current={i === at ? 'step' : undefined} onClick={() => walk.current(i)}>{p.short}</button></li>)}</ol></nav>
+      <nav className="road-stops" aria-label="Stops on the road"><ol>{stops.map((p, i) => <li key={p.file} id={p.file}><button type="button" aria-current={i === at ? 'step' : undefined} onClick={() => walk.current(i)}>{p.short}</button></li>)}</ol></nav>
       <div className="road-moment" data-there={there || undefined}>
         <div>
           <h2 ref={title} tabIndex={-1}>{s.title}</h2>

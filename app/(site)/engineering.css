@@ -81,4 +81,7 @@
 }
 .home-end { padding-block: clamp(2.8rem,6vw,5.5rem); max-width: 40rem; font-size: var(--fs-m); }
 .home-end h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; }
+.home-end .pick-time { margin-top: .8rem; }
 .home-end .row { margin-top: 1.4rem; }
+
+.engineer .sample .actions { gap: .35rem 1rem; }

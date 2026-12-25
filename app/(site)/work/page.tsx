@@ -32,15 +32,13 @@ export default function WorkPage() {
   return (
     <div className="wrap page-head page-end">
       <h1>Selected work</h1>
-      <p>Start with <Link href="/work/promptforge">PromptForge</Link> to see how I built an AI review tool, or try the <Link href="/work/price-dashboard">100,000-point chart</Link> to see what a fast interface can hide.</p>
-      <p className="small muted">The interactive examples use fictional data and reconstructed screens.</p>
+      <p>Short on time? Start with <Link href="/work/promptforge">PromptForge</Link>. The examples use made-up data.</p>
       <ol className="work-leads">
         {work.filter(c => art[c.slug]).map(c => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
             <Sketch name={art[c.slug]} />
             <div>
-              <h2>{c.slug === 'promptforge' ? 'PromptForge' : c.summary}</h2>
-              <p>{c.slug === 'promptforge' ? 'I designed and wrote most of the code for a tool that turns checked answers from loan documents into test data. Try correcting an answer, then see how a better score can hide a new mistake.' : c.description}</p>
+              <h2>{c.slug === 'promptforge' ? 'PromptForge: AI answers from loan documents that people can check' : c.summary}</h2>
               {c.result && <p className="is-result">{c.slug === 'promptforge' ? 'Used by 15+ projects. Processing fell from about 90 to 20 minutes per document.' : c.result}</p>}
             </div>
           </Link></li>

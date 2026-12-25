@@ -18,7 +18,7 @@ const items = [
   ['Colour and text', 'Check results and statuses say Pass, Fail or a word like Draft, so nothing depends on seeing red or green.', '1.4.1'],
   ['Text that grows', 'Type is set in rem and the layout reflows to one column instead of scrolling sideways.', '1.4.4 · 1.4.10'],
   ['No dragging required', 'The payment form uses checkboxes that can be changed with Space.', '2.5.7'],
-  ['Motion on your terms', 'Things move only to explain a change. If your device asks for less motion, the change is instant. The site is silent.', '2.2.2 · 2.3.3'],
+  ['Motion on your terms', 'Things move only to explain a change. If your device asks for less motion, the change is instant. Sound stays off until you ask a film to read to you.', '2.2.2 · 2.3.3'],
   ['Names, roles and labels', 'Every control has a name, every field a label, every toggle a state.', '4.1.2 · 3.3.2'],
 ];
 

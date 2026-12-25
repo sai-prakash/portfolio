@@ -49,9 +49,7 @@ export default function Lesson() {
     if (!/[.?!]$/.test(t)) timer.current = setTimeout(() => letItRun(t), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 170);
   }
   return (
-    <section className="lesson" id="lesson" aria-labelledby="lesson-title">
-      <h2 id="lesson-title">Why AI can sound sure and be wrong</h2>
-      <p>Three things to try. They explain why I build tools that show their source.</p>
+    <div className="lesson">
       <ol>
         <li>
           <h3>It guesses the next word</h3>
@@ -88,6 +86,6 @@ export default function Lesson() {
           <p className="small muted">The steps are written for this example. The risky part is step four: a poor agent stops too early.</p>
         </li>
       </ol>
-    </section>
+    </div>
   );
 }

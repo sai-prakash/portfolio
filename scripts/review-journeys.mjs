@@ -89,7 +89,7 @@ try {
     // A stray key press must not change the page.
     await page.keyboard.press('a');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');
-    await visit('/playground');
+    await visit('/playground#lesson');
     const lesson = page.locator('.lesson');
     await lesson.getByRole('button', { name: 'A person…' }).press('Enter');
     await lesson.getByRole('button', { name: 'Let it finish' }).press('Enter');
@@ -221,6 +221,9 @@ try {
     await tv.locator('.tv-screen').press('Escape');
     for (const key of ['ArrowRight', 'ArrowRight', 'Enter', 'Enter', 'ArrowRight', 'Enter']) await tv.locator('.tv-screen').press(key);
     await tv.getByText(/You made green/).waitFor();
+    // The longer experiments stay closed until someone opens one.
+    assert.equal(await page.locator('.fold[open]').count(), 0);
+    await page.locator('#form > summary').press('Enter');
     const form = page.locator('.trial').first();
     for (const checkbox of await form.getByRole('checkbox').all()) await checkbox.check();
     await form.getByRole('button', { name: 'Approve payment' }).press('Enter');
