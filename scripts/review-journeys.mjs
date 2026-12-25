@@ -186,12 +186,14 @@ try {
     assert.match(await theme.getByRole('status').innerText(), /All four systems match after 2 clicks/);
 
     await visit('/work/promptforge');
+    await page.locator('#pf-film summary').click();
     const film = page.locator('.film');
     await film.getByRole('radio', { name: '90 seconds' }).check();
     await film.getByRole('slider').fill('45');
     assert.match(await film.locator('figcaption').innerText(), /second model/);
     await film.getByRole('button', { name: 'Play', exact: true }).press('Enter');
     await film.getByRole('button', { name: 'Pause' }).press('Enter');
+    await page.locator('#pf-build summary').click();
     const pipe = page.locator('.pipe');
     await pipe.getByRole('button', { name: 'The two models disagree' }).press('Enter');
     await pipe.getByRole('button', { name: /30 days/ }).press('Enter');

@@ -38,6 +38,7 @@ export default function ReviewSample() {
       <p role="status" aria-atomic="true">{message}</p>
       <div className="actions">
         <button type="button" className={record.decision ? 'btn ghost' : 'btn'} onClick={() => setStage(advance)}>{action}</button>
+        {record.decision && <a href="/work/promptforge#reviewed">Inspect your correction in the PDF</a>}
         {record.decision && (
           <TrackLink href={`mailto:${site.email}?subject=Talking%20about%20PromptForge`} event="cta_email" data={{ where: 'review-complete' }}>Email Sai about this work</TrackLink>
         )}

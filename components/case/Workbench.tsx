@@ -1,5 +1,6 @@
 'use client';
-import { useRef, useState } from 'react';
+import EvidencePage from './EvidencePage';
+import { useEffect, useRef, useState } from 'react';
 
 /* A reviewer's workbench on a fictional agreement. One suggestion cites the wrong clause,
    one field has no answer in the text, and one page has not been read yet. */
@@ -26,6 +27,15 @@ const FIELDS: Field[] = [
 type Decision = { kind: 'approved' | 'corrected' | 'unresolved'; value: string | null };
 
 export default function Workbench() {
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const [transcript, setTranscript] = useState(false);
+  useEffect(() => {
+    if (location.hash === '#reviewed') {
+      setDone({ term: { kind: 'corrected', value: '30 days' } });
+      setSay('Your correction from Home. Payment is due in 30 days. The original 60 days referred to records.');
+      document.getElementById('reviewed')?.scrollIntoView({ block: 'start' });
+    }
+  }, []);
   const [active, setActive] = useState('term');
   const [done, setDone] = useState<Record<string, Decision>>({});
   const [read6, setRead6] = useState(false);
@@ -45,7 +55,11 @@ export default function Workbench() {
   const verified = Object.values(done).filter(d => d.kind !== 'unresolved').length;
   const finished = count === FIELDS.length;
 
-  function open(id: string) {
+  function open(id: string, fromList = false) {
+    if (fromList && matchMedia('(max-width: 800px)').matches) {
+      sourceRef.current?.focus({ preventScroll: true });
+      sourceRef.current?.scrollIntoView({ block: 'start' });
+    }
     setActive(id);
     setSay(
       id === 'law' && !read6 ? 'Page 6 has not been read yet. That is different from a clause that does not exist.'
@@ -67,8 +81,8 @@ export default function Workbench() {
   function reset() { setDone({}); setRead6(false); setActive('term'); setSay('Reset. Start with the payment term.'); land(); }
 
   return (
-    <div className="wb">
-      <div className="wb-doc">
+    <div className="wb" id="reviewed" style={{ scrollMarginTop: '6rem' }}>
+      <div className="wb-doc" ref={sourceRef} tabIndex={-1} style={{ scrollMarginTop: '5rem' }}>
         <div className="wb-pages" role="group" aria-label="Pages of the agreement">
           {PAGES.map((p) => {
             const pending = p.n === 6 && !read6;
@@ -78,7 +92,14 @@ export default function Workbench() {
           })}
         </div>
         {active === 'term' && !decision && <p className="wb-question"><strong>Is payment due in 60 days?</strong> Check the highlighted passage. Select a better source if the term is wrong.</p>}
-        <div className="wb-sheet">
+        {(page.n === 4 || page.n === 5) && <div className="row">
+          <button type="button" className="cbtn" onClick={() => setTranscript(t => !t)}>{transcript ? 'Show page' : 'Read as text'}</button>
+          <a href="/viewer-study/agreement.pdf">Open PDF extract</a>
+        </div>}
+        {!transcript && (page.n === 4 || page.n === 5) ?
+          <EvidencePage page={page.n} cite={cite} canCorrect={active === 'term' && !decision}
+            correct={() => decide({kind: 'corrected', value: '30 days'}, 'Corrected to 30 days. Clause 4.2 sets payment. The original citation is preserved.')} />
+          : <div className="wb-sheet">
           <p className="wb-sheet-title">{page.title}</p>
           {waiting ? (
             <div className="wb-unread">
@@ -92,7 +113,12 @@ export default function Workbench() {
                 ? <button key={j} type="button" className="wb-pick" onClick={() => decide({ kind: 'corrected', value: part.value! }, 'Corrected to 30 days, now linked to clause 4.2. The model’s 60 days stays on record beside it.')}>{part.text}</button>
                 : <span key={j}>{part.text}</span>)}</p>
           ))}
-        </div>
+        </div>}
+        {active === 'term' && decision?.kind === 'corrected' && <div className="pf-record">
+          <p>AI proposal · § 4.3 · <s>60 days</s></p>
+          <p><strong>Reviewer · § 4.2 · 30 days</strong></p>
+          <a href="#what-a-correction-is-worth">See how corrections test the next prompt</a>
+        </div>}
       </div>
 
       <div className="wb-side">
@@ -102,7 +128,7 @@ export default function Workbench() {
             const pending = f.id === 'law' && !read6;
             const bad = f.id === 'term' && wrong;
             const state = d ? (bad ? 'Approved, but wrong' : d.kind === 'approved' ? 'Approved' : d.kind === 'corrected' ? 'Corrected' : 'Left open') : pending ? 'Waiting for page 6' : 'To review';
-            return <li key={f.id}><button type="button" aria-pressed={active === f.id} data-state={bad ? 'bad' : d?.kind ?? (pending ? 'pending' : 'open')} onClick={() => open(f.id)}>
+            return <li key={f.id}><button type="button" aria-pressed={active === f.id} data-state={bad ? 'bad' : d?.kind ?? (pending ? 'pending' : 'open')} onClick={() => open(f.id, true)}>
               <span className="wb-name">{f.name}</span>
               <span className="wb-value">{pending ? '…' : d?.kind === 'corrected' ? <><s>{f.value}</s> {d.value}</> : f.value ?? 'No value found'}</span>
               <span className="wb-state">{state}</span>

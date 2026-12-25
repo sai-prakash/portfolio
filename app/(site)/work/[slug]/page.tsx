@@ -9,6 +9,7 @@ import Tries, { hasTries } from '@/components/sketch/Tries';
 import { DEMOS, type DemoName } from '@/components/demos/registry';
 import DemoRenderer from '@/components/demos/DemoRenderer';
 import { workFor } from '@/components/work/source';
+import Fold from '@/components/Fold';
 import Film from '@/components/film/Film';
 import { FILMS } from '@/components/film/films';
 import TrackLink from '@/components/TrackLink';
@@ -57,14 +58,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <h1>{c.headline || c.title}</h1>
         <p>{c.description}</p>
         {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'promptforge' ? '15+ projects · 90 to 20 min per document' : 'New experiment'}</p> : facts}
-        {c.slug in FILMS && <Film name={c.slug} />}
+        {c.slug !== 'promptforge' && c.slug in FILMS && <Film name={c.slug} />}
         {c.slug === 'promptforge' && (
           <nav aria-label="Inside PromptForge" className="pf-jumps">
-            <a href="#example">Try the review</a>
-            <a href="#the-path-of-one-document">How it works</a>
-            <a href="#what-a-correction-is-worth">Test two prompts</a>
+            <a href="#example">Review the PDF</a>
             <a href="#three-engineering-decisions">Engineering decisions</a>
-            <a href="#when-big-documents-stalled">What broke</a>
+            <a href="#pf-film">Watch the film</a>
           </nav>
         )}
         {hasTries(c.art) && <Tries name={c.art} />}
@@ -79,7 +78,13 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       )}
       {earlyDemo && <div className="wrap">{facts}</div>}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
-      <div className="wrap case-body"><Mdx source={c.body} /></div>
+      <div className="wrap case-body">{c.slug === 'promptforge' && c.body.includes('## What changed for the teams') ? <>
+        <Mdx source={c.body.slice(c.body.indexOf('## What changed for the teams'))} />
+        <Fold id="pf-build" title="How I built the review system" note="Workflow, architecture, prompt tests and page retries">
+          <Mdx source={c.body.slice(0, c.body.indexOf('## What changed for the teams'))} />
+        </Fold>
+        <Fold id="pf-film" title="Watch the walkthrough" note="30 seconds"><Film name="promptforge" /></Fold>
+      </> : <Mdx source={c.body} />}</div>
       <section className="wrap case-talk" aria-labelledby="talk">
         <h2 id="talk">Working on something similar?</h2>
         <div className="row" style={{ marginTop: '1.25rem' }}>

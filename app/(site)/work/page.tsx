@@ -20,7 +20,7 @@ const art: Record<string, string> = {
 
 /** What someone can do on the page, so they know before they open it. */
 const inside: Record<string, string> = {
-  promptforge: 'Watch a 30-second film, then correct the AI yourself.',
+  promptforge: 'Check the highlighted clause and correct the payment term.',
   'design-system-checks': 'Break a screen and see if the linter notices.',
   'liquidity-co-pilot': 'Turn an amendment on and watch the answer change.',
   'tyre-portal': 'Search the slow version, then the fast one.',
