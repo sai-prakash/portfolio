@@ -228,7 +228,7 @@ function ForWho({ who, ask, paste, close }: { who: Who; ask: (q: string) => void
   );
   return (
     <div className="ask-for"><h2>Then start anywhere</h2>
-      <ol><li><Link href="/about">Watch my story</Link><p>Under a minute, with a turtle and a lab teacher who wasn’t impressed.</p></li><li><Link href="/playground">Open the playground</Link><p>Things I made because I was curious.</p></li><li><a href="/playground#lesson">See why AI makes things up</a><p>Play with it for a minute.</p></li></ol>{back}</div>
+      <ol><li><Link href="/about">Walk from Chapra to Bengaluru</Link><p>One line, a turtle and a lab teacher who wasn’t impressed.</p></li><li><Link href="/playground">Open the playground</Link><p>Things I made because I was curious.</p></li><li><a href="/playground#lesson">See why AI makes things up</a><p>Play with it for a minute.</p></li></ol>{back}</div>
   );
 }
 

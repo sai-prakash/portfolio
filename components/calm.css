@@ -122,5 +122,7 @@
 
 @media print { .site-header, .site-footer { display: none; } }
 
+/* A drawing can run edge to edge without making the page wider than the window. */
+#main { overflow-x: clip; }
 .copy-says { display: inline-grid; justify-items: center; }
 .copy-says > span { grid-area: 1 / 1; }
