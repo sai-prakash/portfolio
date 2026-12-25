@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import GithubSlugger from 'github-slugger';
+import { BREAK } from '../lib/ask/find.ts';
 
 const root = process.cwd();
 const showDrafts = process.env.NODE_ENV === 'development' && !process.env.VERCEL_ENV;
@@ -17,9 +18,19 @@ function clean(md) {
     .replace(/```[\s\S]*?```/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`>#|]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+    // Every paragraph and list item ends as a sentence, so none runs into the next.
+    .split(/\n\s*\n|\n(?=\s*(?:[-*]|\d+\.) )/)
+    .map((p) => p.replace(/^\s*(?:[-*]|\d+\.) /, '').replace(/[*_`>#|]/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,;:?!])/g, '$1').trim())
+    .filter(Boolean)
+    .map((p) => p.replace(/:$/, '.').replace(/([^.?!”)])$/, '$1.'))
+    .join(' ');
+}
+
+/** Long sections become passages of about 180 words. A sentence is never cut in two. */
+function passages(text) {
+  const all = []; let now = '';
+  for (const s of text.split(BREAK)) { if (now && `${now} ${s}`.split(' ').length > 190) { all.push(now); now = s; } else now = now ? `${now} ${s}` : s; }
+  return now ? [...all, now] : all;
 }
 
 function chunk(kind, dir, urlBase) {
@@ -31,7 +42,7 @@ function chunk(kind, dir, urlBase) {
     const slug = f.replace(/\.mdx$/, '');
     const url = `${urlBase}/${slug}`;
     const title = String(data.title);
-    const intro = [data.headline, data.description].filter(Boolean).join(' ');
+    const intro = [data.headline, data.description].filter(Boolean).map((t) => t.replace(/([^.?!”)])$/, '$1.')).join(' ');
     if (intro) out.push({ id: `${slug}#intro`, kind, title, heading: title, url, text: intro });
     const anchors = new GithubSlugger();
     const sections = content.split(/\n(?=## )/);
@@ -41,11 +52,7 @@ function chunk(kind, dir, urlBase) {
       const sectionUrl = m ? url + '#' + anchors.slug(heading) : url;
       const text = clean(m ? s.slice(m[0].length) : s);
       if (text.split(' ').length < 12) continue;
-      // split long sections into ~180-word passages
-      const words = text.split(' ');
-      for (let i = 0; i < words.length; i += 180) {
-        out.push({ id: `${slug}#${out.length}`, kind, title, heading, url: sectionUrl, text: words.slice(i, i + 200).join(' ') });
-      }
+      for (const part of passages(text)) out.push({ id: `${slug}#${out.length}`, kind, title, heading, url: sectionUrl, text: part });
     }
   }
 }

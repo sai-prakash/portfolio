@@ -68,4 +68,18 @@ export function makeFinder(passages: Passage[]) {
   return { find, best };
 }
 
-export const sentences = (text: string) => text.split(/(?<=[a-z0-9%)”][.!?]”?) (?=[A-Z“0-9])/).map((s) => s.replace(/^[\s\-–]+|^\d+\.\s*/g, '').trim()).filter((s) => s.length > 12);
+/** Where one sentence ends and the next begins. */
+export const BREAK = /(?<=[a-zA-Z0-9%)”][.!?]”?) (?=[A-Z“0-9])/;
+export const sentences = (text: string) => text.split(BREAK).map((s) => s.replace(/^[\s\-–]+|^\d+\.\s*/g, '').trim()).filter((s) => s.length > 12);
+
+/** Which sentences contain the words someone is typing. The last word may be unfinished. */
+export function makeLive(texts: string[]) {
+  const docs = texts.map((t) => { const w = words(t); return { w, s: new Set(w.map(stem)) }; });
+  return (typed: string) => {
+    const all = words(typed), list = all.filter((w, i) => !STOP.has(w) && (w.length > 1 || i < all.length - 1)), heat = new Map<number, number>(); let full = 0;
+    if (!list.length) return { heat, full, any: 0 };
+    docs.forEach((d, i) => { const n = list.filter((w) => d.s.has(stem(w)) || d.w.some((x) => x.startsWith(w))).length; if (n) { heat.set(i, n / list.length); if (n === list.length) full++; } });
+    const any = heat.size; if (full) heat.forEach((v, i) => { if (v < 1) heat.delete(i); });
+    return { heat, full, any };
+  };
+}

@@ -3,23 +3,27 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
-import type { Passage } from '@/lib/ask/find';
+import { makeLive, sentences, type Passage } from '@/lib/ask/find';
+import type { Line } from '@/lib/ask/field';
 import type { Answer } from '@/lib/ask/evidence';
 import { open as openSurface, parts, update, type Message, type Part } from '@/lib/ask/a2ui';
 import { tellDot, WHO_EVENT } from '@/components/dot/bus';
 import type { Who } from '@/lib/notice';
 import { site } from '@/lib/site';
+import Field, { type FieldApi, type Sentence } from './Field';
 import PickTime from './PickTime';
 import './ask.css';
 
-type Folder = { name: string; note: string; sheets: number[]; files: { name: string; url: string }[] };
-type Kit = { passages: Passage[]; answer: (q: string) => Answer; jobLines: (t: string) => string[]; sample: string };
-type View = 'rest' | 'answer' | 'job' | 'who' | 'folder';
+type Kit = { passages: Passage[]; lines: (Sentence & { of: number })[]; live: ReturnType<typeof makeLive>; answer: (q: string) => Answer; jobLines: (t: string) => string[]; sample: string };
+type View = 'rest' | 'answer' | 'job' | 'who';
 
 let kit: Promise<Kit> | null = null;
 /** The search and its pages load when someone shows interest, not before. */
 const loadKit = () => kit ??= Promise.all([fetch('/search-index.json').then((r) => { if (!r.ok) throw new Error('search'); return r.json() as Promise<Passage[]>; }), import('@/lib/ask/evidence')])
-  .then(([passages, m]) => ({ passages, answer: m.makeAnswerer(passages).answer, jobLines: m.jobLines, sample: m.SAMPLE_JOB })).catch((e) => { kit = null; throw e; });
+  .then(([passages, m]) => {
+    const lines = passages.flatMap((p, of) => sentences(p.text).map((text, n, all) => ({ text, before: text.length < 48 && n ? all[n - 1] : '', of, source: sourceOf(p), url: p.url })));
+    return { passages, lines, live: makeLive(lines.map((l) => l.text)), answer: m.makeAnswerer(passages).answer, jobLines: m.jobLines, sample: m.SAMPLE_JOB };
+  }).catch((e) => { kit = null; throw e; });
 
 const QUESTIONS: Record<Who | '', string[]> = {
   '': ['Can you really code?', 'What went wrong?', 'Do people use what you build?'],
@@ -30,10 +34,14 @@ const QUESTIONS: Record<Who | '', string[]> = {
 };
 const WHO: { key: Who; label: string }[] = [{ key: 'manager', label: 'Hiring manager' }, { key: 'recruiter', label: 'Recruiter' }, { key: 'maker', label: 'Designer or engineer' }, { key: 'curious', label: 'Just curious' }];
 
+/** The bar that holds a quote. */
+const blockOf = (k: Kit, i: number, quote: string) => { const mine = k.lines.flatMap((l, n) => l.of === i ? [n] : []); return mine.find((n) => k.lines[n].text.includes(quote) || quote.includes(k.lines[n].text)) ?? mine[0] ?? 0; };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 const sourceOf = (p: Passage) => p.kind === 'journey' ? `My story, ${p.title}` : p.kind === 'cv' ? `CV, ${p.title}` : p.kind === 'about' ? 'About me' : p.heading === p.title ? p.title : `${p.title}, “${p.heading}”`;
 
-export default function AskHome({ folders, count, intro }: { folders: Folder[]; count: number; intro: ReactNode }) {
+const NO_HEAT = new Map<number, number>();
+
+export default function AskHome({ blocks, starts, groups, intro }: { blocks: [number, number][]; starts: number[]; groups: { place: number; page: string }[]; intro: ReactNode }) {
   const [view, setView] = useState<View>('rest');
   const [question, setQuestion] = useState('');
   const [asked, setAsked] = useState('');
@@ -41,15 +49,17 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
   const [from, setFrom] = useState('');
   const [guessed, setGuessed] = useState<Who | ''>('');
   const [messages, setMessages] = useState<Message[]>([]);
-  const [heat, setHeat] = useState<Record<number, number>>({});
+  const [heat, setHeat] = useState<Map<number, number>>(NO_HEAT);
+  const [won, setWon] = useState<number[]>([]);
+  const [say, setSay] = useState('');
   const [found, setFound] = useState<Answer | null>(null);
-  const [folder, setFolder] = useState(-1);
   const [detail, setDetail] = useState<'' | 'how' | 'xray'>('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [job, setJob] = useState('');
   const [tools, setTools] = useState<Kit | null>(null);
-  const run = useRef(0), root = useRef<HTMLElement>(null), field = useRef<HTMLInputElement>(null), out = useRef<HTMLDivElement>(null);
+  const run = useRef(0), root = useRef<HTMLElement>(null), field = useRef<HTMLInputElement>(null), out = useRef<HTMLDivElement>(null), blocksApi = useRef<FieldApi>(null);
+  const lines = useMemo<Line[]>(() => blocks.map(([len, of]) => ({ len, ...groups[of] })), [blocks, groups]);
   const shown = useMemo(() => parts(messages), [messages]);
 
   useEffect(() => {
@@ -59,30 +69,49 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
     return () => { removeEventListener(WHO_EVENT, hear); tellDot({ visit: null }); };
   }, []);
 
-  const start = (next: View) => { setView(next); setMessages([]); setHeat({}); setFound(null); setDetail(''); setError(''); setFolder(-1); tellDot({ visit: null }); return ++run.current; };
+  const start = (next: View) => { setView(next); setMessages([]); setHeat(NO_HEAT); setWon([]); setSay(''); setFound(null); setDetail(''); setError(''); tellDot({ visit: null }); return ++run.current; };
   const reset = () => { start('rest'); setQuestion(''); setAsked(''); field.current?.focus(); };
-  const sheet = (i: number) => root.current?.querySelector(`[data-sheet="${i}"]`) ?? null;
   const load = useCallback(async () => { const k = await loadKit(); setTools(k); return k; }, []);
+  const loadLines = useCallback(async () => (await load()).lines, [load]);
+
+  /** Light up the sentences that contain the words as someone types them. */
+  const typing = useRef(0);
+  async function type(q: string) {
+    setQuestion(q); const id = ++typing.current; if (view !== 'rest') return;
+    let k: Kit; try { k = await load(); } catch { return; } if (id !== typing.current) return;
+    const m = k.live(q); setHeat(m.heat);
+    setSay(q.trim().length < 2 ? '' : m.full ? `${m.full} ${m.full === 1 ? 'sentence matches' : 'sentences match'}. Press Enter for an answer.` : m.any ? `${m.any} ${m.any === 1 ? 'sentence comes' : 'sentences come'} close. Press Enter for an answer.` : '');
+  }
+
+  /** A bar leaves the field and becomes the highlight in the answer. */
+  function fly(block: number, to: string) {
+    const a = blocksApi.current?.rect(block), r = root.current, el = r?.querySelector(to); if (!a || !r || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const o = r.getBoundingClientRect(), b = el.getClientRects()[0], i = document.createElement('i'); i.className = 'ask-fly'; r.append(i);
+    Object.assign(i.style, { left: `${b.left - o.left}px`, top: `${b.top - o.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+    const back = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / Math.max(1, b.width)}, ${a.height / Math.max(1, b.height)})`;
+    i.animate([{ transform: back, opacity: 1 }, { transform: 'none', opacity: 1, offset: 0.8 }, { transform: 'none', opacity: 0 }], { duration: 760, easing: 'cubic-bezier(0.5, 0, 0.15, 1)' }).finished.finally(() => i.remove());
+  }
 
   async function ask(q: string) {
     q = q.trim(); if (!q) return field.current?.focus();
-    const id = start('answer'); setQuestion(q); setAsked(q); setBusy(true); tellDot({ note: 'asked' });
+    typing.current++; const id = start('answer'); setQuestion(q); setAsked(q); setBusy(true); tellDot({ note: 'asked' });
     try { track('home_question'); } catch { /* analytics is optional */ }
     let k: Kit;
     try { k = await load(); } catch { if (id === run.current) { setBusy(false); setError('The search didn’t load. Try again, or email me.'); } return; }
     if (id !== run.current) return;
     const a = k.answer(q); setFound(a);
-    if (a.how !== 'none') setHeat(Object.fromEntries(a.found.order.slice(0, 40).map((r) => [r.i, 0.45 * r.score / a.found.max])));
-    const list: Part[] = a.evidence.map((e, n) => ({ id: `e${n}`, component: 'Passage', before: e.before, quote: e.quote, source: sourceOf(k.passages[e.i]), url: k.passages[e.i].url, sheet: e.i }));
+    const near = new Map(a.found.order.slice(0, 24).map((x) => [x.i, x.score / a.found.max]));
+    if (a.how !== 'none') setHeat(new Map(k.lines.flatMap((l, n) => near.has(l.of) ? [[n, 0.4 * near.get(l.of)!] as const] : [])));
+    const list: Part[] = a.evidence.map((e, n) => ({ id: `e${n}`, component: 'Passage', before: e.before, quote: e.quote, source: sourceOf(k.passages[e.i]), url: k.passages[e.i].url, block: blockOf(k, e.i, e.quote) }));
     if (a.bars) list.splice(a.key === 'saved' ? 0 : 1, 0, { id: 'bars', component: 'Bars', ...a.bars });
     list.push({ id: 'note', component: 'Text', variant: 'note', text: a.how === 'picked' ? 'These are my own sentences from this site.' : a.how === 'words' ? 'I found these by matching your words, so check that they answer you.' : 'Nothing on this site answers that, and I won’t make something up.' });
     if (a.how === 'none') list.push({ id: 'mail', component: 'Link', text: 'Ask me directly', url: `mailto:${site.email}?subject=${encodeURIComponent(q)}` });
     const sent: Message[] = [openSurface('answer'), update('answer', { id: 'root', component: 'Column', children: list.map((p) => p.id) })];
     setMessages([...sent]);
     for (const p of list) {
-      if (p.component === 'Passage') { setHeat((h) => ({ ...h, [p.sheet]: 1 })); await wait(60); tellDot({ visit: sheet(p.sheet) }); await wait(420); } else await wait(140);
+      if (p.component === 'Passage') { setWon((w) => [...w, p.block]); blocksApi.current?.visit(p.block); await wait(380); } else await wait(140);
       if (id !== run.current) return;
-      sent.push(update('answer', p)); setMessages([...sent]);
+      sent.push(update('answer', p)); flushSync(() => setMessages([...sent])); if (p.component === 'Passage') fly(p.block, `.ask-passage[data-to="${p.block}"] mark`);
     }
     setBusy(false);
   }
@@ -98,18 +127,17 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
     const sent: Message[] = [openSurface('job'), update('job', { id: 'root', component: 'Column', children: ['sum', ...lines.map((_, n) => `n${n}`)] })];
     let ok = 0;
     for (const [n, need] of lines.entries()) {
-      const a = k.answer(need), e = a.evidence[0];
-      if (e) { setHeat((h) => ({ ...h, [e.i]: 1 })); await wait(40); tellDot({ visit: sheet(e.i) }); }
+      const a = k.answer(need), e = a.evidence[0], block = e ? blockOf(k, e.i, e.quote) : -1;
+      if (e) { setWon((w) => [...w, block]); blocksApi.current?.visit(block); }
       await wait(330); if (id !== run.current) return;
       if (a.how === 'picked') ok++;
-      sent.push(update('job', { id: 'sum', component: 'Text', variant: 'title', text: `${ok} of ${n + 1} with evidence` }, { id: `n${n}`, component: 'Need', need, how: a.how, ...(e && { quote: e.quote, url: k.passages[e.i].url, sheet: e.i }) }));
-      setMessages([...sent]);
+      sent.push(update('job', { id: 'sum', component: 'Text', variant: 'title', text: `${ok} of ${n + 1} with evidence` }, { id: `n${n}`, component: 'Need', need, how: a.how, ...(e && { quote: e.quote, url: k.passages[e.i].url, block }) }));
+      flushSync(() => setMessages([...sent])); if (e) fly(block, `.ask-need[data-n="n${n}"] i`);
     }
     setBusy(false);
   }
 
   const choose = (w: Who) => { flushSync(() => { start('who'); setWho(w); }); tellDot({ who: w }); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); };
-  const openFolder = (i: number) => { if (view === 'folder' && folder === i) return reset(); start('folder'); setFolder(i); tellDot({ note: 'opened' }); };
   const gaps = shown.filter((p) => p.component === 'Need' && p.how === 'none') as Extract<Part, { component: 'Need' }>[];
   const active = view !== 'rest';
 
@@ -119,10 +147,15 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
         {intro}
         <form className="ask-field" onSubmit={(e) => { e.preventDefault(); if (question.length > 160) check(question); else ask(question); }}>
           <label className="visually-hidden" htmlFor="ask-home">Ask about my work</label>
-          <input id="ask-home" ref={field} value={question} placeholder="Ask about my work" autoComplete="off" enterKeyHint="search" onFocus={() => { load().catch(() => {}); }} onChange={(e) => setQuestion(e.target.value)}
+          <input id="ask-home" ref={field} value={question} placeholder="Ask about my work" autoComplete="off" enterKeyHint="search" onFocus={() => { load().catch(() => {}); }} onChange={(e) => type(e.target.value)}
             onPaste={(e) => { const t = e.clipboardData.getData('text'); if (t.length > 160 || /\n.+\n/.test(t)) { e.preventDefault(); check(t); } }} />
           <button type="submit">Ask</button>
         </form>
+      </div>
+
+      <Field lines={lines} starts={starts} small={active} heat={heat} won={won} say={say} api={blocksApi} load={loadLines} />
+
+      <div className="ask-start">
         <ul className="ask-links" aria-label="Questions to start with">
           {QUESTIONS[who].filter((q) => q !== asked || !active).map((q) => <li key={q}><button type="button" onPointerEnter={() => { load().catch(() => {}); }} onClick={() => ask(q)}>{q}</button></li>)}
           <li><button type="button" onClick={() => { start('job'); setJob(''); load().catch(() => {}); }}>Paste a job description</button></li>
@@ -132,24 +165,9 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
         </div>
       </div>
 
-      <div className="ask-folders">
-        <p id="folders">My whole journey, in folders. {count} pages and passages.</p>
-        <ul aria-labelledby="folders">
-          {folders.map((f, i) => (
-            <li key={f.name}>
-              <button type="button" className="folder" aria-expanded={folder === i} data-hot={f.sheets.some((s) => heat[s] === 1) ? '' : undefined} onClick={() => openFolder(i)}>
-                <span className="folder-sheets" aria-hidden="true">{f.sheets.map((s) => <i key={s} data-sheet={s} data-on={heat[s] === 1 ? '' : undefined} style={{ '--heat': Math.min(1, heat[s] ?? 0) } as React.CSSProperties} />)}</span>
-                <span className="folder-front"><b>{f.name}</b><small>{f.note}</small></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
       {active && <div className="ask-out" ref={out}>
         <div className="ask-back"><button type="button" onClick={reset}>Back to the start</button></div>
         {error && <p role="alert">{error}</p>}
-        {view === 'folder' && folder >= 0 && <div className="ask-files"><h2>{folders[folder].name}</h2><p>{folders[folder].note}</p><ul>{folders[folder].files.map((f) => <li key={f.name}><Link href={f.url}>{f.name}</Link></li>)}</ul></div>}
         {view === 'who' && who && <ForWho who={who} ask={ask} paste={() => { start('job'); setJob(''); }} />}
         {view === 'job' && !job && !busy && <form className="ask-job" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('job') ?? '').trim(); if (t) check(t); }}>
           <h2><label htmlFor="job">Paste your job description</label></h2>
@@ -159,7 +177,7 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
           <p className="small muted">The text stays in your browser. I only count that someone used this.</p>
         </form>}
         <div className="ask-surface" aria-live="polite" aria-busy={busy}>
-          {busy && !shown.length && <p className="muted">Looking through the folders…</p>}
+          {busy && !shown.length && <p className="muted">Reading my sentences…</p>}
           {shown.map((p) => <PartView key={p.id} part={p} />)}
         </div>
         {!busy && view === 'job' && shown.length > 0 && <div className="ask-after">
@@ -179,7 +197,7 @@ export default function AskHome({ folders, count, intro }: { folders: Folder[]; 
           {detail === 'xray' && <div className="ask-xray"><p>The answer arrives as this list of parts, in the shape of A2UI 0.9.1. The page decides how to draw each one, so an answer can’t run code.</p><pre tabIndex={0} aria-label="The messages behind this answer">{messages.map((m) => JSON.stringify(m)).join('\n')}</pre></div>}
         </div>}
       </div>}
-      <Threads root={root} on={!busy && view === 'answer'} dep={shown.length} />
+      <Threads root={root} api={blocksApi} on={!busy && view === 'answer'} dep={shown.length} />
     </section>
   );
 }
@@ -188,8 +206,8 @@ function PartView({ part: p }: { part: Part }) {
   if (p.component === 'Text') return p.variant === 'title' ? <h2>{p.text}</h2> : <p className="muted">{p.text}</p>;
   if (p.component === 'Link') return <p><a className="btn" href={p.url}>{p.text}</a></p>;
   if (p.component === 'Bars') return <figure className="ask-bars" style={{ '--to': p.to / p.from } as React.CSSProperties}><div>{p.from}</div><div>{p.label ?? p.to}</div><figcaption>{p.unit}</figcaption></figure>;
-  if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.sheet}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url} onClick={() => tellDot({ note: 'opened' })}>{p.source}</Link></cite></blockquote>;
-  if (p.component === 'Need') return <div className="ask-need" data-how={p.how}><i role="img" aria-label={{ picked: 'Evidence', words: 'Word match only', none: 'Nothing on this site' }[p.how]} /><div><b>{p.need}</b><p>{p.how === 'none' ? 'Nothing on this site. Ask me.' : p.url ? <Link href={p.url}>{p.quote}</Link> : p.quote}</p></div></div>;
+  if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.block}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url} onClick={() => tellDot({ note: 'opened' })}>{p.source}</Link></cite></blockquote>;
+  if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i role="img" aria-label={{ picked: 'Evidence', words: 'Word match only', none: 'Nothing on this site' }[p.how]} /><div><b>{p.need}</b><p>{p.how === 'none' ? 'Nothing on this site. Ask me.' : p.url ? <Link href={p.url}>{p.quote}</Link> : p.quote}</p></div></div>;
   return null;
 }
 
@@ -229,8 +247,8 @@ function ForWho({ who, ask, paste }: { who: Who; ask: (q: string) => void; paste
   );
 }
 
-/** Dotted lines from each quote to its sheet in the folders, on wide screens. */
-function Threads({ root, on, dep }: { root: React.RefObject<HTMLElement | null>; on: boolean; dep: number }) {
+/** Dotted lines from each quote to its bar in the field, on wide screens. */
+function Threads({ root, api, on, dep }: { root: React.RefObject<HTMLElement | null>; api: React.RefObject<FieldApi | null>; on: boolean; dep: number }) {
   const [lines, setLines] = useState<string[]>([]);
   useEffect(() => {
     if (!on) { setLines([]); return; }
@@ -238,13 +256,13 @@ function Threads({ root, on, dep }: { root: React.RefObject<HTMLElement | null>;
       const r = root.current; if (!r || innerWidth < 900) return setLines([]);
       const o = r.getBoundingClientRect();
       setLines([...r.querySelectorAll<HTMLElement>('.ask-passage')].flatMap((q) => {
-        const s = r.querySelector(`[data-sheet="${q.dataset.to}"]`); if (!s) return [];
-        const a = q.getBoundingClientRect(), b = s.getBoundingClientRect(), x = a.right - o.left, y = a.top - o.top + 26, tx = b.left - o.left + b.width / 2, ty = b.top - o.top, m = x + (tx - x) * 0.5;
-        return [`M${x} ${y}C${m} ${y} ${tx} ${Math.min(y, ty) - 30} ${tx} ${ty}`];
+        const b = api.current?.rect(Number(q.dataset.to)); if (!b) return [];
+        const a = q.getBoundingClientRect(), x = a.right - o.left, y = a.top - o.top + 26, tx = b.left - o.left - 3, ty = b.top - o.top + b.height / 2, m = x + (tx - x) * 0.5;
+        return [`M${x} ${y}C${m} ${y} ${m} ${ty} ${tx} ${ty}`];
       }));
     };
-    const t = setTimeout(draw, 380); addEventListener('resize', draw);
-    return () => { clearTimeout(t); removeEventListener('resize', draw); };
-  }, [on, dep, root]);
-  return lines.length ? <svg className="ask-threads" aria-hidden="true">{lines.map((d) => <path key={d} d={d} pathLength={1} />)}</svg> : null;
+    const t = setTimeout(draw, 380); addEventListener('resize', draw); addEventListener('scroll', draw, { passive: true });
+    return () => { clearTimeout(t); removeEventListener('resize', draw); removeEventListener('scroll', draw); };
+  }, [on, dep, root, api]);
+  return lines.length ? <svg className="ask-threads" aria-hidden="true">{lines.map((d, i) => <path key={i} d={d} />)}</svg> : null;
 }

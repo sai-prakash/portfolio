@@ -8,6 +8,7 @@ export const colors = [
   { name: 'ink', light: '#17191E', dark: '#F2F3F5', use: 'Text and lines that matter' },
   { name: 'ink-2', light: '#5A5F68', dark: '#A8ADB7', use: 'Secondary text' },
   { name: 'line', light: '#D9DCE1', dark: '#383D46', use: 'Dividers and sketch lines, never text' },
+  { name: 'field', light: '#C3C8D0', dark: '#4A505B', use: 'A sentence on the home page, seen from far away' },
   { name: 'indigo', light: '#17191E', dark: '#F2F3F5', use: 'Links and focus. The same as ink, so colour is left for evidence' },
   { name: 'indigo-wash', light: '#ECEEF1', dark: '#2A2E36', use: 'Selected, quietly' },
   { name: 'haldi', light: '#FFD84D', dark: '#FFD84D', use: 'Evidence. The only colour on the page' },

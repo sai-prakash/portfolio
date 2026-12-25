@@ -2,39 +2,39 @@
   "facts": [
     {
       "topic": "Current role",
-      "text": "Sai Prakash is a Staff Design Engineer (Vice President) at JPMorgan Chase in Bengaluru, on the Manhattan Design System team. He works on agent-readable documentation, MCP strategy and specifications for the design system, evaluation of AI-generated UI, and AI-assisted design tooling."
+      "text": "I am a Staff Design Engineer (Vice President) at JPMorgan Chase in Bengaluru, on the Manhattan Design System team. I work on agent-readable documentation, MCP strategy and specifications for the design system, evaluation of AI-generated UI, and AI-assisted design tooling."
     },
     {
       "topic": "Experience",
-      "text": "Sai has fourteen years of experience across design and engineering. He was at SAP Labs India from August 2012 to January 2023, as Front-end Developer in the Scholar @ SAP programme, Developer, Solution Advisor Specialist, and Lead Design Engineer (official title: Senior UX Design Specialist). He then joined JPMorgan Chase as Software Engineer III in Design & AI Engineering, before his current role."
+      "text": "I have fourteen years of experience across design and engineering. I was at SAP Labs India from August 2012 to January 2023, as Front-end Developer in the Scholar @ SAP programme, Developer, Solution Advisor Specialist, and Lead Design Engineer (official title: Senior UX Design Specialist). I then joined JPMorgan Chase as Software Engineer III in Design & AI Engineering, before my current role."
     },
     {
       "topic": "Shipped AI products",
-      "text": "Sai designed PromptForge and wrote most of its code, using AI coding tools, on a team of five between July 2025 and January 2026. He also mentored two engineers. PromptForge extracts answers from loan documents, shows the paragraph behind each one, has a person check it, and turns corrections into test data for other AI systems. It cut processing from about 90 minutes to 20 per document, is used by 15+ projects and has an estimated $1.2M in annual capacity value. Sai built its PDF viewer, linked answers to paragraph IDs, moved processing to one job per page, and added a second model to check answers. He led research and interaction design for Liquidity Co-Pilot, where specialists can inspect evidence before deciding. Processing a loan facility fell from about 218 minutes to 37, with a team of eleven, between June 2023 and July 2025."
+      "text": "I designed PromptForge and wrote most of its code, using AI coding tools, on a team of five between July 2025 and January 2026. I also mentored two engineers. PromptForge extracts answers from loan documents, shows the paragraph behind each one, has a person check it, and turns corrections into test data for other AI systems. It cut processing from about 90 minutes to 20 per document, is used by 15+ projects and has an estimated $1.2M in annual capacity value. I built its PDF viewer, linked answers to paragraph IDs, moved processing to one job per page, and added a second model to check answers. I led research and interaction design for Liquidity Co-Pilot, where specialists can inspect evidence before deciding. Processing a loan facility fell from about 218 minutes to 37, with a team of eleven, between June 2023 and July 2025."
     },
     {
       "topic": "Mobile work at SAP",
-      "text": "At SAP Labs India, Sai led design through beta for a mobile app for field sales teams. It brought planning, scheduling and reporting into one timeline, on tablet and phone. He also redesigned a tyre maker’s dealer portal after tracing its slow pages to how they loaded data, designed and helped code a theme manager for SAP BusinessObjects, and coded the front end of a story library used by presales teams in three regions."
+      "text": "At SAP Labs India, I led design through beta for a mobile app for field sales teams. It brought planning, scheduling and reporting into one timeline, on tablet and phone. I also redesigned a tyre maker’s dealer portal after tracing its slow pages to how they loaded data, designed and helped code a theme manager for SAP BusinessObjects, and coded the front end of a story library used by presales teams in three regions."
     },
     {
       "topic": "Design systems and agents",
-      "text": "Sai built a design linter that won an internal hackathon. Over 1,000 designers have used it since launch, and his evaluator for AI-written code helped cut design system errors from 137 to 39 on average in the apps checked, and he helped teams adopt it before publishing. Sai builds tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
+      "text": "I built a design linter that won an internal hackathon. Over 1,000 designers have used it since launch, and my evaluator for AI-written code helped cut design system errors from 137 to 39 on average in the apps checked, and I helped teams adopt it before publishing. I build tooling that helps coding agents use a design system properly: documentation split into parts an agent loads as needed, MCP specifications and a prototype server, and checks that grade generated interfaces, which grew out of the linter."
     },
     {
-      "topic": "Roles he is open to",
-      "text": "Sai is based in Bengaluru and is open to relocation to the UK or Germany for design engineering roles in applied AI and design systems. He can start about three months after an offer. His German is at beginner level, and he is learning."
+      "topic": "Roles I am open to",
+      "text": "I am based in Bengaluru and open to relocation to the UK or Germany for design engineering roles in applied AI and design systems. I can start about three months after an offer. My German is at beginner level, and I am learning."
     },
     {
       "topic": "Education",
-      "text": "Sai holds a BCA from BIT Mesra (2012) and an M.Tech in Software Engineering from BITS Pilani (2016), completed while working."
+      "text": "I hold a BCA from BIT Mesra (2012) and an M.Tech in Software Engineering from BITS Pilani (2016), completed while working."
     },
     {
       "topic": "Awards",
-      "text": "Sai was a finalist for the Asia Pacific CEO Award at JPMorgan Chase in 2024 and received an SAP VP Award in 2016. His design linter won an internal hackathon in 2026."
+      "text": "I was a finalist for the Asia Pacific CEO Award at JPMorgan Chase in 2024 and received an SAP VP Award in 2016. My design linter won an internal hackathon in 2026."
     },
     {
       "topic": "Contact",
-      "text": "The fastest way to reach Sai is email at saiprak@gmail.com. He is also on LinkedIn at linkedin.com/in/prakashsai and GitHub at github.com/sai-prakash."
+      "text": "The fastest way to reach me is email at saiprak@gmail.com. I am also on LinkedIn at linkedin.com/in/prakashsai and GitHub at github.com/sai-prakash."
     },
     {
       "topic": "This website",

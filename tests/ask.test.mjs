@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { makeAnswerer, jobLines, SAMPLE_JOB, TOPICS } from '../lib/ask/evidence.ts';
-import { FOLDERS, folderOf, filesIn } from '../lib/ask/folders.ts';
+import { PLACES, pageOf, placeOf } from '../lib/ask/places.ts';
+import { STARTS } from '../lib/ask/starts.ts';
+import { arrange } from '../lib/ask/field.ts';
+import { makeLive, sentences } from '../lib/ask/find.ts';
 import { train } from '../lib/ask/tiny-model.ts';
 import { slots } from '../lib/times.ts';
 import { EMPTY, mood, radius, host, guess, nextStep } from '../lib/notice.ts';
@@ -36,10 +39,9 @@ test('the made-up job is read line by line', () => {
   const how = jobLines(SAMPLE_JOB).map((l) => answer(l).how);
   assert.deepEqual(how, ['picked', 'picked', 'picked', 'picked', 'picked', 'picked', 'none', 'none']);
 });
-test('every passage is in a folder and no folder is empty', () => {
-  const n = FOLDERS.map(() => 0); passages.forEach((p) => n[folderOf(p)]++);
+test('every passage has a place in the journey and no place is empty', () => {
+  const n = PLACES.map(() => 0); passages.forEach((p) => n[placeOf(p)]++);
   assert.ok(n.every((x) => x > 0), n.join()); assert.equal(n.reduce((a, b) => a + b), passages.length);
-  FOLDERS.forEach((_, i) => assert.ok(filesIn(i, passages).length));
 });
 test('the small model only offers words that followed on the site', () => {
   const m = train(['the dot is yellow.', 'the dot is live.', 'the dot moves.']);
@@ -61,4 +63,31 @@ test('the dot reads behaviour, never identity', () => {
   assert.ok(radius(0) === 8 && radius(3e5) > radius(6e4) && radius(9e9) <= 17);
   assert.equal(host('https://www.linkedin.com/in/someone?x=1', 'a.app'), 'linkedin.com'); assert.equal(host('https://a.app/work', 'a.app'), ''); assert.equal(guess('linkedin.com'), 'recruiter');
   assert.equal(nextStep({ ...EMPTY, who: 'recruiter' }, '/').href, '/cv'); assert.equal(nextStep({ ...EMPTY, who: 'recruiter' }, '/cv').href, '/hire#time');
+});
+
+const lines = passages.flatMap((p) => sentences(p.text).map((t) => ({ len: t.length, place: placeOf(p), page: pageOf(p) })));
+for (const box of [{ x: 20, y: 40, w: 346, h: 300 }, { x: 0, y: 0, w: 358, h: 96 }, { x: 600, y: 90, w: 620, h: 600 }, { x: 0, y: 0, w: 280, h: 280 }])
+  for (const kind of ['page', 'time', 'project', 'triangle', 'temple', 'monster']) {
+    if (box.h < 300 && (kind === 'time' || kind === 'project')) continue;
+    test(`${lines.length} sentences as “${kind}” in ${box.w} by ${box.h}: all inside, none overlapping`, () => {
+      const { at } = arrange(kind, lines, box, PLACES); assert.equal(at.filter(Boolean).length, lines.length);
+      for (const b of at) assert.ok(b.w > 0.3 && b.h > 0.5 && b.x >= box.x - 0.5 && b.y >= box.y - 0.5 && b.x + b.w <= box.x + box.w + 0.5 && b.y + b.h <= box.y + box.h + 0.5, JSON.stringify(b));
+      const rows = new Map(); for (const b of at) { const k = Math.round(b.y * 4); (rows.get(k) ?? rows.set(k, []).get(k)).push(b); }
+      for (const r of rows.values()) { r.sort((a, b) => a.x - b.x); for (let i = 1; i < r.length; i++) assert.ok(r[i].x >= r[i - 1].x + r[i - 1].w - 0.05); }
+    });
+  }
+
+test('typing lights up the sentences that contain the words, even half a word', () => {
+  const live = makeLive(passages.flatMap((p) => sentences(p.text)));
+  assert.equal(live('').any, 0); assert.equal(live('can you').any, 0); assert.equal(live('zzqx').any, 0);
+  assert.ok(live('linter').full > 5); assert.ok(live('lint').full >= live('linter').full); assert.ok(live('design system').full < live('design').full);
+});
+
+test('every sentence that glows on the home page is still on the site, word for word', () => {
+  const all = passages.flatMap((p) => sentences(p.text)); for (const s of STARTS) assert.ok(all.includes(s), s);
+});
+
+test('no sentence is cut short or runs into the next one', () => {
+  const site = passages.filter((p) => p.kind === 'case study' || p.kind === 'article').flatMap((p) => sentences(p.text));
+  assert.deepEqual(site.filter((s) => !/[.!?)”]$/.test(s) || / - |[a-z]\. [A-Z]/.test(s)), []);
 });

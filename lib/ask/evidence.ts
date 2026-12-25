@@ -13,9 +13,9 @@ const BARS: Record<string, Bars> = {
 type Topic = { key: string; test: RegExp; picks: Pick[]; bars?: keyof typeof BARS };
 export const TOPICS: Topic[] = [
   { key: 'gap', picks: [], test: /\b(swift|swiftui|kotlin|kubernetes|k8s|terraform|aws|gcp|java(?!script)|golang|rust|c\+\+|angular|vue|unity|unreal|native (ios|android)|(fluent|fluency|c1|c2|b2|native|conversational)[\w ,]*german|german (speaker|fluency)|p&l|budget|line manag\w*|people manager|phd)\b/i },
-  { key: 'german', test: /\b(speak|learn\w*|language|know)\b.*\bgerman\b|\bgerman\b.*\b(language|skills|level)\b/i, picks: [['About Sai', 'His German is at beginner level']] },
-  { key: 'start', test: /\b(notice period|start date|when can (you|he) (start|join)|available from|availability)\b/i, picks: [['About Sai', 'He can start about three months']] },
-  { key: 'move', test: /\b(germany|german|berlin|munich|frankfurt|london|uk|united kingdom|relocat\w*|visa|sponsorship|based in|where (is|are|does) .*(live|based))\b/i, picks: [['About Sai', 'Sai is based in Bengaluru'], ['About Sai', 'He can start about three months']] },
+  { key: 'german', test: /\b(speak|learn\w*|language|know)\b.*\bgerman\b|\bgerman\b.*\b(language|skills|level)\b/i, picks: [['About Sai', 'My German is at beginner level']] },
+  { key: 'start', test: /\b(notice period|start date|when can (you|he) (start|join)|available from|availability)\b/i, picks: [['About Sai', 'I can start about three months']] },
+  { key: 'move', test: /\b(germany|german|berlin|munich|frankfurt|london|uk|united kingdom|relocat\w*|visa|sponsorship|based in|where (is|are|does) .*(live|based))\b/i, picks: [['About Sai', 'I am based in Bengaluru'], ['About Sai', 'I can start about three months']] },
   { key: 'child', test: /\b(child(hood)?|grew up|grow up|chapra|as a kid|first computer|how did (you|he) start|passion|logo)\b/i, picks: [['Chapra', 'I typed a few commands'], ['Chapra', 'I made “Hello, I am Sai”'], ['Chapra', 'An art teacher taught me']] },
   { key: 'wrong', test: /\b(wrong|fail\w*|mistakes?|broke|stuck|stalled|difficult|hardest)\b/i, picks: [['PromptForge', 'They filled the memory'], ['Liquidity Co-Pilot', 'Each one solved the problem for half'], ['Tyre ordering portal', 'I don’t know if it was built']] },
   { key: 'mcp', test: /\b(mcp|model context protocol|agentic|coding agents?)\b/i, picks: [['JPMorgan Chase', 'Wrote the MCP specifications'], ['Design systems for agents', 'An MCP server lets the agent']] },
@@ -34,9 +34,9 @@ export const TOPICS: Topic[] = [
   { key: 'charts', test: /\b(data ?vi[sz]\w*|visuali[sz]ation|charts?|d3|dashboards?|real[- ]time|performance)\b/i, picks: [['SAP Labs India', 'Built real-time dashboards'], ['Tyre ordering portal', 'No request finished in under']] },
   { key: 'mobile', test: /\b(mobile|ios|android|offline|tablet)\b/i, picks: [['SAP Labs India', 'Led design through beta'], ['Field sales app', 'The app kept working']] },
   { key: 'prototype', test: /\b(prototyp\w*|workshops?|0[- ]?(to|-)[- ]?1|zero to one|ambigu\w*)\b/i, picks: [['SAP Labs India', 'Ran workshops'], ['Fuel delivery', 'I worked out the idea']] },
-  { key: 'years', test: /\b(\d+\+? ?years?|seniority|staff|principal|background|career|sap|experience)\b/i, picks: [['About Sai', 'Sai has fourteen years'], ['About Sai', 'He was at SAP Labs']] },
-  { key: 'study', test: /\b(degree|education|university|bachelor\w*|master\w*|study|studied)\b/i, picks: [['About Sai', 'Sai holds']] },
-  { key: 'award', test: /\b(awards?|recogni\w*|prizes?)\b/i, picks: [['About Sai', 'Sai was a finalist']] },
+  { key: 'years', test: /\b(\d+\+? ?years?|seniority|staff|principal|background|career|sap|experience)\b/i, picks: [['About Sai', 'I have fourteen years'], ['About Sai', 'I was at SAP Labs']] },
+  { key: 'study', test: /\b(degree|education|university|bachelor\w*|master\w*|study|studied)\b/i, picks: [['About Sai', 'I hold a']] },
+  { key: 'award', test: /\b(awards?|recogni\w*|prizes?)\b/i, picks: [['About Sai', 'I was a finalist']] },
   { key: 'contact', test: /\b(contact|email|reach|hire|call|talk|linkedin)\b/i, picks: [['About Sai', 'The fastest way']] },
 ];
 

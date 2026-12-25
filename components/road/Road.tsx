@@ -5,6 +5,7 @@ import { drawRoad, GROUND } from './line';
 import * as toys from './toys';
 import type { MakeToy, Toy } from './toys';
 import { tellDot } from '@/components/dot/bus';
+import { palette } from '@/lib/palette';
 import './road.css';
 
 export type Stop = { file: string; short: string; title: string; text: string };
@@ -25,9 +26,7 @@ export default function Road({ stops }: { stops: Stop[] }) {
 
   useEffect(() => {
     const c = canvas.current!, x = c.getContext('2d')!, road = drawRoad(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const swatch = document.createElement('i'); swatch.hidden = true; document.body.append(swatch); let look = { card: '', ink: '', soft: '', line: '', mark: '' };
-    const colours = () => { const get = (v: string) => { swatch.style.color = `var(--${v})`; return getComputedStyle(swatch).color; }; look = { card: get('card'), ink: get('ink'), soft: get('ink-2'), line: get('line'), mark: get('haldi') }; };
-    colours(); const theme = new MutationObserver(colours); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); const scheme = matchMedia('(prefers-color-scheme: dark)'); scheme.addEventListener('change', colours);
+    const tint = palette({ card: 'card', ink: 'ink', soft: 'ink-2', line: 'line', mark: 'haldi' }, () => wake()), look = tint.now;
     let pos = 0, want = 0, going = false, toy: Toy | null = null, frame = 0, last = 0, seen = true, stop = 0, drag: null | { x: number; pos: number; far: number } = null;
     const endToy = () => { toy?.end?.(); toy = null; box.current?.replaceChildren(); };
     const arrive = () => { setThere(true); const b = box.current!; b.replaceChildren(); toy = TOYS[stops[stop].file]?.({ box: b, still, colours: () => look }) ?? null; };
@@ -54,7 +53,7 @@ export default function Road({ stops }: { stops: Stop[] }) {
     const hash = () => { const i = stops.findIndex((s) => `#${s.file}` === location.hash); if (i >= 0) { walk.current(i); c.closest('.road')!.scrollIntoView({ block: 'start' }); } return i >= 0; };
     addEventListener('hashchange', hash);
     if (!hash()) { stop = 0; want = road.stops[0]; going = true; wake(); }
-    return () => { cancelAnimationFrame(frame); endToy(); view.disconnect(); theme.disconnect(); scheme.removeEventListener('change', colours); swatch.remove(); removeEventListener('hashchange', hash); removeEventListener('resize', wake); document.removeEventListener('visibilitychange', wake); tellDot({ visit: null }); };
+    return () => { cancelAnimationFrame(frame); endToy(); view.disconnect(); tint.end(); removeEventListener('hashchange', hash); removeEventListener('resize', wake); document.removeEventListener('visibilitychange', wake); tellDot({ visit: null }); };
   }, [stops]);
 
   const s = stops[at], end = at === stops.length - 1;

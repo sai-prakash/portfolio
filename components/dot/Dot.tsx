@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { site } from '@/lib/site';
 import { EMPTY, guess, host, mood, nextStep, radius, span, why, type Notes } from '@/lib/notice';
-import { hearDot, WHO_EVENT } from './bus';
+import { DOT_HELD, hearDot, WHO_EVENT } from './bus';
 import './dot.css';
 
 const KEY = 'yellow-dot';
@@ -87,11 +87,12 @@ export default function Dot() {
     const move = (e: PointerEvent) => {
       if (!held) return; const now = performance.now(), dt = Math.max(8, now - held.t);
       held.moved += Math.hypot(e.clientX - held.x, e.clientY - held.y); held.vx = held.vx * 0.5 + (e.clientX - held.x) / dt * 0.5; held.vy = held.vy * 0.5 + (e.clientY - held.y) / dt * 0.5;
-      if (held.moved > 6) { held.x = e.clientX; held.y = e.clientY; } held.t = now; wake();
+      if (held.moved > 6) { held.x = e.clientX; held.y = e.clientY; tellHeld(false); } held.t = now; wake();
     };
     let thrown = false;
+    const tellHeld = (done: boolean) => { if (held) dispatchEvent(new CustomEvent(DOT_HELD, { detail: { x: held.x, y: held.y, done } })); };
     const up = () => {
-      if (!held) return; const h = held; held = null; thrown = h.moved > 8;
+      if (!held) return; const h = held, soft = Math.hypot(h.vx, h.vy) <= 0.25; if (h.moved > 8 && soft) tellHeld(true); held = null; thrown = h.moved > 8;
       if (thrown) { n.throws++; vx = Math.max(-2.4, Math.min(2.4, h.vx)); vy = Math.max(-2.4, Math.min(2.4, h.vy)); if (!still && Math.hypot(vx, vy) > 0.25) fly = performance.now() + 1900; }
       wake();
     };

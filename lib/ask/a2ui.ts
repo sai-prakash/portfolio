@@ -5,9 +5,9 @@ export const CATALOG = 'https://sai-prakash.vercel.app/ask/v1';
 export type Part =
   | { id: string; component: 'Column'; children: string[] }
   | { id: string; component: 'Text'; text: string; variant?: 'title' | 'note' }
-  | { id: string; component: 'Passage'; before: string; quote: string; source: string; url: string; sheet: number }
+  | { id: string; component: 'Passage'; before: string; quote: string; source: string; url: string; block: number }
   | { id: string; component: 'Bars'; from: number; to: number; unit: string; label?: string }
-  | { id: string; component: 'Need'; need: string; how: 'picked' | 'words' | 'none'; quote?: string; url?: string; sheet?: number }
+  | { id: string; component: 'Need'; need: string; how: 'picked' | 'words' | 'none'; quote?: string; url?: string; block?: number }
   | { id: string; component: 'Link'; text: string; url: string };
 export type Message = { version: 'v0.9.1' } & ({ createSurface: { surfaceId: string; catalogId: string } } | { updateComponents: { surfaceId: string; components: Part[] } });
 

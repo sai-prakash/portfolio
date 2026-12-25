@@ -6,14 +6,19 @@ import Sketch from '@/components/sketch/Sketch';
 import AskHome from '@/components/ask/AskHome';
 import Lesson from '@/components/ask/Lesson';
 import PickTime from '@/components/ask/PickTime';
-import type { Passage } from '@/lib/ask/find';
-import { FOLDERS, filesIn, folderOf } from '@/lib/ask/folders';
+import { sentences, type Passage } from '@/lib/ask/find';
+import { STARTS } from '@/lib/ask/starts';
+import { pageOf, placeOf } from '@/lib/ask/places';
 import index from '@/public/search-index.json';
 import { site } from '@/lib/site';
 import './engineering.css';
 
 const passages = index as Passage[];
-const folders = FOLDERS.map((f, i) => ({ ...f, sheets: passages.flatMap((p, n) => folderOf(p) === i ? [n] : []), files: filesIn(i, passages) }));
+/* Only the length of each sentence and where it belongs. The words load when someone starts to read. */
+const blocks = passages.flatMap((p, n) => sentences(p.text).map((s) => [s.length, n] as [number, number]));
+const said = passages.flatMap((p) => sentences(p.text));
+const starts = STARTS.map((s) => said.indexOf(s));
+const groups = passages.map((p) => ({ place: placeOf(p), page: pageOf(p) }));
 
 const cases = [
   { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', role: 'Tooling and evaluation',
@@ -33,7 +38,7 @@ const cases = [
 export default function Home() {
   return (
     <div className="wrap engineer">
-      <AskHome count={passages.length} folders={folders} intro={<>
+      <AskHome blocks={blocks} starts={starts} groups={groups} intro={<>
         <h1>I design AI tools, and I write the code that runs them<span data-dot-home="" /></h1>
         <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase in Bengaluru. I’m open to moving to the UK or Germany.</p>
       </>} />

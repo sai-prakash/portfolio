@@ -23,12 +23,14 @@ try {
 
     await visit('/');
     const sample = page.locator('.sample');
-    // A question opens the folders and answers in the site's own words.
+    // Every sentence is a bar. Typing lights some up, and a question answers in the site's own words.
     const home = page.locator('.ask');
+    await home.getByRole('textbox', { name: 'Ask about my work' }).fill('design system');
+    await home.getByText(/^\d+ sentences match\./).waitFor();
     await home.getByRole('textbox', { name: 'Ask about my work' }).fill('What went wrong?');
     await page.keyboard.press('Enter');
     await home.getByText('They filled the memory and stalled.').waitFor();
-    assert.ok(await home.locator('[data-sheet][data-on]').count() >= 2);
+    assert.ok(await home.locator('.ask-passage[data-to]').count() >= 2);
     await press('How did it find this?');
     await press('Show the data');
     assert.match(await home.getByLabel('The messages behind this answer').innerText(), /updateComponents/);
@@ -44,8 +46,21 @@ try {
     await press('Recruiter');
     assert.match(await home.innerText(), /three months after an offer/);
     await press('Back to the start');
-    await home.getByRole('button', { name: /SAP/ }).press('Enter');
-    assert.ok(await home.getByRole('link', { name: 'Theme manager' }).isVisible());
+    await press('By year');
+    await home.getByText('SAP, 2012 to 2023').waitFor();
+    await press('As a picture');
+    await home.getByRole('link', { name: 'Draw it yourself' }).waitFor();
+    await press('Another picture');
+    await home.getByText('A temple on my road to school').waitFor();
+    await press('Surprise me');
+    const line = home.locator('.field-read[data-how=kept]');
+    await line.waitFor();
+    const first = await line.locator('p').innerText();
+    await line.getByRole('button', { name: 'Next sentence' }).press('Enter');
+    await page.waitForFunction(t => document.querySelector('.field-read p').innerText !== t, first);
+    await page.keyboard.press('Escape');
+    await line.waitFor({ state: 'detached' });
+    await press('As a page');
     const lesson = page.locator('.lesson');
     await lesson.getByRole('button', { name: 'A person…' }).press('Enter');
     await lesson.getByRole('button', { name: 'Let it finish' }).press('Enter');
