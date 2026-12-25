@@ -10,12 +10,14 @@ export function slots(now: number, offsetAt: (t: number) => number, days = 3, pe
     const day = first + d * DAY, weekday = new Date(day + IST).getUTCDay();
     if (weekday === 0 || weekday === 6) continue;
     const both: Slot[] = [];
-    for (let h = 8; h <= 20; h += 0.5) {
+    for (let h = 9; h <= 17.5; h += 0.5) {
       const at = day + h * HOUR, local = new Date(at + offsetAt(at) * 60000), hour = local.getUTCHours() + local.getUTCMinutes() / 60, there = local.getUTCDay();
-      if (hour >= 8 && hour <= 18 && there !== 0 && there !== 6) both.push({ at });
+      if (hour >= 9 && hour <= 17.5 && there !== 0 && there !== 6) both.push({ at });
     }
-    const step = Math.max(1, Math.floor(both.length / perDay));
-    const picked = both.filter((_, i) => i % step === 0).slice(0, perDay);
+    // Spread suggestions across the overlap, including its last half hour.
+    const count = Math.min(both.length, perDay);
+    const picked = Array.from({ length: count }, (_, i) =>
+      both[Math.round(i * (both.length - 1) / Math.max(1, count - 1))]);
     if (picked.length) out.push(picked);
   }
   return out;

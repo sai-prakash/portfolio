@@ -9,16 +9,28 @@ import './ask.css';
 export default function PickTime() {
   const [days, setDays] = useState<Slot[][] | null>(null);
   const [zone, setZone] = useState('');
-  useEffect(() => { setDays(slots(Date.now(), (t) => -new Date(t).getTimezoneOffset())); setZone(Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, ' ')); }, []);
+  useEffect(() => { setDays(slots(Date.now(), (t) => -new Date(t).getTimezoneOffset())); setZone(Intl.DateTimeFormat().resolvedOptions().timeZone); }, []);
   const time = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const day = (at: number, long = false) => new Date(at).toLocaleDateString('en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
-  const mail = (at: number) => `mailto:${site.email}?subject=${encodeURIComponent('A call with Sai')}&body=${encodeURIComponent(`Hi Sai,\n\nCan we talk on ${day(at, true)} at ${time(at)} (${zone})? That is ${inBengaluru(at)} for you in Bengaluru.\n\nThe role or project:\n`)}`;
-  if (!days) return <p className="muted">Finding times that suit us both…</p>;
-  if (!days.length) return <p>Our working days don’t overlap, but I can do an early or late call. <a href={`mailto:${site.email}?subject=${encodeURIComponent('A call with Sai')}`}>Email me a time</a>.</p>;
+  const day = (at: number, long = false) => new Date(at).toLocaleDateString('en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  const mail = (at: number) => `mailto:${site.email}?subject=${encodeURIComponent('A call with Sai')}&body=${encodeURIComponent(`Hi Sai,\n\nWould a 30-minute call work on ${day(at, true)} at ${time(at)} (${zone})? That is ${inBengaluru(at)} for you in Bengaluru.\n\nThe role or project:\n`)}`;
+  if (!days) return <p className="muted">You can also email me a time and your time zone.</p>;
+  if (!days.length) return <p>I couldn’t find a shared time in our working days. <a href={`mailto:${site.email}?subject=${encodeURIComponent('A call with Sai')}`}>Email me a time</a>.</p>;
   return (
     <div className="pick-time">
-      <ul>{days.map((d) => <li key={d[0].at}><b>{day(d[0].at)}</b>{d.map((s) => <a key={s.at} href={mail(s.at)} onClick={() => { try { track('cta_time'); } catch { /* analytics is optional */ } }}>{time(s.at)}<span className="visually-hidden"> on {day(s.at, true)}. Opens an email</span></a>)}</li>)}</ul>
-      <p className="small muted">Times are in {zone}. Choosing one opens an email with the time filled in. I’ll confirm it.</p>
+      <p className="small muted">30 minutes · Your time zone ({zone.replace(/_/g, ' ')})</p>
+      <p>Choose a time to draft an email. I’ll confirm by reply.</p>
+      <ul style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 11rem), 1fr))' }}>
+        {days.map((d, index) => {
+          const { at } = d[index % d.length];
+          return (
+            <li key={at} style={{ display: 'block' }}>
+              <a href={mail(at)} onClick={() => { try { track('cta_time'); } catch { /* optional */ } }}>
+                {day(at)} · {time(at)}<span className="visually-hidden">. Opens an email</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
