@@ -80,3 +80,8 @@
 .home-end h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; }
 .home-end > h2 + p { margin: .8rem 0 1rem; font-size: var(--fs-h); color: var(--ink-2); }
 .home-paths { margin: 1.6rem 0 0; }
+
+.engineer .proof-entry { margin-top: 1.3rem; }
+.engineer .ask:not([data-view="rest"]) .proof-entry { display: none; }
+.engineer #review { scroll-margin-top: 6rem; }
+.engineer .sample .actions { gap: .35rem 1rem; }

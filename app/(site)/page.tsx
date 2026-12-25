@@ -1,3 +1,4 @@
+import TrackLink from '@/components/TrackLink';
 import Link from 'next/link';
 import ReviewSample from '@/components/ReviewSample';
 import ShowWork from '@/components/work/ShowWork';
@@ -39,8 +40,12 @@ export default function Home() {
   return (
     <div className="wrap engineer">
       <AskHome blocks={blocks} starts={starts} groups={groups} intro={<>
-        <h1>I design AI tools, and I write the code that runs them<span data-dot-home="" /></h1>
-        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the UK or Germany.</p>
+        <h1>I design and build AI tools people can check<span data-dot-home="" /></h1>
+        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. My team cut document processing from 90 to 20 minutes. I’m open to UK and Germany roles.</p>
+        <div className="actions proof-entry">
+          <TrackLink className="btn" href="#review" event="try_review" data={{ where: 'intro' }}>Check an AI answer</TrackLink>
+          <TrackLink href={`mailto:${site.email}`} event="cta_email" data={{ where: 'intro' }}>Email Sai</TrackLink>
+        </div>
       </>} />
       <section className="eng-feature" aria-labelledby="feature-name">
         <ShowWork name="review" source={readSource('lib/review-example.ts', ['decisionRecord', 'advance'])}>
@@ -59,7 +64,7 @@ export default function Home() {
           </div>
         </div>
         <div className="sample-frame" id="review" tabIndex={-1}>
-          <p className="kicker">Try it · Fictional agreement</p>
+          <p className="kicker">PromptForge · Fictional agreement</p>
           <ReviewSample />
         </div>
         </div>
@@ -83,9 +88,8 @@ export default function Home() {
       <Lesson />
       <section className="home-end" aria-labelledby="talk">
         <h2 id="talk">Shall we talk?</h2>
-        <p>Pick a time that suits us both, or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        <p>Email <TrackLink href={`mailto:${site.email}`} event="cta_email" data={{ where: 'home-end' }}>{site.email}</TrackLink> or suggest a call.</p>
         <PickTime />
-        <p className="home-paths">Not yet? See <Link href="/work">all my work</Link>, <Link href="/playground">the playground</Link> or <Link href="/writing">my writing</Link>.</p>
       </section>
     </div>
   );

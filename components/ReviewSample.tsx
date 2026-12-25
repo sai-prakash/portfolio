@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import TrackLink from './TrackLink';
+import { site } from '@/lib/site';
 import { useWork } from './work/ShowWork';
 import { advance, decisionRecord, passages, type ReviewStage } from '@/lib/review-example';
 
@@ -34,7 +36,12 @@ export default function ReviewSample() {
         ))}
       </div>
       <p role="status" aria-atomic="true">{message}</p>
-      <button type="button" className="btn" onClick={() => setStage(advance)}>{action}</button>
+      <div className="actions">
+        <button type="button" className={record.decision ? 'btn ghost' : 'btn'} onClick={() => setStage(advance)}>{action}</button>
+        {record.decision && (
+          <TrackLink href={`mailto:${site.email}?subject=Talking%20about%20PromptForge`} event="cta_email" data={{ where: 'review-complete' }}>Email Sai about this work</TrackLink>
+        )}
+      </div>
       <noscript>Clause 4.2 sets payment at 30 days. The 60 days in clause 4.3 refer to record retention.</noscript>
     </section>
   );
