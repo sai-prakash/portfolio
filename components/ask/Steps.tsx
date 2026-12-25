@@ -33,16 +33,16 @@ export default function Steps({ question, passages, lines, picked, show, land, a
     { title: 'My site is cut into pieces', call: 'chunking',
       body: <p>There are {passages.length} short passages with {lines.length} sentences. Each bar is one sentence. A search works better on small pieces than on whole pages.</p> },
     { title: 'Your question becomes search words', call: 'the query',
-      body: <><p className="step-question">{question.split(/\s+/).map((w, i) => { const plain = words(w)[0]; return <span key={i} data-kept={plain && kept.has(plain) && !STOP.has(plain) ? '' : undefined}>{w}</span>; })}</p><p>Small words say little, so they’re dropped. The yellow ones do the searching.</p></> },
+      body: <><p className="step-question">{question.split(/\s+/).map((w, i) => { const plain = words(w)[0]; return <span key={i} data-kept={plain && kept.has(plain) && !STOP.has(plain) ? '' : undefined}>{w}</span>; })}</p><p>Small words say little, so they’re dropped. The yellow ones do the searching, along with other endings and a few related words.</p></> },
     { title: 'Every passage gets a score', call: 'retrieval',
       body: <><ol className="step-bars">{top.map((r) => <li key={r.i}><div aria-hidden="true">{used.map((j, k) => r.parts[j].value > 0 && <i key={j} data-n={k} style={{ '--w': `${r.parts[j].value / found.max * 100}%`, '--d': `${k * 0.35}s` } as React.CSSProperties}>{found.words[j]}</i>)}</div><span>{lines.find((l) => l.of === r.i)?.source}</span></li>)}</ol>
-        <p>A rarer word earns more points. Here, “{rare}” counts the most.</p><p className="muted">Many systems compare meaning instead, with embeddings. I match words, so I can show you why each passage won.</p></> },
+        <p>A rarer word earns more points. In the top passage, “{rare}” counts the most.</p><p className="muted">Many systems compare meaning instead, with embeddings. I match words, so I can show you why each passage won.</p></> },
     { title: 'The best ones win', call: 'grounding',
-      body: <><ol className="step-wins">{wins.map((w) => <li key={w.block}><p>{w.quote}</p><Link href={lines[w.block].url}>{lines[w.block].source}</Link></li>)}</ol><p>Each one keeps a link to its page, so you can check it.</p>{picked && <p className="muted">Matching words can miss the point. For common questions like yours, I chose the evidence by hand.</p>}</> },
+      body: <><ol className="step-wins">{wins.map((w) => <li key={w.block}><p>{w.quote}</p><Link href={lines[w.block].url}>{lines[w.block].source}</Link></li>)}</ol><p>Each one keeps a link to its page, so you can check it.</p></> },
     { title: 'Then I stop, on purpose', call: 'generation',
-      body: <><p>Most AI assistants take one more step. They give these passages to a language model, and it writes the reply. The whole recipe is called RAG, or retrieval-augmented generation.</p><p>I show my own sentences instead, so nothing here is made up. The cost is that it can’t sum things up for you.</p>
+      body: <><p>Most AI assistants take one more step. They give these passages to a language model, and it writes the reply. The whole recipe is called RAG, or retrieval-augmented generation.</p><p>I show my own sentences instead, unchanged. A match can still miss the point, and it can’t sum things up for you.</p>
         <div className="row"><button type="button" className="btn" onClick={again}>Ask your own question</button><button type="button" className="btn ghost" onClick={() => dispatchEvent(new CustomEvent('ask-sai:open', { detail: { question } }))}>Let a small model reply</button></div>
-        <p className="small muted">The model downloads to your browser and runs there. It can be wrong. <a href="#lesson">See why</a></p></> },
+        <p className="small muted">The model downloads to your browser and runs there. It can be wrong. <Link href="/playground#lesson">See why</Link></p></> },
   ], s = steps[n];
   return (
     <div className="steps" ref={box}>
@@ -52,6 +52,7 @@ export default function Steps({ question, passages, lines, picked, show, land, a
         <button type="button" className="btn" disabled={n === steps.length - 1} onClick={() => go(n + 1)}>Next</button>
       </div>
       <h2 tabIndex={-1}>{s.title}</h2>
+      {picked && <p className="steps-by">I chose the answer to your question by hand. These steps show what the search finds on its own.</p>}
       <div className="step" key={n}>{s.body}</div>
     </div>
   );

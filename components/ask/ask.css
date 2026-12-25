@@ -12,11 +12,9 @@
 .ask-links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
 :is(.ask-links, .ask-more, .ask-back, .ask-for li) button, .ask-more a { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
 .ask-more a { display: inline-flex; align-items: center; }
-.ask-who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.9rem; color: var(--ink-2); }
-.ask-who > span { flex-basis: 100%; }
-.ask-who button { min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: var(--r-inset); background: var(--card); color: var(--ink); font: 500 var(--fs-m) var(--f-text); cursor: pointer; }
-.ask-who button:hover, .ask-who button[data-guess] { border-color: var(--ink); }
-.ask-who button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ask-who { margin: 0; color: var(--ink-2); line-height: 2; }
+.ask-who button { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--fs-m) var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
+.ask-who button:hover { text-decoration-thickness: 2px; }
 
 /* The field: one bar for each sentence on the site */
 .field { min-width: 0; }
@@ -40,7 +38,6 @@
 .field-ways { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin-top: 0.5rem; }
 .field-ways button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font: 500 var(--fs-m) var(--f-text); cursor: pointer; }
 .field-ways button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }
-.field-ways button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--haldi); text-decoration-thickness: 4px; text-underline-offset: 0.3em; }
 .ask-fly { position: absolute; z-index: 5; background: var(--haldi); border-radius: var(--r-small); transform-origin: 0 0; pointer-events: none; }
 
 /* What comes back */
@@ -62,9 +59,11 @@
 .ask-bars figcaption { margin: 0; }
 .ask-need { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0.8rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
 .ask-need i { width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--ink); border-radius: var(--r-control); }
-.ask-need[data-how='picked'] i { background: var(--haldi); }
-.ask-need[data-how='words'] i { background: linear-gradient(90deg, var(--haldi) 50%, transparent 50%); }
-.ask-need[data-how='none'] i { border-style: dashed; }
+.ask-need[data-how='found'] i { background: var(--haldi); }
+.ask-need[data-how='near'] i { background: linear-gradient(90deg, var(--haldi) 50%, transparent 50%); }
+.ask-need:is([data-how='none'], [data-how='ask']) i { border-style: dashed; }
+.ask-need p span { font-weight: 600; color: var(--ink); }
+.steps-by { margin: 0.6rem 0 0; padding: 0.5rem 0.8rem; background: var(--paper-2); border-radius: var(--r-inset); }
 .ask-need b { font-weight: 600; }
 .ask-need p, .ask-need a { color: var(--ink-2); }
 .ask-after { margin-top: 1rem; }
@@ -142,7 +141,6 @@
   .ask[data-view='rest'] .ask-top { align-self: center; grid-row: 1 / span 2; padding-bottom: 3rem; }
   .field { grid-column: 2; grid-row: 1 / span 2; }
   .ask-start { grid-column: 1 / -1; grid-row: 3; margin-top: 1.6rem; }
-  .ask-who > span { flex-basis: auto; margin-right: 0.4rem; }
   .ask:not([data-view='rest']) { grid-template-rows: auto 1fr; }
   :is(.field, .field[data-tall]) .field-slot { height: clamp(440px, 100vh - 270px, 680px); }
   .ask-out { grid-column: 1; }

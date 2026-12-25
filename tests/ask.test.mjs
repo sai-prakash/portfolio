@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { makeAnswerer, jobLines, SAMPLE_JOB, TOPICS } from '../lib/ask/evidence.ts';
+import { makeAnswerer, makeChecker, jobLines, SAMPLE_JOB, TOPICS } from '../lib/ask/evidence.ts';
 import { PLACES, pageOf, placeOf } from '../lib/ask/places.ts';
 import { STARTS } from '../lib/ask/starts.ts';
 import { arrange } from '../lib/ask/field.ts';
@@ -13,7 +13,7 @@ import { EMPTY, mood, radius, host, guess, nextStep } from '../lib/notice.ts';
 
 execFileSync('node', ['scripts/build-index.mjs']);
 const passages = JSON.parse(fs.readFileSync('public/search-index.json', 'utf8'));
-const { answer, pick } = makeAnswerer(passages);
+const { answer, pick } = makeAnswerer(passages), check = makeChecker({ answer, pick });
 
 test('every hand-picked quote is on the site', () => {
   for (const t of TOPICS) for (const p of t.picks) assert.ok(pick(p), `${t.key}: ${p.join(' / ')}`);
@@ -36,8 +36,18 @@ test('it says when there is nothing', () => {
   for (const q of ['Do you know Kubernetes?', 'Ship a native iOS app in Swift', 'Fluent German', 'favourite colour of banana', 'A sense of humour']) assert.equal(answer(q).how, 'none', q);
 });
 test('the made-up job is read line by line', () => {
-  const how = jobLines(SAMPLE_JOB).map((l) => answer(l).how);
-  assert.deepEqual(how, ['picked', 'picked', 'picked', 'picked', 'picked', 'picked', 'none', 'none']);
+  assert.deepEqual(jobLines(SAMPLE_JOB).map((l) => check(l).how), ['found', 'found', 'found', 'found', 'found', 'found', 'none', 'none']);
+});
+test('the job check never claims what the site can’t show', () => {
+  const how = { ask: ['Must be authorised to work in the UK without sponsorship.', 'Ten years of experience building production AI applications.', '5+ years of front-end experience', 'You have managed a team of 10 designers', 'On-site in Berlin 3 days a week', 'Comfortable with ambiguity'],
+    none: ['German B2', 'Fluent German', 'PhD in computer science', 'Train foundation models from scratch', 'Deep expertise in PyTorch and CUDA', 'Experience with GraphQL', 'Experience in healthcare', 'Ship a native iOS app in Swift'], near: ['Experience with React, TypeScript and AWS.'], found: ['Experience with React and TypeScript.'] };
+  for (const [want, lines] of Object.entries(how)) for (const l of lines) assert.equal(check(l).how, want, l);
+  assert.match(check('Experience with React, TypeScript and AWS.').note, /Nothing here about AWS/);
+  assert.match(check('Experience with React and TypeScript.').evidence.quote, /code/);
+});
+test('reading a job keeps its numbers and every line', () => {
+  assert.deepEqual(jobLines('5+ years of React\n1. Ship things well\n- React\n2) Mentor people\n3 days on site'), ['5+ years of React', 'Ship things well', 'React', 'Mentor people', '3 days on site']);
+  assert.equal(jobLines(Array(40).fill('Build good things').join('\n')).length, 40);
 });
 test('every passage has a place in the journey and no place is empty', () => {
   const n = PLACES.map(() => 0); passages.forEach((p) => n[placeOf(p)]++);

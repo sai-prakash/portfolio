@@ -13,6 +13,7 @@ export type FieldApi = { rect: (i: number) => DOMRect | null; visit: (i: number)
 type Open = { i: number; how: 'near' | 'kept' | 'shown'; over?: boolean };
 type Props = { lines: Line[]; starts: number[]; small: boolean; heat: Map<number, number>; won: number[]; say: string; api: React.Ref<FieldApi>; load: () => Promise<Sentence[]>; how: () => void };
 
+const WAYS: { order: Arrange; say: string }[] = [{ order: 'page', say: 'Back to a page' }, { order: 'time', say: 'Sort by year' }, { order: 'project', say: 'Sort by project' }, { order: 'triangle', say: 'Draw a picture' }, { order: 'temple', say: 'Draw another' }, { order: 'monster', say: 'Draw one more' }];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -27,10 +28,13 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
   const [labels, setLabels] = useState<Label[]>([]);
   const seen = useRef(new Set<number>()); const [count, setCount] = useState(0);
   const now = useRef(open); now.current = open;
+  const kind = useRef(order); kind.current = order;
   const picture = PICTURES.find((p) => p.kind === order);
 
   const get = useCallback(async () => { if (!texts.current) { texts.current = await load(); ready((v) => v + 1); } return texts.current; }, [load]);
-  const read = useCallback((i: number, how: Open['how'], over = false) => { if (how !== 'shown') touched.current = true; get().then(() => setOpen((o) => o?.i === i && o.how === how ? o : { i, how, over })).catch(() => {}); }, [get]);
+  /* Each look has a number. If the finger has gone by the time the words load, that look is dropped. */
+  const look = useRef(0);
+  const read = useCallback((i: number, how: Open['how'], over = false) => { if (how !== 'shown') touched.current = true; const id = ++look.current; get().then(() => id === look.current && setOpen((o) => o?.i === i && o.how === how ? o : { i, how, over })).catch(() => {}); }, [get]);
 
   useImperativeHandle(api, () => ({
     rect: (i) => { const b = engine.current?.goal(i), o = slot.current?.getBoundingClientRect(); return b && o ? new DOMRect(o.left + b.x, o.top + b.y, b.w, b.h) : null; },
@@ -45,11 +49,11 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
     /* Once per visit: the triangle becomes the page, then the dot opens one sentence to show how this works. */
     let fresh = !calm(); try { if (sessionStorage.getItem('field-seen')) fresh = false; sessionStorage.setItem('field-seen', '1'); } catch { /* private windows */ }
     if (fresh) {
-      e.start('triangle'); timers.push(setTimeout(() => { if (!touched.current) setLabels(e.arrange('page')); }, 850));
+      e.start('triangle'); timers.push(setTimeout(() => { if (kind.current === 'page') setLabels(e.arrange('page')); }, 850));
       timers.push(setTimeout(async () => { await get().catch(() => null); if (!touched.current && scrollY < 40) read(starts[0], 'shown'); }, 2300), setTimeout(() => setOpen((o) => o?.how === 'shown' ? null : o), 6400));
     } else { e.start('page'); idle(first); }
-    const other = (ev: PointerEvent) => { touched.current = true; if (now.current?.how === 'shown' || !box.contains(ev.target as Node)) setOpen(null); };
-    const key = (ev: KeyboardEvent) => { touched.current = true; if (ev.key === 'Escape') setOpen(null); };
+    const other = (ev: PointerEvent) => { touched.current = true; if (now.current?.how === 'shown' || !box.contains(ev.target as Node)) { look.current++; setOpen(null); } };
+    const key = (ev: KeyboardEvent) => { touched.current = true; if (ev.key === 'Escape') { look.current++; setOpen(null); } };
     const held = (ev: Event) => { const d = (ev as CustomEvent).detail as { x: number; y: number; done: boolean }, o = box.getBoundingClientRect(), x = d.x - o.left, y = d.y - o.top;
       if (x < 0 || y < 0 || x > o.width || y > o.height) { if (now.current?.how === 'near') setOpen(null); return; } read(e.near(x, y), d.done ? 'kept' : 'near', true); };
     addEventListener('pointerdown', other); addEventListener('keydown', key); addEventListener(DOT_HELD, held);
@@ -79,16 +83,19 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
     if (open?.how === 'kept' || (ev.pointerType !== 'mouse' && !ev.buttons) || (ev.target as Element).closest('a, button')) return;
     const o = slot.current!.getBoundingClientRect(); read(engine.current!.near(ev.clientX - o.left, ev.clientY - o.top), 'near', ev.pointerType !== 'mouse');
   };
-  const lift = (ev: React.PointerEvent) => { if (ev.pointerType !== 'mouse' && now.current?.how === 'near') read(now.current.i, 'kept', true); };
-  const keep = (ev: React.MouseEvent) => { if ((ev.target as Element).closest('a, button')) return; const o = slot.current!.getBoundingClientRect(); read(open?.how === 'near' ? open.i : engine.current!.near(ev.clientX - o.left, ev.clientY - o.top), 'kept'); tellDot({ note: 'opened' }); };
-  const surprise = async () => { const t = await get().catch(() => null); if (!t) return; const best = starts.filter((i) => !seen.current.has(i)), good = best.length ? best : t.flatMap((s, i) => s.text.length > 45 && s.text.length < 150 && !seen.current.has(i) ? [i] : []); if (good.length) read(good[Math.floor(Math.random() * good.length)], 'kept'); };
+  const from = useRef([0, 0]), lifted = useRef(0);
+  const lift = (ev: React.PointerEvent) => { if (ev.pointerType === 'mouse' || now.current?.how !== 'near') return; if (Math.hypot(ev.clientX - from.current[0], ev.clientY - from.current[1]) > 8) lifted.current = performance.now(); read(now.current.i, 'kept', true); };
+  const leave = () => { if (now.current?.how !== 'kept' && !lifted.current) look.current++; setOpen((o) => o?.how === 'near' ? null : o); };
+  const keep = (ev: React.MouseEvent) => { if ((ev.target as Element).closest('a, button')) return; if (performance.now() - lifted.current < 500) return; const o = slot.current!.getBoundingClientRect(); read(open?.how === 'near' ? open.i : engine.current!.near(ev.clientX - o.left, ev.clientY - o.top), 'kept'); tellDot({ note: 'opened' }); };
+  const surprise = async () => { const t = await get().catch(() => null); if (!t) return; const best = starts.filter((i) => !seen.current.has(i)), good = best.length ? best : t.flatMap((s, i) => s.text.length > 45 && s.text.length < 150 && !seen.current.has(i) ? [i] : []); if (good.length) read(good[best.length ? 0 : Math.floor(Math.random() * good.length)], 'kept'); };
   const s = open && texts.current?.[open.i];
-  const button = (key: Arrange, name: string) => <button type="button" aria-pressed={order === key} onClick={() => setOrder(key)}>{name}</button>;
+  /* One button that says what it will do next. */
+  const next = WAYS[(WAYS.findIndex((w) => w.order === order) + 1) % WAYS.length];
 
   return (
     <div className="field" data-small={small || undefined} data-tall={order === 'time' || order === 'project' || undefined}>
       <div className="field-top"><p className="field-say" role="status">{say || (picture ? <>{picture.say}. <Link href={picture.href}>{picture.link}</Link></> : count >= 4 ? <>You’ve read {count} of my {lines.length} sentences. <Link href="/hire#time">Hear the rest from me</Link></> : count ? `You’ve read ${count} of the ${lines.length} sentences on this site.` : `${lines.length} sentences from this site.${quiet ? ' Start with a yellow one.' : ' One bar each.'}`)}</p>{!small && <button type="button" onClick={how}>See how it works</button>}</div>
-      <div className="field-slot" ref={slot} onPointerMove={point} onPointerUp={lift} onPointerLeave={() => setOpen((o) => o?.how === 'near' ? null : o)} onClick={keep}>
+      <div className="field-slot" ref={slot} onPointerMove={point} onPointerUp={lift} onPointerDown={(ev) => { from.current = [ev.clientX, ev.clientY]; lifted.current = 0; }} onPointerCancel={() => { look.current++; setOpen((o) => o?.how === 'near' ? null : o); }} onPointerLeave={leave} onClick={keep}>
         <canvas ref={canvas} aria-hidden="true" />
         {labels.map((l) => <span key={l.text} className="field-label" style={{ left: l.x, top: l.y - 16, maxWidth: l.w }}>{l.text}</span>)}
         <i className="field-spot" ref={spot} aria-hidden="true" />
@@ -97,10 +104,9 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
           {open.how === 'kept' ? <div><Link href={s.url}>{s.source}</Link><button type="button" onClick={() => read((open.i + 1) % lines.length, 'kept')}>Next sentence</button></div> : <small>{s.source}</small>}
         </div>}
       </div>
-      <div className="field-ways" role="group" aria-label="Arrange the sentences">
-        {button('page', 'Page')}{button('time', 'Year')}{button('project', 'Project')}
-        <button type="button" aria-pressed={Boolean(picture)} onClick={() => setOrder(PICTURES[picture ? (PICTURES.indexOf(picture) + 1) % PICTURES.length : 0].kind)}>{picture ? 'Another picture' : 'Picture'}</button>
-        <button type="button" onClick={surprise}>Surprise me</button>
+      <div className="field-ways">
+        <button type="button" onClick={surprise}>Open one for me</button>
+        <button type="button" onClick={() => setOrder(next.order)}>{next.say}</button>
       </div>
     </div>
   );
@@ -137,7 +143,7 @@ function makeEngine(canvas: HTMLCanvasElement, lines: Line[]) {
       if (i === chosen && !apart && k > 0.5) continue;
       const g = i === chosen && k ? 1 : glow[i]; c.globalAlpha = 1 - some * 0.45 * (1 - g); c.fillStyle = read[i] ? look.now.wash : look.now.line; c.fillRect(x, y, w, h);
       if (g > 0.01) { c.globalAlpha = g; c.fillStyle = look.now.mark; c.fillRect(x, y, w, h); }
-      if (winners.has(i)) { c.globalAlpha = 1; c.strokeStyle = look.now.ink; c.lineWidth = 1.5; c.strokeRect(x - 1.5, y - 1.5, Math.max(w, 5) + 3, h + 3); }
+      if (winners.has(i) || g > 0.95) { c.globalAlpha = winners.has(i) ? 1 : (g - 0.95) * 20; c.strokeStyle = look.now.ink; c.lineWidth = winners.has(i) ? 1.5 : 1; c.strokeRect(x - 1.5, y - 1.5, Math.max(w, 5) + 3, h + 3); }
     }
     c.globalAlpha = 1; if (busy) wake();
   }
@@ -150,7 +156,7 @@ function makeEngine(canvas: HTMLCanvasElement, lines: Line[]) {
     part(box: Box | null, i = -1, over = false) { want = box; chosen = i; apart = over; wake(); },
     seen(i: number) { read[i] = 1; wake(); },
     goal: (i: number) => to[i] ?? { x: 0, y: 0, w: 0, h: 0 },
-    near(x: number, y: number) { let best = 0, top = Infinity; to.forEach((b, i) => { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = dx * dx + dy * dy * 4; if (d < top) { top = d; best = i; } }); return best; },
+    near(x: number, y: number) { let best = 0, top = Infinity; to.forEach((b, i) => { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = Math.hypot(dx, dy * 2) - (aim[i] === 1 ? 14 : 0); if (d < top) { top = d; best = i; } }); return best; },
     end() { cancelAnimationFrame(frame); look.end(); },
   };
 }

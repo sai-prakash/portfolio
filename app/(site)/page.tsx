@@ -1,10 +1,7 @@
 import Link from 'next/link';
 import ReviewSample from '@/components/ReviewSample';
-import ShowWork from '@/components/work/ShowWork';
-import { readSource } from '@/components/work/source';
 import Sketch from '@/components/sketch/Sketch';
 import AskHome from '@/components/ask/AskHome';
-import Lesson from '@/components/ask/Lesson';
 import PickTime from '@/components/ask/PickTime';
 import { sentences, type Passage } from '@/lib/ask/find';
 import { STARTS } from '@/lib/ask/starts';
@@ -21,18 +18,9 @@ const starts = STARTS.map((s) => said.indexOf(s));
 const groups = passages.map((p) => ({ place: placeOf(p), page: pageOf(p) }));
 
 const cases = [
-  { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', role: 'Tooling and evaluation',
-    title: 'How can a broken form pass every check?',
-    detail: 'Over 1,000 designers have used my linter, and errors in the apps we checked fell from 137 to 39 on average. Then I removed the approval button from a form to see which rules noticed.' },
-  { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', role: 'Design and performance',
-    title: 'They asked for a new look. The page needed less data.',
-    detail: 'Dealers phoned in almost every tyre order. I traced the slow page to how it loaded its data, then redesigned ordering. Afterwards, dealers placed 3–5% of orders by phone.' },
-  { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', role: 'Research and interaction design',
-    title: 'Which amendment changes the answer?',
-    detail: 'I led research and interaction design for a banking assistant. See why our first two prototypes failed and how a specialist can challenge the answer.' },
-  { slug: 'sap-field-sales', art: 'devices', name: 'SAP Field Sales', role: 'Mobile product design',
-    title: 'A day that starts on a tablet and ends on a phone',
-    detail: 'I led design through beta for a field sales app. A rep can finish a visit offline and see which reports are waiting to sync.' },
+  { slug: 'design-system-checks', art: 'linter', name: 'Design system linter', title: 'How can a broken form pass every check?', result: 'Over 1,000 designers have used my linter.' },
+  { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', title: 'They asked for a new look. The page needed less data.', result: 'Phone orders went from almost all to 3–5%.' },
+  { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', title: 'Which amendment changes the answer?', result: 'One loan facility went from 218 minutes to 37.' },
 ];
 
 export default function Home() {
@@ -43,49 +31,39 @@ export default function Home() {
         <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the UK or Germany.</p>
       </>} />
       <section className="eng-feature" aria-labelledby="feature-name">
-        <ShowWork name="review" source={readSource('lib/review-example.ts', ['decisionRecord', 'advance'])}>
         <div className="eng-feature-top">
-        <div>
-          <p className="kicker" id="feature-name">Featured build · PromptForge</p>
-          <h2>Would you trust this answer?</h2>
-          <p>I designed PromptForge and wrote most of its code. Check the payment deadline against the agreement. Your correction becomes a test for the next model.</p>
-          <dl className="outcomes">
-            <div><dt>per document</dt><dd>90 to 20 minutes</dd></div>
-            <div><dt>projects</dt><dd>15+</dd></div>
-            <div><dt>estimated annual capacity value</dt><dd>$1.2M</dd></div>
-          </dl>
-          <div className="actions">
-            <Link href="/work/promptforge#three-engineering-decisions">See the engineering decisions</Link>
+          <div>
+            <p className="kicker" id="feature-name">PromptForge, at JPMorgan Chase</p>
+            <h2>Would you trust this answer?</h2>
+            <p>The AI says 60 days. Check it against the page, the way a reviewer does. I designed this tool and wrote most of its code.</p>
+            <dl className="outcomes">
+              <div><dt>for each document</dt><dd>90 to 20 min</dd></div>
+              <div><dt>projects use it</dt><dd>15+</dd></div>
+            </dl>
+            <div className="actions"><Link href="/work/promptforge">See how I built it</Link></div>
+          </div>
+          <div className="sample-frame" id="review" tabIndex={-1}>
+            <ReviewSample />
+            <p className="small muted">A made-up agreement.</p>
           </div>
         </div>
-        <div className="sample-frame" id="review" tabIndex={-1}>
-          <p className="kicker">Try it · Fictional agreement</p>
-          <ReviewSample />
-        </div>
-        </div>
-        </ShowWork>
       </section>
       <section className="more-builds" aria-labelledby="selected">
-        <h2 id="selected">Selected work</h2>
-        <p>For a hands-on engineering example, <Link href="/work/price-dashboard#example">find a hidden drop in 100,000 prices</Link>.</p>
-        {cases.map(c => (
-          <Link className="project" key={c.slug} href={`/work/${c.slug}`}>
+        <h2 id="selected">More of my work</h2>
+        <ul>{cases.map((c) => (
+          <li key={c.slug}><Link className="project" href={`/work/${c.slug}`}>
             <div className="project-art" aria-hidden="true"><Sketch name={c.art} /></div>
-            <div>
-              <p className="kicker">{c.name} · {c.role}</p>
-              <h3>{c.title}</h3>
-              <p>{c.detail}</p>
-              <span>Read the case study</span>
-            </div>
-          </Link>
-        ))}
+            <h3>{c.title}</h3>
+            <p>{c.result}</p>
+            <p className="kicker">{c.name}</p>
+          </Link></li>
+        ))}</ul>
+        <p><Link href="/work">See all my work</Link></p>
       </section>
-      <Lesson />
       <section className="home-end" aria-labelledby="talk">
         <h2 id="talk">Shall we talk?</h2>
-        <p>Pick a time that suits us both, or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-        <PickTime />
-        <p className="home-paths">Not yet? See <Link href="/work">all my work</Link>, <Link href="/playground">the playground</Link> or <Link href="/writing">my writing</Link>.</p>
+        <PickTime short />
+        <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download my CV</a></div>
       </section>
     </div>
   );

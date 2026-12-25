@@ -12,19 +12,18 @@
 .engineer .eng-feature-top {
   display: grid;
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-  align-items: start;
+  align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(1.2rem, 3vw, 2.6rem);
 }
 .engineer .eng-feature h2 { font-size: var(--fs-2xl); letter-spacing: -.035em; line-height: 1.07; }
 .engineer .eng-feature h2 + p { margin: 1rem 0 1.4rem; color: var(--ink-2); max-width: 35rem; }
-.engineer .outcomes { margin: 0 0 1.2rem; display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 1rem; }
+.engineer .outcomes { margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(2, max-content); gap: 1rem 2.4rem; }
 .engineer .outcomes div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .engineer .outcomes dt { color: var(--ink-2); font-size: var(--fs-m); line-height: 1.4; }
 .engineer .outcomes dd { margin: 0; font-size: var(--fs-h); font-weight: 600; }
-@media (max-width: 420px) { .engineer .outcomes { grid-template-columns: 1fr 1fr; } }
 .engineer .sample-frame { min-width: 0; scroll-margin-top: 1.25rem; }
-.engineer .sample-frame > .kicker { color: var(--ink-2); }
+.engineer .sample-frame > p { margin: .8rem 0 0; }
 .engineer .sample {
   background: var(--paper-2);
   border: 1px solid var(--line);
@@ -56,17 +55,21 @@
 .sample [role="status"] { margin: 1.1rem 0 .85rem; font-size: var(--fs-m); min-height: 2.8em; }
 .engineer .more-builds { padding-top: clamp(2.8rem,6vw,5.5rem); }
 .engineer .more-builds > h2, .engineer .lab h2 { font-size: var(--fs-2xl); }
-.engineer .project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: clamp(1.4rem,5vw,4.5rem); align-items: center; color: var(--ink); text-decoration: none; padding-block: clamp(2rem,4vw,3rem); border-bottom: 1px solid var(--line); }
-.engineer .project-art { max-width: 19rem; }
-.engineer .project h3 { font-size: var(--fs-xl); }
-.engineer .project h3 + p { max-width: 35rem; color: var(--ink-2); margin: .8rem 0; }
-.engineer .project span { text-decoration: underline; text-underline-offset: .25em; font-size: var(--fs-m); font-weight: 600; }
+.engineer .more-builds ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.4rem clamp(1.6rem, 4vw, 3.2rem); margin: 1.8rem 0 1.4rem; padding: 0; list-style: none; }
+.engineer .project { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
+.engineer .project-art { width: min(100%, 17rem); height: 11rem; margin-bottom: 1.1rem; display: flex; align-items: flex-end; }
+.engineer .project-art svg { max-height: 100%; }
+.engineer .project h3 { font-size: var(--fs-h); line-height: 1.3; text-wrap: balance; }
+.engineer .project:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.engineer .project p { margin: .5rem 0 0; font-size: var(--fs-m); }
+.engineer .project .kicker { color: var(--ink-2); font-size: var(--fs-s); font-weight: 400; }
+.engineer .more-builds > p a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--fs-m); }
 .engineer .lab { padding: clamp(2.8rem,6vw,5.5rem) 0; }
 .engineer .lab p { margin: .85rem 0 1.3rem; }
 @media (max-width: 780px) {
-  .engineer .eng-feature-top, .engineer .project { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+  .engineer .eng-feature-top { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
   .engineer .actions span { margin-left: 0; flex-basis: 100%; }
-  .engineer .project-art { width: min(85%,16rem); }
+  .engineer .project-art { height: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sample[data-step="corrected"] .sample-value strong { animation: resolveValue .24s ease-out; }
@@ -78,5 +81,4 @@
 }
 .home-end { padding-block: clamp(2.8rem,6vw,5.5rem); max-width: 40rem; font-size: var(--fs-m); }
 .home-end h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; }
-.home-end > h2 + p { margin: .8rem 0 1rem; font-size: var(--fs-h); color: var(--ink-2); }
-.home-paths { margin: 1.6rem 0 0; }
+.home-end .row { margin-top: 1.4rem; }

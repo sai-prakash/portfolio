@@ -12,7 +12,7 @@ const BARS: Record<string, Bars> = {
 
 type Topic = { key: string; test: RegExp; picks: Pick[]; bars?: keyof typeof BARS };
 export const TOPICS: Topic[] = [
-  { key: 'gap', picks: [], test: /\b(swift|swiftui|kotlin|kubernetes|k8s|terraform|aws|gcp|java(?!script)|golang|rust|c\+\+|angular|vue|unity|unreal|native (ios|android)|(fluent|fluency|c1|c2|b2|native|conversational)[\w ,]*german|german (speaker|fluency)|p&l|budget|line manag\w*|people manager|phd)\b/i },
+  { key: 'gap', picks: [], test: /\b(swift|swiftui|kotlin|kubernetes|k8s|terraform|aws|gcp|java(?!script)|golang|rust|c\+\+|angular|vue|unity|unreal|native (ios|android)|(fluent|fluency|c1|c2|b2|native|conversational)[\w ,]*german|german (speaker|fluency)|p&l|graphql|pytorch|tensorflow|cuda|(pre-?)?train\w* (\w+ )?(foundation|large|language) models|fine[- ]?tun\w*|budget|line manag\w*|people manager|phd)\b/i },
   { key: 'german', test: /\b(speak|learn\w*|language|know)\b.*\bgerman\b|\bgerman\b.*\b(language|skills|level)\b/i, picks: [['About Sai', 'My German is at beginner level']] },
   { key: 'start', test: /\b(notice period|start date|when can (you|he) (start|join)|available from|availability)\b/i, picks: [['About Sai', 'I can start about three months']] },
   { key: 'move', test: /\b(germany|german|berlin|munich|frankfurt|london|uk|united kingdom|relocat\w*|visa|sponsorship|based in|where (is|are|does) .*(live|based))\b/i, picks: [['About Sai', 'I am based in Bengaluru'], ['About Sai', 'I can start about three months']] },
@@ -79,9 +79,37 @@ export function makeAnswerer(passages: Passage[]) {
   return { answer, pick };
 }
 
-/** The lines of a job description that ask for something. */
-export const jobLines = (text: string) => text.split(/\n|(?<=[.;])\s+(?=[A-Z])/).map((l) => l.replace(/^[\s•\-*–\d.)]+/, '').trim())
-  .filter((l) => l.split(/\s+/).length > 1 && !/^(about|requirements?|responsibilities|what you|who you|benefits|we offer|our )|made-up|:$/i.test(l)).slice(0, 16);
+/** What this site says about one line of a job. It never says that a requirement is met: a person reads the sentence and decides. */
+export type Checked = { how: 'found' | 'near' | 'none' | 'ask'; note: string; evidence: Evidence | null };
+const GAP = new RegExp(TOPICS[0].test.source, 'gi');
+const PERMIT = /\b(sponsor\w*|visas?|work permits?|right to work|(authori[sz]ed|eligible|allowed|legally able) to work|citizen\w*|security clearance)\b/i;
+const YEARS = /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\+?( ?(-|–|to) ?\d+)?\+? years?\b/i;
+
+const PLACE = /\b(on-?site|hybrid|in[- ]office|days (a|per) week|relocat\w*|based in)\b/i;
+const MANAGE = /\b(manag\w*|leading|led|lead|run|hire|hiring)\b.*\b(teams?|people|reports|designers|engineers)\b/i;
+const SOFT = /\b(ambigu\w*|communicat\w*|self[- ]?(starter|motivated)|passion\w*|team player|fast[- ]paced|attention to detail|curious|humou?r|proactive|ownership)\b/i;
+
+export function makeChecker({ answer, pick }: ReturnType<typeof makeAnswerer>) {
+  return (line: string): Checked => {
+    if (PERMIT.test(line)) return { how: 'ask', note: 'My site doesn’t cover work permits.', evidence: pick(['About Sai', 'I am based in Bengaluru']) };
+    if (YEARS.test(line)) return { how: 'ask', note: 'My CV has the dates, so check the years for this one there.', evidence: pick(['About Sai', 'I have fourteen']) };
+    if (PLACE.test(line)) return { how: 'ask', note: 'I’m open to moving. Ask me about the details.', evidence: pick(['About Sai', 'I am based in Bengaluru']) };
+    if (/\bgerman\b/i.test(line)) return { how: 'none', note: '', evidence: pick(['About Sai', 'My German is at beginner level']) };
+    if (MANAGE.test(line)) return { how: 'ask', note: 'My site shows mentoring. Ask me about leading a team.', evidence: pick(['JPMorgan Chase', 'Mentored two engineers']) };
+    if (SOFT.test(line)) return { how: 'ask', note: 'One sentence can’t show this. Judge it when we talk.', evidence: null };
+    const missing = [...new Set(line.match(GAP) ?? [])];
+    const rest = line.replace(GAP, ' ').replace(/\bexperience\b/gi, ' '), a = answer(rest), nothing = missing.length ? `Nothing here about ${missing.join(' or ')}.` : '';
+    if (a.how === 'none' || (missing.length && a.found.words.length < 2 && a.how !== 'picked')) return { how: 'none', note: nothing || 'Nothing here about this.', evidence: null };
+    if (missing.length && /\b(ship|build|develop|native|app)\b/i.test(rest) && !/,|\band\b/i.test(line)) return { how: 'none', note: nothing, evidence: null };
+    return { how: a.how === 'words' || missing.length ? 'near' : 'found', note: nothing || (a.how === 'words' ? 'I matched your words, so this may not fit.' : ''), evidence: a.evidence[0] };
+  };
+}
+
+/** The lines of a job description that ask for something. Only list marks are removed, so numbers stay. */
+const MARK = /^\s*(?:[•*·–-]|\d{1,2}[.)])\s+/;
+export const jobLines = (text: string) => text.split(/\n|(?<=[.;])\s+(?=[A-Z])/).filter((l) => l.trim())
+  .filter((l) => MARK.test(l) || l.trim().split(/\s+/).length > 1).map((l) => l.replace(MARK, '').trim())
+  .filter((l) => l && !/^(about|requirements?|responsibilities|what you|who you|benefits|we offer|our )|made-up|:$/i.test(l));
 
 export const SAMPLE_JOB = `Design Engineer, AI tools (a made-up job)
 Build AI products that people use every day

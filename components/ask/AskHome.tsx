@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { track } from '@vercel/analytics';
 import { makeLive, sentences, type Passage } from '@/lib/ask/find';
 import type { Line } from '@/lib/ask/field';
-import type { Answer } from '@/lib/ask/evidence';
+import type { Answer, Checked } from '@/lib/ask/evidence';
 import { open as openSurface, parts, update, type Message, type Part } from '@/lib/ask/a2ui';
 import { tellDot, WHO_EVENT } from '@/components/dot/bus';
 import type { Who } from '@/lib/notice';
@@ -15,7 +15,7 @@ import PickTime from './PickTime';
 import Steps, { EXAMPLE } from './Steps';
 import './ask.css';
 
-type Kit = { passages: Passage[]; lines: (Sentence & { of: number })[]; live: ReturnType<typeof makeLive>; answer: (q: string) => Answer; jobLines: (t: string) => string[]; sample: string };
+type Kit = { passages: Passage[]; lines: (Sentence & { of: number })[]; live: ReturnType<typeof makeLive>; answer: (q: string) => Answer; check: (line: string) => Checked; jobLines: (t: string) => string[]; sample: string };
 type View = 'rest' | 'answer' | 'job' | 'who' | 'steps';
 
 let kit: Promise<Kit> | null = null;
@@ -23,7 +23,8 @@ let kit: Promise<Kit> | null = null;
 const loadKit = () => kit ??= Promise.all([fetch('/search-index.json').then((r) => { if (!r.ok) throw new Error('search'); return r.json() as Promise<Passage[]>; }), import('@/lib/ask/evidence')])
   .then(([passages, m]) => {
     const lines = passages.flatMap((p, of) => sentences(p.text).map((text, n, all) => ({ text, before: text.length < 48 && n ? all[n - 1] : '', of, source: sourceOf(p), url: p.url })));
-    return { passages, lines, live: makeLive(lines.map((l) => l.text)), answer: m.makeAnswerer(passages).answer, jobLines: m.jobLines, sample: m.SAMPLE_JOB };
+    const a = m.makeAnswerer(passages);
+    return { passages, lines, live: makeLive(lines.map((l) => l.text)), answer: a.answer, check: m.makeChecker(a), jobLines: m.jobLines, sample: m.SAMPLE_JOB };
   }).catch((e) => { kit = null; throw e; });
 
 const QUESTIONS: Record<Who | '', string[]> = {
@@ -33,13 +34,15 @@ const QUESTIONS: Record<Who | '', string[]> = {
   maker: ['Can you really code?', 'How do you evaluate AI?'],
   curious: ['How did you start as a kid?', 'What went wrong?'],
 };
-const WHO: { key: Who; label: string }[] = [{ key: 'manager', label: 'Hiring manager' }, { key: 'recruiter', label: 'Recruiter' }, { key: 'maker', label: 'Designer or engineer' }, { key: 'curious', label: 'Just curious' }];
+const WHO: { key: Who; label: string }[] = [{ key: 'manager', label: 'hiring manager' }, { key: 'recruiter', label: 'recruiter' }, { key: 'maker', label: 'fellow maker' }, { key: 'curious', label: 'curious visitor' }];
 
 /** The bar that holds a quote. */
 const blockOf = (k: Kit, i: number, quote: string) => { const mine = k.lines.flatMap((l, n) => l.of === i ? [n] : []); return mine.find((n) => k.lines[n].text.includes(quote) || quote.includes(k.lines[n].text)) ?? mine[0] ?? 0; };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 const sourceOf = (p: Passage) => p.kind === 'journey' ? `My story, ${p.title}` : p.kind === 'cv' ? `CV, ${p.title}` : p.kind === 'about' ? 'About me' : p.heading === p.title ? p.title : `${p.title}, “${p.heading}”`;
 
+/** How many lines of a job are read. If there are more, the page says so. */
+const MOST = 30;
 const NO_HEAT = new Map<number, number>();
 
 export default function AskHome({ blocks, starts, groups, intro }: { blocks: [number, number][]; starts: number[]; groups: { place: number; page: string }[]; intro: ReactNode }) {
@@ -53,6 +56,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
   const [heat, setHeat] = useState<Map<number, number>>(NO_HEAT);
   const [won, setWon] = useState<number[]>([]);
   const [say, setSay] = useState('');
+  const [more, setMore] = useState(0);
   const [picked, setPicked] = useState(false), [guided, setGuided] = useState(false);
   const [found, setFound] = useState<Answer | null>(null);
   const [detail, setDetail] = useState<'' | 'xray'>('');
@@ -106,7 +110,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     if (a.how !== 'none') setHeat(new Map(k.lines.flatMap((l, n) => near.has(l.of) ? [[n, 0.4 * near.get(l.of)!] as const] : [])));
     const list: Part[] = a.evidence.map((e, n) => ({ id: `e${n}`, component: 'Passage', before: e.before, quote: e.quote, source: sourceOf(k.passages[e.i]), url: k.passages[e.i].url, block: blockOf(k, e.i, e.quote) }));
     if (a.bars) list.splice(a.key === 'saved' ? 0 : 1, 0, { id: 'bars', component: 'Bars', ...a.bars });
-    list.push({ id: 'note', component: 'Text', variant: 'note', text: a.how === 'picked' ? 'These are my own sentences from this site.' : a.how === 'words' ? 'I found these by matching your words, so check that they answer you.' : 'Nothing on this site answers that, and I won’t make something up.' });
+    list.push({ id: 'note', component: 'Text', variant: 'note', text: a.how === 'picked' ? 'I chose these sentences by hand for this question.' : a.how === 'words' ? 'I found these by matching your words, so check that they answer you.' : 'Nothing on this site answers that, and I won’t make something up.' });
     if (a.how === 'none') list.push({ id: 'mail', component: 'Link', text: 'Ask me directly', url: `mailto:${site.email}?subject=${encodeURIComponent(q)}` });
     const sent: Message[] = [openSurface('answer'), update('answer', { id: 'root', component: 'Column', children: list.map((p) => p.id) })];
     setMessages([...sent]);
@@ -124,17 +128,16 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     let k: Kit;
     try { k = await load(); } catch { if (id === run.current) { setBusy(false); setError('The check didn’t load. Try again, or email me the job.'); } return; }
     if (id !== run.current) return;
-    const lines = k.jobLines(text || k.sample);
+    const all = k.jobLines(text || k.sample), lines = all.slice(0, MOST);
     if (!lines.length) { setBusy(false); setJob(''); setError('I couldn’t find any requirements in that. Put one on each line.'); return; }
-    const sent: Message[] = [openSurface('job'), update('job', { id: 'root', component: 'Column', children: ['sum', ...lines.map((_, n) => `n${n}`)] })];
-    let ok = 0;
+    setMore(all.length - lines.length);
+    const sent: Message[] = [openSurface('job'), update('job', { id: 'root', component: 'Column', children: ['sum', ...lines.map((_, n) => `n${n}`)] }, { id: 'sum', component: 'Text', variant: 'title', text: 'What my site says about each line' })];
     for (const [n, need] of lines.entries()) {
-      const a = k.answer(need), e = a.evidence[0], block = e ? blockOf(k, e.i, e.quote) : -1;
-      if (e) { setWon((w) => [...w, block]); blocksApi.current?.visit(block); }
-      await wait(330); if (id !== run.current) return;
-      if (a.how === 'picked') ok++;
-      sent.push(update('job', { id: 'sum', component: 'Text', variant: 'title', text: `${ok} of ${n + 1} with evidence` }, { id: `n${n}`, component: 'Need', need, how: a.how, ...(e && { quote: e.quote, url: k.passages[e.i].url, block }) }));
-      flushSync(() => setMessages([...sent])); if (e) fly(block, `.ask-need[data-n="n${n}"] i`);
+      const { how, note, evidence: e } = k.check(need), block = e ? blockOf(k, e.i, e.quote) : -1;
+      if (e && how !== 'none') { setWon((w) => [...w, block]); blocksApi.current?.visit(block); }
+      await wait(Math.min(330, 3000 / lines.length)); if (id !== run.current) return;
+      sent.push(update('job', { id: `n${n}`, component: 'Need', need, how, note, ...(e && { quote: e.quote, url: k.passages[e.i].url, block }) }));
+      flushSync(() => setMessages([...sent])); if (e && how !== 'none') fly(block, `.ask-need[data-n="n${n}"] i`);
     }
     setBusy(false);
   }
@@ -146,7 +149,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     try { await load(); } catch { if (id === run.current) setError('This didn’t load. Try again, or email me.'); return; }
     if (id !== run.current) return; setPicked(by); flushSync(() => setGuided(true)); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }
-  const gaps = shown.filter((p) => p.component === 'Need' && p.how === 'none') as Extract<Part, { component: 'Need' }>[];
+  const gaps = shown.filter((p) => p.component === 'Need' && (p.how === 'none' || p.how === 'ask')) as Extract<Part, { component: 'Need' }>[];
   const active = view !== 'rest';
 
   return (
@@ -167,9 +170,8 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
       <Field lines={lines} starts={starts} small={active} heat={heat} won={won} say={say} api={blocksApi} load={loadLines} how={() => explain(EXAMPLE)} />
 
       <div className="ask-start">
-        <div className="ask-who" role="group" aria-labelledby="who"><span id="who">{guessed && !who ? `You came from ${from}. Are you a…` : 'I’m a…'}</span>
-          {WHO.map((w) => <button key={w.key} type="button" aria-pressed={who === w.key} data-guess={guessed === w.key && !who ? '' : undefined} onClick={() => choose(w.key)}>{w.label}</button>)}
-        </div>
+        <p className="ask-who" role="group" aria-label="Choose what fits you">{guessed && !who ? `You came from ${from}. Are you a ` : 'Short on time? I’m a '}
+          {WHO.map((w, i) => <span key={w.key}>{i > 0 && (i === WHO.length - 1 ? ' or ' : ', ')}<button type="button" onClick={() => choose(w.key)}>{w.label}</button></span>)}{guessed && !who ? '?' : '.'}</p>
       </div>
 
       {active && <div className="ask-out" ref={out}>
@@ -189,9 +191,9 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
           {shown.map((p) => <PartView key={p.id} part={p} />)}
         </div>
         {!busy && view === 'job' && shown.length > 0 && <div className="ask-after">
-          <p className="muted">A full dot means evidence. {shown.some((p) => p.component === 'Need' && p.how === 'words') ? 'Half a dot is only a word match. ' : ''}{gaps.length ? `An empty one means this site has nothing, and I’d rather say so.` : ''}</p>
+          <p className="muted">This isn’t a score. The sentences are related to each line, so read them and judge for yourself.{more > 0 ? ` I read the first ${MOST} lines and left out ${more}.` : ''}</p>
           <div className="row">
-            <a className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('Your work and our role')}&body=${encodeURIComponent(gaps.length ? `Hi Sai,\n\nYour site had no evidence for:\n${gaps.map((g) => `- ${g.need}`).join('\n')}\n\nCan you tell me more?` : 'Hi Sai,\n\nYour work fits a role we have. Can we talk?')}`}>{gaps.length ? `Ask me about the ${gaps.length === 1 ? 'gap' : `${gaps.length} gaps`}` : 'Email me about this job'}</a>
+            <a className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('Your work and our role')}&body=${encodeURIComponent(gaps.length ? `Hi Sai,\n\nI have a question about:\n${gaps.map((g) => `- ${g.need}`).join('\n')}\n\nCan you tell me more?` : 'Hi Sai,\n\nYour work fits a role we have. Can we talk?')}`}>{gaps.length ? `Ask me about ${gaps.length === 1 ? 'the open line' : `the ${gaps.length} open lines`}` : 'Email me about this job'}</a>
             <button className="btn ghost" type="button" onClick={() => { start('job'); setJob(''); }}>Check another job</button>
           </div>
         </div>}
@@ -214,7 +216,7 @@ function PartView({ part: p }: { part: Part }) {
   if (p.component === 'Link') return <p><a className="btn" href={p.url}>{p.text}</a></p>;
   if (p.component === 'Bars') return <figure className="ask-bars" style={{ '--to': p.to / p.from } as React.CSSProperties}><div>{p.from}</div><div>{p.label ?? p.to}</div><figcaption>{p.unit}</figcaption></figure>;
   if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.block}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url} onClick={() => tellDot({ note: 'opened' })}>{p.source}</Link></cite></blockquote>;
-  if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i role="img" aria-label={{ picked: 'Evidence', words: 'Word match only', none: 'Nothing on this site' }[p.how]} /><div><b>{p.need}</b><p>{p.how === 'none' ? 'Nothing on this site. Ask me.' : p.url ? <Link href={p.url}>{p.quote}</Link> : p.quote}</p></div></div>;
+  if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i aria-hidden="true" /><div><b>{p.need}</b><p><span>{{ found: 'Related work.', near: 'Maybe related.', none: p.quote ? 'Not yet.' : 'Not on my site.', ask: 'Ask me.' }[p.how]}</span>{p.note && ` ${p.note}`}</p>{p.quote && p.url && <p><Link href={p.url}>{p.quote}</Link></p>}</div></div>;
   return null;
 }
 
@@ -231,11 +233,11 @@ function ForWho({ who, ask, paste }: { who: Who; ask: (q: string) => void; paste
   );
   if (who === 'maker') return (
     <div className="ask-for"><h2 tabIndex={-1}>Take something apart</h2>
-      <ol><li><Link href="/work/design-system-checks">Break a screen</Link><p>Delete the Send button and see if the linter notices.</p></li><li><a href="#lesson">Train a tiny language model</a><p>It learned only from this site, and it runs in your browser.</p></li><li><a href={`${site.github}/portfolio`}>Read the code</a><p>Every example on this site has its source and tests.</p></li></ol></div>
+      <ol><li><Link href="/work/design-system-checks">Break a screen</Link><p>Delete the Send button and see if the linter notices.</p></li><li><a href="/playground#lesson">Train a tiny language model</a><p>It learned only from this site, and it runs in your browser.</p></li><li><a href={`${site.github}/portfolio`}>Read the code</a><p>Every example on this site has its source and tests.</p></li></ol></div>
   );
   return (
     <div className="ask-for"><h2 tabIndex={-1}>Then start anywhere</h2>
-      <ol><li><Link href="/about">Walk from Chapra to Bengaluru</Link><p>One line, a turtle and a lab teacher who wasn’t impressed.</p></li><li><Link href="/playground">Open the playground</Link><p>Things I made because I was curious.</p></li><li><a href="#lesson">See why AI makes things up</a><p>Play with it for a minute.</p></li></ol></div>
+      <ol><li><Link href="/about">Walk from Chapra to Bengaluru</Link><p>One line, a turtle and a lab teacher who wasn’t impressed.</p></li><li><Link href="/playground">Open the playground</Link><p>Things I made because I was curious.</p></li><li><a href="/playground#lesson">See why AI makes things up</a><p>Play with it for a minute.</p></li></ol></div>
   );
 }
 

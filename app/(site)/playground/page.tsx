@@ -5,6 +5,7 @@ import Kolam from '@/components/Kolam';
 import ControlStudy from '@/components/ControlStudy';
 import '@/components/case/case.css';
 import Playground from '@/components/Playground';
+import Lesson from '@/components/ask/Lesson';
 import Tv from '@/components/tv/Tv';
 import PaymentLab, { LinkedPaymentLab } from '@/components/demos/PaymentLab';
 
@@ -19,6 +20,7 @@ export default function PlaygroundPage() {
     <h1>Things I made because I couldn’t stop</h1>
     <p>Pick a channel. Everything on Passion TV works, and the remote is yours.</p>
     <Tv />
+    <Lesson />
     <div className="lab-grid block" id="form">
       <div>
         <h2>A perfect score on a broken form</h2>
