@@ -15,8 +15,9 @@
 .pf-tools .cbtn { min-height: 44px; }
 .pf-tools .cbtn[aria-pressed=true], .pf-tools .wb-pick.cbtn { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: .55rem .8rem; }
 .pf-tools .wb-pick:focus-visible { outline-color: var(--ink); }
-.pf-paper[data-tool] { touch-action: none; user-select: none; -webkit-user-select: none; cursor: text; }
-.pf-paper[data-tool=box] { cursor: crosshair; }
+/* While selecting text, a finger moving up or down still scrolls the page. Drawing a box needs both directions. */
+.pf-paper[data-tool] { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: text; }
+.pf-paper[data-tool=box] { touch-action: none; cursor: crosshair; }
 .pf-paper svg { pointer-events: none; }
 .pf-word { fill: var(--haldi); opacity: .75; mix-blend-mode: multiply; }
 .pf-box { fill: none; stroke: var(--sheet-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
