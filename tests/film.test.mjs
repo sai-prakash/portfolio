@@ -19,7 +19,7 @@ for (const [slug, film] of Object.entries(FILMS)) test(`${slug}: every cut is ex
   assert.equal(frameAt(film, 30, 30).k, 1);
 });
 test('the numbers in the films are the ones on the pages', () => {
-  const pages = ['promptforge', 'design-system-checks', 'liquidity-co-pilot'].map((s) => fs.readFileSync(`content/work/${s}.mdx`, 'utf8')).join('\n');
+  const pages = ['golden-datasets', 'design-system-checks', 'liquidity-co-pilot'].map((s) => fs.readFileSync(`content/work/${s}.mdx`, 'utf8')).join('\n');
   for (const n of ['90', '20', '137', '39', '1,000', '218', '37', '15']) assert.ok(pages.includes(n), n);
 });
 test('every problem in the pipeline is noticed, never before it happens', () => {

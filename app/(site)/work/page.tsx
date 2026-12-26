@@ -12,7 +12,7 @@ export const metadata = pageMetadata(
 );
 
 const art: Record<string, string> = {
-  promptforge: 'promptforge',
+  'golden-datasets': 'golden-datasets',
   'design-system-checks': 'linter',
   'liquidity-co-pilot': 'short',
   'tyre-portal': 'tyres',
@@ -20,7 +20,7 @@ const art: Record<string, string> = {
 
 /** What someone can do on the page, so they know before they open it. */
 const inside: Record<string, string> = {
-  promptforge: 'Check the highlighted clause and correct the payment term.',
+  'golden-datasets': 'Check the highlighted clause and correct the payment term.',
   'design-system-checks': 'See one screen in four places, then break it without the check noticing.',
   'liquidity-co-pilot': 'Turn an amendment on and watch the answer change.',
   'tyre-portal': 'Search the slow version, then the fast one.',
@@ -42,14 +42,14 @@ export default function WorkPage() {
   return (
     <div className="wrap page-head page-end">
       <h1>Selected work</h1>
-      <p>Short on time? Start with <Link href="/work/promptforge">PromptForge</Link>. The examples use made-up data.</p>
+      <p>Short on time? Start with <Link href="/work/golden-datasets">golden datasets for AI</Link>. The examples use made-up data.</p>
       <ol className="work-leads">
         {work.filter(c => art[c.slug]).map(c => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
             <Sketch name={art[c.slug]} />
             <div>
-              <h2>{c.slug === 'promptforge' ? 'PromptForge: AI answers from loan documents that people can check' : c.summary}</h2>
-              <p className="is-result">{c.slug === 'promptforge' ? 'Used by 15+ projects. A 90-minute job now takes about 20.' : c.result}</p>
+              <h2>{c.summary}</h2>
+              <p className="is-result">{c.slug === 'golden-datasets' ? 'Used by 15+ GenAI projects. A 90-minute job now takes about 20.' : c.result}</p>
               <dl><div><dt>My part</dt><dd>{c.role}</dd></div><div><dt>Try it</dt><dd>{inside[c.slug]}</dd></div></dl>
             </div>
           </Link></li>

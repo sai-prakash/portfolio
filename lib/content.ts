@@ -87,7 +87,7 @@ export function getPost(slug: string) {
 
 // Keep Work and the next-project links in the same editorial order.
 const featuredOrder: Record<string, number> = {
-  promptforge: 1,
+  'golden-datasets': 1,
   'design-system-checks': 2,
   'liquidity-co-pilot': 3,
 };

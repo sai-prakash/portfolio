@@ -6,7 +6,7 @@ const nextConfig = {
   async redirects() {
     return ['agent-readable-design-system', 'design-system-code-agent', 'designer-model-access'].map((slug) => ({
       source: `/work/${slug}`, destination: '/work/design-systems-for-agents', permanent: true,
-    }));
+    })).concat({ source: '/work/promptforge', destination: '/work/golden-datasets', permanent: true });
   },
   async headers() {
     return [

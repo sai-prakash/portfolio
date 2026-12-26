@@ -25,7 +25,7 @@ export default function CV() {
         <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
         <p className="cv-contact">{site.location} · Open to relocation to the UK or Germany · <a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="cv-contact"><a href={site.url}>{host}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a></p>
-        <p className="cv-profile">I build tools for checking AI answers and catching design errors before release. At JPMorgan Chase, 15+ projects use PromptForge and over 1,000 designers have used my design system plugin for Figma since launch.</p>
+        <p className="cv-profile">I build tools for checking AI answers and catching design errors before release. At JPMorgan Chase, 15+ GenAI projects use my golden dataset tool, and over 1,000 designers have used my design system plugin for Figma since launch.</p>
       </header>
 
       <section aria-labelledby="bank">
@@ -42,11 +42,11 @@ export default function CV() {
         <div className="cv-job">
           <h3>Software Engineer III <span>Design &amp; AI Engineering · Jan 2023–2026</span></h3>
           <ul>
-            <li>Designed <a href="/work/promptforge">PromptForge</a> and wrote most of its code, using AI coding tools. Reviewers verify extracted answers against loan documents. Their corrections become test data for other AI systems. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
+            <li>Designed a <a href="/work/golden-datasets">golden dataset tool</a> and wrote most of its code, using AI coding tools. It extracts answers from loan documents, and reviewers verify each one. The checked answers are used to test GenAI projects. <span className="nowrap">Jul 2025–Jan 2026</span>.</li>
             <li>Observed five operations staff for a week, then built a PDF viewer linking answers to source paragraphs on scans. Average time from intake to verified data fell from about 90 to 20 minutes per document, with an estimated $1.2M in annual capacity value.</li>
-            <li>After large scans stalled, split processing into one job per page, saved each page’s status in PostgreSQL and <a href="/work/promptforge#when-big-documents-stalled">retried only the pages that failed</a>.</li>
+            <li>After large scans stalled, split processing into one job per page, saved each page’s status in PostgreSQL and <a href="/work/golden-datasets#when-big-documents-stalled">retried only the pages that failed</a>.</li>
             <li>Sent the full text when it fit the model’s context window. Used vector search and a second model to challenge proposed answers before human review.</li>
-            <li>Mentored two engineers on the five-person PromptForge team.</li>
+            <li>Mentored two engineers on the five-person golden dataset team.</li>
             <li>Led research and interaction design for <a href="/work/liquidity-co-pilot">Liquidity Co-Pilot</a> on an 11-person team. Analysts can trace an answer through an agreement and its amendments. The team cut processing time per loan facility from about 218 to 37 minutes. <span className="nowrap">Jun 2023–Jul 2025</span>.</li>
             <li>Built a pipeline that converts Figma designs into code using Salt components.</li>
           </ul>

@@ -8,11 +8,11 @@ import './ask.css';
 
 type Tiny = { next: (s: string, top?: number) => Next[]; words: number };
 const STARTS = ['The model', 'A person', 'I built a', 'People'];
-const LOOKUP = { q: 'How long does a document take now?', guess: '45 minutes', page: 'PromptForge', url: '/work/promptforge#what-changed-for-the-teams' };
+const LOOKUP = { q: 'How long does a document take now?', guess: '45 minutes', page: 'Golden datasets for AI', url: '/work/golden-datasets#what-changed-for-the-teams' };
 const LOOP = [
   { do: 'Read the question', say: '“Do people use what Sai builds?” I need a number and where it came from.' },
   { do: 'Choose a tool', say: 'I’ll search this site for “used” and “projects”.' },
-  { do: 'Look at the result', say: 'The PromptForge page says 15+ projects use it. That is a number with a source.' },
+  { do: 'Look at the result', say: 'The golden datasets page says 15+ GenAI projects use the tool. That is a number with a source.' },
   { do: 'Check if it’s enough', say: 'One project isn’t the whole answer. I’ll search again.' },
   { do: 'Look at the result', say: 'The compliance page says over 1,000 designers have used the Figma plugin since launch.' },
   { do: 'Stop and answer', say: 'Two numbers, two pages. I can answer, and show both.' },

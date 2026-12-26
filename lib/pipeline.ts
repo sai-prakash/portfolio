@@ -1,4 +1,4 @@
-// The PromptForge pipeline, from a document coming in to a checked answer going out, and what happens when a part goes wrong.
+// The golden dataset pipeline, from a document coming in to a checked answer going out, and what happens when a part goes wrong.
 export const STAGES = [
   { id: 'in', name: 'A document arrives', does: 'A PDF, often a scan', keeps: '' },
   { id: 'split', name: 'Split it into pages', does: 'One job for each page', keeps: 'Each page’s status, in PostgreSQL' },
@@ -6,7 +6,7 @@ export const STAGES = [
   { id: 'ask', name: 'Ask the model', does: 'The whole document and all the questions, in one request', keeps: 'An answer with a paragraph ID' },
   { id: 'doubt', name: 'Doubt the answer', does: 'Vector search finds similar paragraphs. A second model judges', keeps: 'The second opinion' },
   { id: 'person', name: 'A person decides', does: 'The viewer shows the paragraph on the page', keeps: 'Who decided what' },
-  { id: 'out', name: 'A checked answer goes out', does: 'Used as test data for the next model', keeps: 'Both answers, wrong and right' },
+  { id: 'out', name: 'A checked answer goes out', does: 'Added to the golden dataset that tests the next model', keeps: 'Both answers, wrong and right' },
 ] as const;
 export type StageId = (typeof STAGES)[number]['id'];
 export type Problem = { id: string; name: string; from: StageId; caught: StageId; what: string; then: string };

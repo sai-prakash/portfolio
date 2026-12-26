@@ -219,7 +219,7 @@ function ForWho({ who, ask, paste, close }: { who: Who; ask: (q: string) => void
   );
   if (who === 'manager') return (
     <div className="ask-for"><h2>Two minutes, then decide</h2>
-      <ol><li><Link href="/work/promptforge">What I built</Link><p>PromptForge, in a 30-second film. A 90-minute job now takes 20.</p></li><li><button type="button" onClick={() => ask('What went wrong?')}>What went wrong</button><p>Stalled documents, two failed versions, and one thing I still don’t know.</p></li><li><Link href="/work/design-system-checks">How I think</Link><p>A form that passes every check, and nobody can use it.</p></li></ol>
+      <ol><li><Link href="/work/golden-datasets">What I built</Link><p>A tool for making golden datasets, in a 30-second film. A 90-minute job now takes 20.</p></li><li><button type="button" onClick={() => ask('What went wrong?')}>What went wrong</button><p>Stalled documents, two failed versions, and one thing I still don’t know.</p></li><li><Link href="/work/design-system-checks">How I think</Link><p>A form that passes every check, and nobody can use it.</p></li></ol>
       <h3>If that sounds useful, pick a time</h3><PickTime />{back}</div>
   );
   if (who === 'maker') return (

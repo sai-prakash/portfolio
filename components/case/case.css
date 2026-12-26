@@ -81,10 +81,21 @@
 [data-state='approved'] .wb-state, [data-state='corrected'] .wb-state { color: var(--pass); }
 [data-state='bad'] .wb-state { color: var(--kumkum); }
 .wb-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.9rem 1rem 0; min-height: 3.7rem; }
-.wb-tip { font-size: var(--fs-s); color: var(--ink-2); }
 .wb-say { padding: 0.8rem 1rem 1rem; font-weight: 600; min-height: 5.2rem; }
-.wb-tally { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-top: 1px solid var(--line); }
-.wb-tally strong { font: 500 var(--fs-h)/1 var(--f-display); }
+.wb-name small { font-size: inherit; margin-left: 0.6em; padding-left: 0.6em; border-left: 1px solid var(--line); }
+/* The output. It fills up only when a person decides. */
+.wb-gold { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 1rem clamp(0.9rem, 2vw, 1.5rem) 1.1rem; }
+.wb-gold header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: var(--fs-s); }
+.wb-gold h3 { margin: 0; font: 700 var(--fs-m)/1.3 var(--f-text); }
+.wb-gold > p { margin-top: 0.35rem; color: var(--ink-2); }
+.wb-gold table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 0.8rem; table-layout: fixed; }
+.wb-gold th, .wb-gold td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); font-weight: 500; }
+.wb-gold thead th { border-top: 0; font-size: var(--fs-s); color: var(--ink-2); }
+.wb-gold td strong { background: var(--haldi); color: var(--sheet-ink); padding: 0.1em 0.3em; border-radius: var(--r-small); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.wb-gold td small { display: block; font-size: var(--fs-s); color: var(--ink-2); margin-top: 0.2rem; }
+.wb-gold [data-bad] strong { background: none; color: var(--kumkum); padding: 0; }
+.wb-gold [data-bad] small { color: var(--kumkum); }
+
 @media (max-width: 800px) {
   .wb { grid-template-columns: 1fr; }
   .wb-doc { border-right: 0; border-bottom: 1px solid var(--line); }

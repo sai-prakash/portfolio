@@ -1,7 +1,7 @@
 ---
-title: PromptForge
-headline: From a long loan document to an answer you can check
-description: AI reads the document and suggests answers. A person checks each one beside the page it came from. I designed PromptForge and wrote most of the code.
+title: Golden datasets for AI
+headline: Loan documents in, golden datasets out
+description: A golden dataset is a set of right answers you test AI against. I designed the tool that builds them from loan documents, and wrote most of its code.
 org: JPMorgan Chase
 role: Designed it and wrote most of the code, using AI coding tools. Mentored two engineers.
 period: Jul 2025 to Jan 2026
@@ -13,18 +13,18 @@ unit: min
 metric: 78%
 metricLabel: per document
 hero: workbench
-heroCaption: Try the reconstructed viewer with a fictional agreement. Which clause sets the payment deadline?
+heroCaption: The AI says 60 days. Check the page, then decide. The viewer is redrawn and the agreement is made up.
 order: 2
 status: published
 track: both
-summary: "PromptForge: checking AI answers and turning them into test data"
+summary: "Golden datasets: loan documents turned into answers you can test AI against"
 result: From 90 minutes to 20 per document. An estimated $1.2M in annual capacity value.
-art: promptforge
+art: golden-datasets
 ---
 
 ## Ninety minutes, mostly in a spreadsheet
 
-Before a team can trust an AI system, it needs a set of answers that people have already checked. Several teams in my part of the bank were waiting for theirs.
+Before a team can trust an AI system, it needs a set of answers that people have already checked. That set is called a golden dataset. Several teams in my part of the bank were waiting for theirs.
 
 I spent a week watching five people make them. They opened a document, looked for a value and copied it into Excel. Then they reshaped it for the data scientists, with bars between the items in a list and brackets around an amount. They added the page, the paragraph and a reason. Each document took about 90 minutes.
 
@@ -42,7 +42,7 @@ During the pilot, feedback sessions ran every day, and I changed the working pro
 
 ## What a correction is worth
 
-When a reviewer changes 60 days to 30, PromptForge keeps both. The first answer shows what went wrong. The second gives the team a reference answer for testing later prompts or models.
+When a reviewer changes 60 days to 30, the tool keeps both. The first answer shows what went wrong. The second gives the team a reference answer for testing later prompts or models.
 
 Here is that test. Version 2 of a prompt scores higher than version 1. Would you release it?
 
@@ -104,10 +104,10 @@ I don’t have a clean before-and-after measurement for this change, so I won’
 
 ## What changed for the teams
 
-<BeforeAfter label="Processing one document, before and with PromptForge" before="90" after="20" unit="min" />
+<BeforeAfter label="Processing one document, before and with my tool" before="90" after="20" unit="min" />
 
 The product manager and the head of operations measured this with the labelling team, from the moment a document arrived until its data was extracted, labelled and checked. Human review is included.
 
-15+ projects use PromptForge. The estimated $1.2M in annual capacity value reflects the additional documents the team could handle with the time freed up. It does not measure a reduction in spending.
+15+ GenAI projects use the tool for their golden datasets. The estimated $1.2M in annual capacity value reflects the additional documents the team could handle with the time freed up. It does not measure a reduction in spending.
 
 [See how a liquidity specialist can challenge an answer](/work/liquidity-co-pilot)

@@ -118,7 +118,7 @@ const ART: Record<string, { label: string; draw: ReactNode; view?: string }> = {
       <path className="sk-text" d={words(64, [[62, 100], [78, 74], [156, 112], [172, 66]]) + words(274, [[92, 28], [104, 20], [166, 30], [178, 18]])} />
     </>,
   },
-  promptforge: {
+  'golden-datasets': {
     label: 'Extracted values on the left, each tied to a passage on the page', view: '21 18 304 200',
     draw: <>
       <path className="sk-line" d="M22 30h118v180H22zM22 75h118M22 120h118M22 165h118" />

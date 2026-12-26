@@ -31,11 +31,11 @@ export type Step = { label: string; href: string };
 export function nextStep(n: Notes, path: string): Step {
   const seen = (p: string) => p === path || (n.pages[p] ?? 0) > 15000;
   const paths: Record<Who | '', Step[]> = {
-    manager: [{ label: 'Watch PromptForge in 30 seconds', href: '/work/promptforge' }, { label: 'See what a perfect score missed', href: '/work/design-system-checks' }, { label: 'Pick a time to talk', href: '/hire#time' }],
+    manager: [{ label: 'Watch a golden dataset being made', href: '/work/golden-datasets' }, { label: 'See what a perfect score missed', href: '/work/design-system-checks' }, { label: 'Pick a time to talk', href: '/hire#time' }],
     recruiter: [{ label: 'Read my CV', href: '/cv' }, { label: 'Pick a time to talk', href: '/hire#time' }],
-    maker: [{ label: 'Break a screen on purpose', href: '/work/design-system-checks' }, { label: 'See how PromptForge is built', href: '/work/promptforge' }, { label: 'Open the playground', href: '/playground' }],
+    maker: [{ label: 'Break a screen on purpose', href: '/work/design-system-checks' }, { label: 'See how golden datasets are built', href: '/work/golden-datasets' }, { label: 'Open the playground', href: '/playground' }],
     curious: [{ label: 'Watch my story', href: '/about' }, { label: 'Open the playground', href: '/playground' }],
-    '': [{ label: 'Watch PromptForge in 30 seconds', href: '/work/promptforge' }, { label: 'See all my work', href: '/work' }, { label: 'Watch my story', href: '/about' }],
+    '': [{ label: 'Watch a golden dataset being made', href: '/work/golden-datasets' }, { label: 'See all my work', href: '/work' }, { label: 'Watch my story', href: '/about' }],
   };
   return paths[n.who].find((s) => !seen(s.href.split('#')[0])) ?? { label: 'Pick a time to talk', href: '/hire#time' };
 }

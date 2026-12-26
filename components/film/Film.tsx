@@ -41,7 +41,7 @@ export default function Film({ name }: { name: string }) {
   useEffect(() => {
     if (!voice || !playing || !canSpeak || speaking.current === shot.i) return;
     speaking.current = shot.i; hold.current = true; speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(shot.say.replace(/PromptForge/g, 'Prompt Forge')); u.rate = 1.02; u.lang = 'en-GB';
+    const u = new SpeechSynthesisUtterance(shot.say); u.rate = 1.02; u.lang = 'en-GB';
     u.voice = speechSynthesis.getVoices().find((v) => /en-IN/i.test(v.lang)) ?? speechSynthesis.getVoices().find((v) => /^en/i.test(v.lang)) ?? null;
     const free = () => { hold.current = false; }; u.onend = free; u.onerror = free; const safety = setTimeout(free, 14000); u.addEventListener('end', () => clearTimeout(safety));
     speechSynthesis.speak(u);

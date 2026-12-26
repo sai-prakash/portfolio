@@ -46,7 +46,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const onward = all.filter((w) => w.slug !== 'ds-bench-de' || w.slug === c.slug);
   const next = onward[(onward.findIndex((w) => w.slug === c.slug) + 1) % onward.length];
   const check = c.slug === 'design-system-checks';
-  const earlyDemo = c.slug === 'promptforge' || c.slug === 'price-dashboard' || check;
+  const earlyDemo = c.slug === 'golden-datasets' || c.slug === 'price-dashboard' || check;
   const cut = c.body.indexOf('## How a finding becomes a fix');
   const facts = (
         <dl className="case-facts">
@@ -61,10 +61,10 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <header className="wrap page-head">
         <h1>{c.headline || c.title}</h1>
         <p>{c.description}</p>
-        {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'promptforge' ? '15+ projects · 90 to 20 min per document' : check ? '1,000+ designers have used the Figma plugin' : 'New experiment'}</p> : facts}
-        {c.slug !== 'promptforge' && !check && c.slug in FILMS && <Film name={c.slug} />}
-        {c.slug === 'promptforge' && (
-          <nav aria-label="Inside PromptForge" className="pf-jumps">
+        {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'golden-datasets' ? '15+ GenAI projects · 90 to 20 min per document' : check ? '1,000+ designers have used the Figma plugin' : 'New experiment'}</p> : facts}
+        {c.slug !== 'golden-datasets' && !check && c.slug in FILMS && <Film name={c.slug} />}
+        {c.slug === 'golden-datasets' && (
+          <nav aria-label="Inside this case study" className="pf-jumps">
             <a href="#example">Review the PDF</a>
             <a href="#three-engineering-decisions">Engineering decisions</a>
             <a href="#pf-film">Watch the film</a>
@@ -81,7 +81,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       </header>
       {c.hero && (
         <section id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero" aria-labelledby="try">
-          <h2 id="try">{c.slug === 'promptforge' ? 'Check the payment term' : c.slug === 'price-dashboard' ? 'Find the missing drop' : check ? 'One screen, seen from four places' : 'Try it'}</h2>
+          <h2 id="try">{c.slug === 'golden-datasets' ? 'Check the payment term' : c.slug === 'price-dashboard' ? 'Find the missing drop' : check ? 'One screen, seen from four places' : 'Try it'}</h2>
           <p>{c.heroCaption}</p>
           <DemoRenderer name={c.hero} work={work} />
           {source && !work && <p className="case-code"><a href={`${site.github}/portfolio/blob/${revision}/${source}`}>Read the code for this example</a></p>}
@@ -89,12 +89,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       )}
       {earlyDemo && <div className="wrap">{facts}</div>}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
-      <div className="wrap case-body">{c.slug === 'promptforge' && c.body.includes('## What changed for the teams') ? <>
+      <div className="wrap case-body">{c.slug === 'golden-datasets' && c.body.includes('## What changed for the teams') ? <>
         <Mdx source={c.body.slice(c.body.indexOf('## What changed for the teams'))} />
         <Fold id="pf-build" title="How I built the review system" note="Workflow, architecture, prompt tests and page retries">
           <Mdx source={c.body.slice(0, c.body.indexOf('## What changed for the teams'))} />
         </Fold>
-        <Fold id="pf-film" title="Watch the walkthrough" note="30 seconds"><Film name="promptforge" /></Fold>
+        <Fold id="pf-film" title="Watch the walkthrough" note="30 seconds"><Film name="golden-datasets" /></Fold>
       </> : check && cut > 0 ? <>
         <Mdx source={c.body.slice(0, cut)} />
         <Fold id="check-build" title="How I built it" note="The fixer, what a score can’t see, three decisions and the tests">

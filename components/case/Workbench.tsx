@@ -15,13 +15,13 @@ const PAGES: Page[] = [
   { n: 6, title: 'General', body: [['6.1  This agreement is governed by ', { id: 'law', text: 'the laws of England and Wales' }, '.'], ['6.2  Changes to this agreement must be made in writing.']] },
 ];
 
-type Field = { id: string; name: string; page: number; cite?: string; value: string | null };
+type Field = { id: string; name: string; page: number; clause?: string; cite?: string; value: string | null };
 const FIELDS: Field[] = [
   { id: 'supplier', name: 'Supplier', page: 1, cite: 'supplier', value: 'Calder Retail Ltd' },
-  { id: 'term', name: 'Payment term', page: 4, cite: 'keep60', value: '60 days' },
-  { id: 'cap', name: 'Liability cap', page: 5, cite: 'cap', value: '€2,000,000' },
-  { id: 'notice', name: 'Renewal notice', page: 5, cite: 'notice', value: null },
-  { id: 'law', name: 'Governing law', page: 6, cite: 'law', value: 'England and Wales' },
+  { id: 'term', name: 'Payment term', page: 4, clause: '4.3', cite: 'keep60', value: '60 days' },
+  { id: 'cap', name: 'Liability cap', page: 5, clause: '5.1', cite: 'cap', value: '€2,000,000' },
+  { id: 'notice', name: 'Renewal notice', page: 5, clause: '5.2', cite: 'notice', value: null },
+  { id: 'law', name: 'Governing law', page: 6, clause: '6.1', cite: 'law', value: 'England and Wales' },
 ];
 
 type Decision = { kind: 'approved' | 'corrected' | 'unresolved'; value: string | null };
@@ -39,7 +39,7 @@ export default function Workbench() {
   const [active, setActive] = useState('term');
   const [done, setDone] = useState<Record<string, Decision>>({});
   const [read6, setRead6] = useState(false);
-  const [say, setSay] = useState('Start with the payment term. Does the highlighted passage support it?');
+  const [say, setSay] = useState('Is payment due in 60 days? Read the yellow passage. If it’s wrong, select the right number.');
 
   // The pressed button disappears after a decision, so move focus to the message that explains it.
   const sayRef = useRef<HTMLParagraphElement>(null);
@@ -52,7 +52,7 @@ export default function Workbench() {
   const cite = decision?.kind === 'corrected' ? 'pay30' : field.cite;
   const count = Object.keys(done).length;
   const wrong = done.term?.kind === 'approved';
-  const verified = Object.values(done).filter(d => d.kind !== 'unresolved').length;
+  const golden = FIELDS.filter((f) => done[f.id] && done[f.id].kind !== 'unresolved');
   const finished = count === FIELDS.length;
 
   function open(id: string, fromList = false) {
@@ -62,9 +62,10 @@ export default function Workbench() {
     }
     setActive(id);
     setSay(
-      id === 'law' && !read6 ? 'Page 6 has not been read yet. That is different from a clause that does not exist.'
-        : id === 'notice' && !done.notice ? 'The model found the clause but no number. The text really does not say.'
-        : id === 'term' && !done.term ? 'Does the highlighted passage support this value?' : '',
+      done[id] ? 'You’ve decided this one. Undo it to change your mind.'
+        : id === 'law' && !read6 ? 'Page 6 has not been read yet. That is different from a clause that does not exist.'
+        : id === 'notice' && !done.notice ? 'The AI found the clause but no number, because the text doesn’t give one.'
+        : id === 'term' && !done.term ? 'Is payment due in 60 days? Read the yellow passage.' : 'Does the yellow passage support this answer?',
     );
   }
   function decide(d: Decision, message: string) {
@@ -80,6 +81,8 @@ export default function Workbench() {
   }
   function reset() { setDone({}); setRead6(false); setActive('term'); setSay('Reset. Start with the payment term.'); land(); }
 
+  const asText = <button type="button" className="pf-view" aria-pressed={transcript} onClick={() => setTranscript((t) => !t)}>As text</button>;
+
   return (
     <div className="wb" id="reviewed" style={{ scrollMarginTop: '6rem' }}>
       <div className="wb-doc" ref={sourceRef} tabIndex={-1} style={{ scrollMarginTop: '5rem' }}>
@@ -91,15 +94,10 @@ export default function Workbench() {
               Page {p.n}{pending ? <small>not read</small> : null}</button>;
           })}
         </div>
-        {active === 'term' && !decision && <p className="wb-question"><strong>Is payment due in 60 days?</strong> Check the highlighted passage. Select a better source if the term is wrong.</p>}
-        {(page.n === 4 || page.n === 5) && <div className="row">
-          <button type="button" className="cbtn" onClick={() => setTranscript(t => !t)}>{transcript ? 'Show page' : 'Read as text'}</button>
-          <a href="/viewer-study/agreement.pdf">Open PDF extract</a>
-        </div>}
         {!transcript && (page.n === 4 || page.n === 5) ?
           <EvidencePage key={active + (decision?.kind ?? 'open')} page={page.n} cite={cite} canCorrect={active === 'term' && !decision}
-            correct={value => decide({kind: 'corrected', value}, 'Corrected to 30 days. Clause 4.2 sets payment. The original citation is preserved.')} />
-          : <div className="wb-sheet">
+            correct={value => decide({kind: 'corrected', value}, 'Corrected to 30 days. Clause 4.2 sets payment. The AI’s 60 days is kept beside it.')}>{asText}</EvidencePage>
+          : <>{(page.n === 4 || page.n === 5) && <div className="pf-tools"><div className="pf-views">{asText}</div></div>}<div className="wb-sheet">
           <p className="wb-sheet-title">{page.title}</p>
           {waiting ? (
             <div className="wb-unread">
@@ -113,12 +111,7 @@ export default function Workbench() {
                 ? <button key={j} type="button" className="wb-pick" onClick={() => decide({ kind: 'corrected', value: part.value! }, 'Corrected to 30 days, now linked to clause 4.2. The model’s 60 days stays on record beside it.')}>{part.text}</button>
                 : <span key={j}>{part.text}</span>)}</p>
           ))}
-        </div>}
-        {active === 'term' && decision?.kind === 'corrected' && <div className="pf-record">
-          <p>AI proposal · § 4.3 · <s>60 days</s></p>
-          <p><strong>Reviewer · § 4.2 · 30 days</strong></p>
-          <a href="#what-a-correction-is-worth">See how corrections test the next prompt</a>
-        </div>}
+        </div></>}
       </div>
 
       <div className="wb-side">
@@ -129,7 +122,7 @@ export default function Workbench() {
             const bad = f.id === 'term' && wrong;
             const state = d ? (bad ? 'Approved, but wrong' : d.kind === 'approved' ? 'Approved' : d.kind === 'corrected' ? 'Corrected' : 'Left open') : pending ? 'Waiting for page 6' : 'To review';
             return <li key={f.id}><button type="button" aria-pressed={active === f.id} data-state={bad ? 'bad' : d?.kind ?? (pending ? 'pending' : 'open')} onClick={() => open(f.id, true)}>
-              <span className="wb-name">{f.name}</span>
+              <span className="wb-name">{f.name}<small>Page {f.page}</small></span>
               <span className="wb-value">{pending ? '…' : d?.kind === 'corrected' ? <><s>{f.value}</s> {d.value}</> : f.value ?? 'No value found'}</span>
               <span className="wb-state">{state}</span>
             </button></li>;
@@ -138,16 +131,29 @@ export default function Workbench() {
         <div className="wb-act">
           {!waiting && !decision && <>
             {field.value && <button type="button" className="cbtn solid" onClick={() => decide({ kind: 'approved', value: field.value }, active === 'term'
-              ? 'You approved 60 days. Read the passage again: it is about delivery records. A wrong value has just become reference data.' : `${field.name} approved.`)}>Approve</button>}
-            {active === 'term' && <span className="wb-tip">or select the payment term on the page</span>}
-            <button type="button" className="cbtn" onClick={() => decide({ kind: 'unresolved', value: null }, `${field.name} stays open. It is kept out of the reference data instead of becoming a guess.`)}>Reject, leave open</button>
+              ? 'You approved 60 days. Read the passage again: it is about delivery records. A wrong answer is now in the golden dataset.' : `${field.name} approved.`)}>Approve</button>}
+            {active === 'notice' && <button type="button" className="cbtn solid" onClick={() => decide({ kind: 'approved', value: 'Not stated' }, '“Not stated” is a right answer too. Without it, an AI that always guesses would look better.')}>Confirm “not stated”</button>}
+            <button type="button" className="cbtn" onClick={() => decide({ kind: 'unresolved', value: null }, `${field.name} stays open. It stays out of the golden dataset instead of becoming a guess.`)}>Reject, leave open</button>
           </>}
           {decision && <button type="button" className="cbtn" onClick={undo}>Undo</button>}
           {count > 0 && <button type="button" className="cbtn quiet" onClick={reset}>Reset all</button>}
         </div>
-        <p className="wb-say" role="status" ref={sayRef} tabIndex={-1}>{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${verified} verified ${verified === 1 ? 'value goes' : 'values go'} into the reference data.`) : say}</p>
-        <div className="wb-tally"><span>Reviewed</span><strong>{count} of {FIELDS.length}</strong></div>
+        <p className="wb-say" role="status" ref={sayRef} tabIndex={-1}>{finished ? (wrong ? 'All five decided, and one is wrong. Can you find it?' : `All five decided. ${golden.length} of them ${golden.length === 1 ? 'is' : 'are'} safe to test an AI with.`) : say}</p>
       </div>
+
+      <section className="wb-gold" aria-labelledby="wb-gold">
+        <header><h3 id="wb-gold">Golden dataset</h3><span>{golden.length} of {FIELDS.length} answers</span></header>
+        {golden.length ? <>
+          <table>
+            <thead><tr><th scope="col">Question</th><th scope="col">Right answer</th><th scope="col">Found in</th></tr></thead>
+            <tbody>{golden.map((f) => {
+              const d = done[f.id], bad = f.id === 'term' && wrong, clause = d.kind === 'corrected' ? '4.2' : f.clause;
+              return <tr key={f.id} data-bad={bad || undefined}><th scope="row">{f.name}</th><td><strong>{d.value}</strong>{d.kind === 'corrected' && <small>AI said {f.value}</small>}{bad && <small>Wrong clause</small>}</td><td>Page {f.page}{clause && `, ${clause}`}</td></tr>;
+            })}</tbody>
+          </table>
+          <a href="#what-a-correction-is-worth">See how these answers test a prompt</a>
+        </> : <p>Empty until a person decides. Approve or correct an answer and it lands here.</p>}
+      </section>
     </div>
   );
 }

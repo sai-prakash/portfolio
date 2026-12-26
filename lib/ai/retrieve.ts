@@ -38,7 +38,7 @@ export async function retrieve(query: string, k = 4): Promise<Passage[]> {
   }
   const { docs, tf, df, avg } = await load();
   if (/\b(personally|himself|own(?:ed|ership)?|contribut(?:ed|ion)|responsible)\b/i.test(query)
-      && /\b(build|built|shipped|role|contribution|responsible|promptforge)\b/i.test(query)
+      && /\b(build|built|shipped|role|contribution|responsible|golden datasets?)\b/i.test(query)
       && !/\b(liquidity|sap|systems?|plugin|agent|benchmark)\b/i.test(query)) {
     return docs.filter(d => d.kind === 'about' && d.heading === 'Shipped AI products').slice(0, k);
   }

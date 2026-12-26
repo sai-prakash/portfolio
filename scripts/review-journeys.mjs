@@ -209,7 +209,9 @@ try {
     await press('Send to Production');
     assert.match(await theme.getByRole('status').innerText(), /All four systems match after 2 clicks/);
 
-    await visit('/work/promptforge');
+    await page.goto(new URL('/work/promptforge', page.url()).href);
+    assert.match(page.url(), /golden-datasets$/, 'the old address still works');
+    await visit('/work/golden-datasets');
     await page.locator('#pf-film summary').click();
     const film = page.locator('.film');
     await film.getByRole('radio', { name: '90 seconds' }).check();
@@ -240,6 +242,7 @@ try {
     await page.locator('.wb-pages button').last().click();
     await page.getByText('Retry page 6').click();
     assert.match(await page.locator('.wb-fields').innerText(), /Corrected/);
+    assert.match(await page.locator('.wb-gold').innerText(), /30 days\s+AI said 60 days/);
 
     const prompts = page.locator('.gt');
     assert.match(await prompts.getByRole('status').innerText(), /5 of 8 right/);

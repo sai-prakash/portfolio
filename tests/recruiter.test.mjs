@@ -12,6 +12,6 @@ test('Recruiter queries avoid unrelated passages and recover after failed index 
   assert.equal((await retrieve('Where can I find his CV?'))[0].url, '/cv');
   assert.deepEqual(await retrieve('Does he need visa sponsorship?'), []);
   await assert.rejects(retrieve('What did Sai personally build?'));
-  assert.match((await retrieve('What did Sai personally build?'))[0].text, /PromptForge/);
+  assert.match((await retrieve('What did Sai personally build?'))[0].text, /golden dataset/i);
   assert.equal(request.mock.callCount(), 2);
 });

@@ -1,4 +1,4 @@
-/* PromptForge from intake to output. Yellow marks where a problem is noticed. */
+/* Golden datasets, from intake to output. Yellow marks where a problem is noticed. */
 .pipe { width: min(calc(100vw - 2 * var(--gut)), calc(var(--max) - 2 * var(--gut))); margin: 2rem 0; font-size: var(--fs-m); line-height: 1.4; container-type: inline-size; }
 .pipe p { margin: 0; }
 .pipe-ask { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1.8rem; }

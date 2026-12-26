@@ -1,7 +1,7 @@
 /* Diagrams built from text, so they reflow on a phone and read in order to a screen reader. */
 type Step = { t: string; d: string; who?: 'person' | 'model' };
 const FLOWS: Record<string, { label: string; steps: Step[]; back?: string }> = {
-  promptforge: {
+  'golden-datasets': {
     label: 'How a page becomes reference data',
     steps: [
       { t: 'Read', d: 'Text is recognised, and each passage keeps its place on the page.' },

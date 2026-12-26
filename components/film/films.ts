@@ -25,8 +25,8 @@ function answer(p: Pen, x: number, y: number, value: string, o = 1, was = '', fr
   if (from) p.text(x + 13, y + 80, from, 14, { o, fill: 'var(--ink-2)' });
 }
 
-const PROMPTFORGE: Film = {
-  title: 'PromptForge', cuts: [30, 90, 120],
+const GOLDEN: Film = {
+  title: 'Golden datasets', cuts: [30, 90, 120],
   scenes: [
     { id: 'hand', say: 'Five people copied answers from loan documents by hand. Each one took 90 minutes.', at: { 30: 5, 90: 9, 120: 9 }, draw(t, p) {
       page(p, 22, ramp(t, 0, 0.08)); const n = clamp((t - 0.08) / 0.8) * 6, k = Math.min(5, Math.floor(n)), f = ease((n - k) * 1.6);
@@ -76,7 +76,7 @@ const PROMPTFORGE: Film = {
       const d = ramp(t, 0.2, 0.55), x = 190 + Math.sin(d * Math.PI) * 22, y = mix(py(5), py(2), d) + 5; page(p, 22, 1, 1, [0, 0, d, 0, 0, 1 - 0.75 * d]);
       const ok = d > 0.95; answer(p, 238, 92, ok ? '30 days' : '60 days', 1, ok ? '60 days' : ''); p.link(238, 142, x, y); p.at(x, y);
     } },
-    { id: 'test', say: 'Both answers are kept. The next model has to pass this test.', at: { 30: 5, 90: 12, 120: 11 }, draw(t, p) {
+    { id: 'test', say: 'The right answer joins the golden dataset. The next AI is tested on it.', at: { 30: 5, 90: 12, 120: 11 }, draw(t, p) {
       p.text(56, 56, 'Test for the next model', 18, { bold: true }); const rows: [string, string][] = [['Payment due', '30 days'], ['Notice period', '90 days'], ['Governing law', 'Not stated'], ['Late fee', 'Not stated']];
       let k = 0; rows.forEach(([q, a], i) => { const o = ramp(t, 0.03 + i * 0.05, 0.14 + i * 0.05), v = ramp(t, 0.4 + i * 0.12, 0.48 + i * 0.12), y = 76 + i * 54; p.box(56, y, 288, 46, { o, line: 'var(--line)' }); p.text(70, y + 29, q, 16, { o }); p.text(196, y + 29, a, 16, { o, bold: true }); if (v > 0.05) { p.ring(320, y + 23, 10 * v, i === 2 ? { fill: 'none', dash: '4 4' } : {}); k = i; } });
       p.at(320, 99 + (t > 0.4 ? k : 0) * 54);
@@ -130,7 +130,7 @@ const LIQUIDITY: Film = {
   ],
 };
 
-export const FILMS: Record<string, Film> = { promptforge: PROMPTFORGE, 'design-system-checks': LINTER, 'liquidity-co-pilot': LIQUIDITY };
+export const FILMS: Record<string, Film> = { 'golden-datasets': GOLDEN, 'design-system-checks': LINTER, 'liquidity-co-pilot': LIQUIDITY };
 export const FRAME = [W, 320] as const;
 
 export const scenesIn = (film: Film, cut: Cut) => film.scenes.filter((s) => s.at[cut]).map((s) => ({ ...s, len: s.at[cut]! }));
