@@ -18,6 +18,7 @@ export default function Edition() {
     const art=image.current!, paper=canvas.current!;
     let stopped=false, dispose:(()=>void)|undefined;
     paper.hidden=true;
+    if (side) return;
     art.decode().then(()=>{
       if(!stopped) dispose=relief(paper,art);
     }).catch(()=>{ /* Leave the original visible. */ });
@@ -30,11 +31,10 @@ export default function Edition() {
       <h1>I design and <br/>build AI tools<br/><span>people can check</span><i aria-hidden="true">.</i></h1>
     </div>
     <div className="kinetic">
-      <button type="button" className="sculpture" aria-label="Ripple the paper">
+      <button type="button" className="sculpture" aria-label={side ? "Return to portrait" : "Ripple the paper portrait of Sai Prakash"} onClick={()=>turn(0)}>
         <img ref={image} src={'/plates/'+(side?projects[side-1].art:'me')+'.webp'} width="1280" height="1600" alt={side?projects[side-1].title:"Sai Prakash"} draggable={false} fetchPriority="high" />
         <canvas hidden ref={canvas} aria-hidden="true"/>
       </button>
-      {side>0 && <button type="button" className="back-face" onClick={()=>turn(0)}>Portrait</button>}
     </div>
     <div className="chapters" onPointerLeave={()=>turn(0)} onBlur={()=>turn(0)}>
       {projects.map((p,i)=><Link key={p.title} href={p.url} data-current={active===i?'yes':undefined}

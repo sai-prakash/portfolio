@@ -10,20 +10,28 @@ export function relief(canvas: HTMLCanvasElement, ink: HTMLImageElement) {
   canvas.width = size; canvas.height = size;
   c.scale(size / 1100, size / 1100);
   c.translate(150,50);
-  const sample = document.createElement('canvas');
-  sample.width = cols; sample.height = rows;
-  const scan = sample.getContext('2d');
-  if (!scan) return;
-  scan.drawImage(ink,0,0,cols,rows);
-  const pixels = scan.getImageData(0,0,cols,rows).data;
+  // Trace the outside only. Highlights and glasses are part of the paper.
+  // Coordinates follow the original 4:5 engraving at 400 by 500.
+  const outline = new Path2D([
+    'M86 169 L87 151 Q61 132 77 122 Q77 48 144 36',
+    'Q181 12 224 44 Q275 69 272 99 L273 149 L267 178',
+    'Q291 198 266 229 L267 280 Q280 281 285 297',
+    'Q369 319 400 384 V474 L72 474 Q120 441 129 399',
+    'L146 362 L133 331 Q86 299 86 217 Q66 214 64 190 Q65 176 86 169 Z',
+  ].join(' '));
+  let resting: ImageData | undefined;
+  function clipPortrait() {
+    c.save();
+    c.scale(2,2);
+    c.clip(outline);
+    c.scale(.5,.5);
+  }
   const pieces = [];
   for (let j=0;j<rows;j++) for (let i=0;i<cols;i++) {
-    const tone = 1-pixels[(j*cols+i)*4]/255;
     const x=i*w, y=j*h;
-    const outer = Math.max(0,Math.min(1,(x-420)/230),1-y/280,(y-560)/340);
-    if (tone<.023 && !(i>6 && i<13 && j>5 && j<18)) continue;
-    const curl = outer * (.35+.65*Math.sin(i*81+j*37)**2);
-    pieces.push({x,y,tone,curl,z:0,v:0});
+    const outer = Math.min(1, Math.max(0,(x-490)/240,(y-575)/300,(160-y)/240));
+    const curl = outer * (.56+.36*Math.sin(i*.57+j*.23));
+    pieces.push({x,y,curl,z:0,v:0});
   }
   if (!pieces.length) return;
   const leaves = pieces.reverse();
@@ -36,9 +44,12 @@ export function relief(canvas: HTMLCanvasElement, ink: HTMLImageElement) {
     const dt=Math.min(.032,(now-last)/1000);
     last=now;
     c.clearRect(-150,-50,1100,1100);
+    clipPortrait();
+    // The continuous sheet stays under the hinged pieces even at full lift.
+    c.drawImage(ink,0,0,800,1000);
     let moving=false;
     for (const p of leaves) {
-      const {x,y,curl,tone}=p;
+      const {x,y,curl}=p;
       const d=Math.hypot(x+w/2-px,y+h/2-py);
       const age=now-start-d*.56;
       const wave=age>0 && age<380 ? Math.sin(age*Math.PI/380)**2 : 0;
@@ -50,26 +61,39 @@ export function relief(canvas: HTMLCanvasElement, ink: HTMLImageElement) {
       if (Math.abs(p.z-target)>.001 || Math.abs(p.v)>.01) moving=true;
       else {p.z=target;p.v=0;}
       const lift=Math.max(0,p.z);
-      const angle=.54*curl+.045*tone+lift*1.04;
+      const angle=.36*curl+lift*(.48+.45*curl);
+      if (angle<.015) continue;
       const depth=Math.sin(angle)*h;
-      const offset=curl*curl*42+lift*9;
+      const offset=curl*curl*9+lift*4;
       const left=x+offset, top=y-offset*.45;
       c.save();
       c.translate(left,top);
       c.transform(1,-.13*curl-.08*lift,depth*.34/h,1,0,0);
       const height=h*Math.cos(Math.min(1.45,angle));
       c.fillStyle=shade;
-      c.fillRect(depth*.2,height,w+depth*.23,depth*.83+1);
-      c.fillStyle=angle>.21?'#e7ad23':'#c7baa2';
+      c.fillRect(depth*.2,height,w+depth*.23,depth*.92+1);
+      c.fillStyle='rgba(221,158,24,'+Math.min(1,angle*2)+')';
       c.fillRect(0,height-1,w+1,1+depth*.078);
       c.drawImage(ink,x*ink.naturalWidth/800,y*ink.naturalHeight/1000,w*ink.naturalWidth/800,h*ink.naturalHeight/1000,0,0,w+1,height+.4);
       c.fillStyle='rgba(48,27,6,'+Math.min(.52,angle*.34)+')';
       c.fillRect(0,0,w+1,height);
       c.restore();
     }
-    if (!motion.matches && (moving || now-start<1180)) frame=requestAnimationFrame(paint);
+    c.restore();
+    if (!resting) resting=c.getImageData(0,0,size,size);
+    if (!motion.matches && (moving || now-start<1180 || over)) {
+      if (moving || now-start<1180) frame=requestAnimationFrame(paint);
+    } else {
+      c.putImageData(resting,0,0);
+    }
   }
-  function wake() { if (!frame) frame=requestAnimationFrame(paint); }
+  function wake() {
+    if (motion.matches) {
+      for (const p of leaves) p.v=p.z=0;
+      start=-2000;
+    }
+    if (!frame) frame=requestAnimationFrame(paint);
+  }
   function point(e:PointerEvent) {
     const rect=canvas.getBoundingClientRect();
     px=(e.clientX-rect.left)*1100/rect.width-150;
