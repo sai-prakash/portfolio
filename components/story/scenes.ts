@@ -27,9 +27,6 @@ const triangle = flower.map((_, i) => { const k = Math.min(2.9999, i / 30), n = 
 /* Thirteen towers. */
 const TOWERS = Array.from({ length: 13 }, (_, i) => ({ x: 4 + i * 7.2, h: [26, 34, 22, 38, 30, 24, 40, 28, 36, 20, 32, 26, 35][i] }));
 const GROUND = 70;
-/* The seven pieces of a tangram on a grid of four. */
-const TANGRAM: [number, number[][]][] = [[0.95, [[0, 0], [4, 0], [2, 2]]], [0.45, [[0, 0], [2, 2], [0, 4]]], [0.3, [[4, 0], [4, 2], [3, 1]]], [0.12, [[3, 1], [4, 2], [3, 3], [2, 2]]], [0.8, [[2, 2], [3, 3], [1, 3]]], [0.25, [[1, 3], [3, 3], [2, 4], [0, 4]]], [0.65, [[4, 2], [4, 4], [2, 4]]]];
-const cup = (g: G, x: number, y: number) => { oval(g, x, y + 6, 13, 8, 0.7); clear(g, () => oval(g, x, y + 6, 10.4, 5.6, 1)); shape(g, [[x - 9.5, y], [x + 9.5, y], [x + 7, y + 16], [x + 3, y + 21], [x - 3, y + 21], [x - 7, y + 16]], 0.95); box(g, x - 1.6, y + 20, 3.2, 9, 0.8); box(g, x - 7, y + 29, 14, 4, 0.95, 1); };
 
 export const SCENES: Scene[] = [
   { id: 'start', words: true, dot: () => [80, 24, 3.4] },
@@ -49,42 +46,35 @@ export const SCENES: Scene[] = [
     see: (g) => { frame(g, 20, 6, 60, 88, 0.9); oval(g, 50, 33, 17, 17, 0.4); clear(g, () => oval(g, 50, 33, 9, 9, 1)); shape(g, [[23, 62], [38, 44], [47, 54], [60, 40], [77, 62]], 0.8); box(g, 27, 67, 46, 6.8, 1); box(g, 27, 77, 34, 2.6, 0.5); box(g, 27, 82.5, 40, 2.6, 0.5); },
     move: (to, x, y, p) => { if (x < 22 || x > 78 || y < 8 || y > 92) return; const k = 1 - during(p, 0.2, 0.6); if (y > 64.5) { to[0] = 15 * k; to[1] = 3 * k; } else if (y < 40) { to[0] = -20 * k; } },
     live: (pen, p) => { const k = 1 - during(p, 0.2, 0.6), x = 25 + 15 * k, y = 64.6 + 3 * k; if (p > 0.92) return; pen.line([[x, y], [x + 50, y], [x + 50, y + 11.5], [x, y + 11.5], [x, y]], 0.4); for (const [a, b] of [[0, 0], [50, 0], [50, 11.5], [0, 11.5]]) pen.ring(x + a, y + b, 1.1, 0.8); } },
-  { id: 'bouncers', dot: (p) => { const x = lerp(-34, 128, p); return [x, x < 24 ? lerp(12, 82, (x + 34) / 58) : 82 - 74 * Math.sin(Math.min(1.35, (x - 24) / 62)), 3]; },
+  { id: 'designers', long: 1.15, dot: (p) => { const x = lerp(-34, 128, p); return [x, x < 24 ? lerp(12, 82, (x + 34) / 58) : 82 - 74 * Math.sin(Math.min(1.35, (x - 24) / 62)), 3]; },
     see: (g) => { oval(g, 74, 48, 6.5, 7.5, 0.9); g.save(); g.translate(73, 66); g.rotate(0.32); box(g, -7, -12, 14, 25, 0.75, 5); g.restore(); shape(g, [[62, 76], [73, 78], [66, 90], [66, 97], [60, 97], [60, 88]], 0.75); shape(g, [[70, 78], [78, 76], [81, 88], [79, 97], [73, 97], [74, 88]], 0.75); g.save(); g.translate(56, 74); g.rotate(0.5); box(g, -2.6, -4, 5.2, 24, 0.95, 1.5); g.restore(); shape(g, [[70, 58], [58, 70], [60, 74], [73, 64]], 0.75); for (const x of [90, 94, 98]) box(g, x, 68, 1.5, 29, 0.95); box(g, -40, 97, 180, 1.5, 0.7); } },
-  { id: 'hackathons', long: 0.9, dot: (p) => { const k = Math.max(0, Math.min(1.9999, (p - 0.2) / 0.28)), n = Math.floor(k), f = during(k - n, 0.15, 0.85); return [18 + (n + f) * 32, 27 - 20 * Math.sin(Math.PI * f), 4]; },
-    see: (g) => { cup(g, 18, 33); cup(g, 50, 33); cup(g, 82, 33); box(g, 2, 67, 96, 1.5, 0.8); },
-    live: (pen, p) => { ['Design', 'Code', 'Pitch'].forEach((t, i) => { if (p > 0.1 + i * 0.26) pen.type(t, 18 + i * 32, 78, 6.5); }); } },
-  // One climbs. The other holds the ladder.
-  { id: 'junior', dot: (p) => { const k = during(p, 0.15, 0.8); return [lerp(35, 67, k) + 9 * during(p, 0.8, 0.95), lerp(82, 13, k), 4]; },
+  // Many climb. One holds the ladder.
+  { id: 'ladder', long: 1.1, dot: (p) => { const k = during(p, 0.15, 0.8); return [lerp(35, 67, k) + 9 * during(p, 0.8, 0.95), lerp(82, 13, k), 4]; },
     see: (g) => { box(g, 66, 20, 34, 76, 0.18); box(g, 64, 18, 36, 2.6, 0.95); for (let y = 28; y < 90; y += 13) for (const x of [73, 86]) clear(g, () => box(g, x, y, 7, 7, 1)); oval(g, 14, 55, 5.6, 6.6, 0.95); box(g, 8.5, 63, 11, 19, 0.8, 4); shape(g, [[16, 64], [31, 68], [31, 72], [15, 71]], 0.8); box(g, 9, 80, 4, 16, 0.8); box(g, 15, 80, 4, 16, 0.8); box(g, -40, 95.4, 180, 1.5, 0.7); },
-    live: (pen) => { pen.line([[27, 95], [60, 14]], 1.6); pen.line([[37, 95], [70, 14]], 1.6); for (let i = 1; i < 12; i++) { const k = i / 12; pen.line([[lerp(27, 60, k), lerp(95, 14, k)], [lerp(37, 70, k), lerp(95, 14, k)]], 1); } } },
+    live: (pen, p) => { pen.line([[27, 95], [60, 14]], 1.6); pen.line([[37, 95], [70, 14]], 1.6); for (let i = 1; i < 12; i++) { const k = i / 12; pen.line([[lerp(27, 60, k), lerp(95, 14, k)], [lerp(37, 70, k), lerp(95, 14, k)]], 1); } for (let i = 1; i < 7; i++) { const k = during(p, 0.15 + i * 0.1, 0.8 + i * 0.1); if (k > 0) pen.ring(lerp(35, 67, k), lerp(82, 13, k), 2.6, 2); } } },
   // The bars under the ground line are shadows. They lean away from the sun.
   { id: 'sun', long: 1.1, dot: (p) => [lerp(6, 94, p), 24 - 19 * Math.sin(Math.PI * p), 5],
     see: (g) => { for (const t of TOWERS) { box(g, t.x, GROUND - t.h, 5.4, t.h, 0.85); clear(g, () => { for (let y = GROUND - t.h + 3; y < GROUND - 4; y += 5.1) box(g, t.x + 1.6, y, 2.2, 1.8, 1); }); box(g, t.x, GROUND + 2, 5.4, t.h * 0.7, 0.3); } box(g, -2, GROUND - 0.4, 104, 1.5, 0.95); },
     move: (to, _x, y, p) => { if (y > GROUND + 1.6) { const d = y - GROUND; to[0] = d * lerp(1.3, -1.3, p); to[1] = -d * 0.5 * Math.sin(Math.PI * p); } } },
-  // The answer lifts like a lid, and its source is underneath.
-  { id: 'answers', long: 1.2, dot: (p) => [lerp(26, 71, during(p, 0.45, 0.8)), 53.4, 3.2],
-    see: (g) => { box(g, 18, 21, 64, 17, 0.14, 2); frame(g, 18, 21, 64, 17, 0.95); box(g, 14, 40, 72, 58, 0.08, 2); frame(g, 14, 40, 72, 58, 0.7); for (let i = 0; i < 7; i++) if (i !== 1) box(g, 21, 46 + i * 7, 58 - (i * 17) % 25, 2.4, 0.75); box(g, 21, 53, 50, 2.4, 0.95); },
-    move: (to, x, y, p) => { if (y < 39) { const k = during(p, 0.15, 0.45); to[1] = -k * 14 - (x - 18) * 0.1 * k; } },
-    live: (pen, p) => { const k = during(p, 0.15, 0.45); pen.type('Due in 30 days', 50, 32.2 - k * 17, 7); pen.mark(20, 51, lerp(0, 52, during(p, 0.45, 0.8)), 5); if (k > 0.6) pen.line([[50, 38 - k * 16], [50, 50]], 0.8); } },
   // Two sides shout. The dot steps between them, and it goes quiet.
   { id: 'argue', long: 1.1, dot: (p) => { const k = 1 - during(p, 0.5, 0.68); return [50 + Math.sin(p * 46) * 5 * k, 44, lerp(6.5, 3, k)]; },
     see: (g) => { for (const x of [0, 58]) { box(g, x, 20, 42, 46, 0.12, 4); frame(g, x, 20, 42, 46, 0.95); for (let i = 0; i < 5; i++) box(g, x + 6, 27 + i * 7, 30 - (i * 13 + x) % 14, 2.6, 0.85); } shape(g, [[8, 66], [18, 66], [8, 76]], 0.95); shape(g, [[92, 66], [82, 66], [92, 76]], 0.95); },
     move: (to, x, _y, p) => { const k = 1 - during(p, 0.5, 0.68), left = x < 50; to[0] = (left ? 1 : -1) * (4.5 * Math.abs(Math.sin(p * 46 + (left ? 0 : 1.6))) * k - 1.5 * (1 - k)); to[1] = Math.sin(p * 60 + (left ? 0 : 2)) * 1.6 * k; } },
-  // Five quick cuts.
-  { id: 'tangram', long: 0.5, dot: () => [66, 50, 4.6], see: (g) => { for (const [a, pts] of TANGRAM) { const cx = pts.reduce((v, q) => v + q[0], 0) / pts.length, cy = pts.reduce((v, q) => v + q[1], 0) / pts.length; shape(g, pts.map(([x, y]) => [18 + 16 * (cx + (x - cx) * 0.9), 18 + 16 * (cy + (y - cy) * 0.9)]), a); } } },
-  { id: 'capybara', long: 0.5, dot: () => [73, 27, 4.6],
+  // Three quick cuts.
+  { id: 'capybara', long: 0.6, dot: () => [73, 27, 4.6],
     see: (g) => { shape(g, [[8, 62], [12, 50], [24, 43], [44, 41], [56, 40], [62, 34], [88, 34], [95, 39], [96, 53], [90, 58], [74, 60], [66, 70], [60, 78], [16, 78], [9, 72]], 0.62); oval(g, 63, 33, 4.4, 4, 0.95); box(g, 88, 37, 8, 8, 0.95, 2.5); for (const x of [15, 25, 47, 57]) box(g, x, 76, 6.5, 15, 0.9, 2); clear(g, () => { box(g, 74, 41, 6, 3.8, 1, 1.6); box(g, 82, 52.5, 14, 1.9, 1); }); box(g, 0, 90.6, 100, 1.8, 0.6); },
     live: (pen) => pen.line([[73, 23], [75, 19], [79, 18]], 1) },
-  { id: 'drink', long: 0.5, dot: () => [70, 26, 6],
+  { id: 'drink', long: 0.6, dot: () => [70, 26, 6],
     see: (g) => { shape(g, [[30, 58], [70, 58], [65.5, 90], [34.5, 90]], 1); shape(g, [[27.5, 40], [72.5, 40], [70, 58], [30, 58]], 0.35); shape(g, [[26, 27], [28, 27], [36, 93], [33, 93]], 0.9); shape(g, [[74, 27], [72, 27], [64, 93], [67, 93]], 0.9); box(g, 33, 91.5, 34, 2.5, 0.95, 1); clear(g, () => { g.save(); g.translate(44, 49); g.rotate(0.3); box(g, -5, -5, 10, 10, 1, 1); g.restore(); }); },
     live: (pen) => { pen.line([[56, 86], [46, 10], [36, 7]], 1.6); } },
-  { id: 'german', long: 0.5, dot: () => [91.5, 46.4, 2.6], see: (g) => { frame(g, 0, 20, 100, 42, 0.8); words(g, 'Guten Tag', 47, 41, 18, 1); shape(g, [[14, 61], [26, 61], [14, 74]], 0.8); } },
-  { id: 'biryani', long: 0.55, dot: () => [50, 41, 5.4],
+  { id: 'biryani', long: 0.65, dot: () => [50, 41, 5.4],
     see: (g) => { g.beginPath(); ink(g, 0.35); g.ellipse(50, 57, 34, 19, 0, Math.PI, 0); g.fill(); for (let i = 0; i < 16; i++) box(g, 24 + (i * 23) % 50, 44 + (i * 7) % 12, 4, 1.7, 1, 0.8); g.beginPath(); ink(g, 0.95); g.ellipse(50, 58, 42, 30, 0, 0, Math.PI); g.fill(); box(g, 6, 56, 88, 3, 1, 1.5); box(g, 36, 87, 28, 3, 0.95, 1); },
     live: (pen, p) => { for (const x of [36, 50, 64]) pen.line(Array.from({ length: 12 }, (_, i) => [x + Math.sin(i * 0.8 + p * 14) * 2, 32 - i * 1.9]), 0.8); } },
-  // An old television, switched off.
-  { id: 'off', long: 0.8, night: true, dot: () => [50, 50, 3], see: (g) => box(g, 14, 49.2, 72, 1.7, 1) },
+  // The answer lifts like a lid, and its source is underneath.
+  { id: 'answers', long: 1.4, dot: (p) => [lerp(26, 71, during(p, 0.45, 0.8)), 53.4, 3.2],
+    see: (g) => { box(g, 18, 21, 64, 17, 0.14, 2); frame(g, 18, 21, 64, 17, 0.95); box(g, 14, 40, 72, 58, 0.08, 2); frame(g, 14, 40, 72, 58, 0.7); for (let i = 0; i < 7; i++) if (i !== 1) box(g, 21, 46 + i * 7, 58 - (i * 17) % 25, 2.4, 0.75); box(g, 21, 53, 50, 2.4, 0.95); },
+    move: (to, x, y, p) => { if (y < 39) { const k = during(p, 0.15, 0.45); to[1] = -k * 14 - (x - 18) * 0.1 * k; } },
+    live: (pen, p) => { const k = during(p, 0.15, 0.45); pen.type('Due in 30 days', 50, 32.2 - k * 17, 7); pen.mark(20, 51, lerp(0, 52, during(p, 0.45, 0.8)), 5); if (k > 0.6) pen.line([[50, 38 - k * 16], [50, 50]], 0.8); } },
   { id: 'train', long: 1.2, night: true, dot: (p) => [96 + lerp(-78, 34, p), 73.6, 3],
     see: (g) => { for (let i = 0; i < 26; i++) box(g, -40 + (i * 53.7) % 180, 4 + (i * 17.3) % 40, 1.4, 1.2, 0.8); shape(g, [[-50, 62], [-20, 50], [6, 60], [34, 46], [62, 59], [88, 50], [120, 61], [150, 54], [150, 62]], 0.14); for (const x of [6, 28, 50]) box(g, x, 65, 20.5, 11.5, 0.75, 1.5); box(g, 72, 63.5, 22, 13, 0.95, 3); box(g, -50, 79, 200, 1.5, 0.7); for (let y = 85; y < 98; y += 4) for (let x = -48 + y; x < 150; x += 23) box(g, x - 40, y, 12, 1.2, 0.2); },
     move: (to, _x, y, p) => { if (y > 62.6 && y < 77.5) to[0] = lerp(-78, 34, p); },

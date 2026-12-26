@@ -13,15 +13,14 @@ export const metadata = pageMetadata(
   'Sai Prakash is a Staff Design Engineer in Bengaluru. Fourteen years across design and engineering at SAP and JPMorgan Chase.',
 );
 
-// The first ten scenes come from content/journey.json, so search and the film use the same words.
+// Most scenes come from content/journey.json, so search and the film use the same words.
+const told: Say[] = journey.stops.flatMap((s) => s.files).map((f) => ({ id: f.id, where: f.where, title: f.line, text: f.text }));
 const says: Say[] = [
-  ...journey.stops.flatMap((s) => s.files).map((f) => ({ id: f.id, where: f.where, title: f.line, text: f.text })),
-  { id: 'tangram', where: 'After work', title: 'Tangrams for my kid.' },
-  { id: 'capybara', where: 'After work', title: 'A colouring book about a capybara called Mochi.' },
+  ...told.slice(0, -1),
+  { id: 'capybara', where: 'After work', title: 'I made a colouring book about a capybara called Mochi.' },
   { id: 'drink', where: 'After work', title: 'I tried to invent a drink with AI. Jamun and chilli.' },
-  { id: 'german', where: 'After work', title: 'German. I’m a beginner.' },
-  { id: 'biryani', where: 'After work', title: 'Masala biryani. Always.' },
-  { id: 'off', where: 'Every engineer, every day', title: 'Have you tried turning it off and on?' },
+  { id: 'biryani', where: 'After work', title: 'Some things need no redesign. Masala biryani.' },
+  told[told.length - 1],
   { id: 'train', where: 'A train crosses the fields', title: 'Aage kya hoga?', text: 'It’s Hindi for “What happens next?”' },
 ];
 

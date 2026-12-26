@@ -42,39 +42,25 @@
       "place": "Bengaluru",
       "files": [
         {
-          "id": "bouncers",
-          "name": "Bouncers",
+          "id": "designers",
+          "name": "A room full of designers",
           "where": "SAP, Bengaluru",
-          "line": "Every meeting was a bouncer. I kept asking.",
-          "text": "One of my first teams built trading software. Bouncers are the balls in cricket that fly over your head."
+          "line": "I joined SAP as an engineer. Then I sat in a room full of designers.",
+          "text": "It all flew over my head. I kept asking."
         },
         {
-          "id": "hackathons",
-          "name": "Hackathons",
-          "where": "SAP and JPMorgan Chase",
-          "line": "In hackathons I’ve played every role.",
-          "text": "Three wins so far."
-        },
-        {
-          "id": "junior",
-          "name": "The junior",
-          "where": "Someone from my school",
-          "line": "I helped a junior start out. He’s at a Big 4 firm now.",
-          "text": "He did the work."
+          "id": "ladder",
+          "name": "Holding the ladder",
+          "where": "SAP, Bengaluru",
+          "line": "Later, I helped more than 50 new developers start out.",
+          "text": "They did the climbing."
         },
         {
           "id": "sun",
           "name": "Which home gets the sun?",
           "where": "Looking for a home",
           "line": "Which home gets the sun? I modelled 13 towers.",
-          "text": "I built it in 3D, so I could move the sun myself."
-        },
-        {
-          "id": "answers",
-          "name": "I still open things",
-          "where": "JPMorgan Chase",
-          "line": "I still open things. Now it’s AI answers.",
-          "text": "I designed PromptForge and wrote most of its code. A 90-minute job takes 20."
+          "text": "It may have been overkill."
         },
         {
           "id": "argue",
@@ -82,6 +68,13 @@
           "where": "This website, late one night",
           "line": "I asked two AIs to argue about my website.",
           "text": "Then I decide."
+        },
+        {
+          "id": "answers",
+          "name": "I still open things",
+          "where": "JPMorgan Chase",
+          "line": "I still open things. Now it’s AI answers.",
+          "text": "I designed PromptForge and wrote most of its code. A 90-minute job takes 20."
         }
       ]
     }
