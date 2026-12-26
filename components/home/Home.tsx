@@ -37,13 +37,13 @@ const Says = () => <>
 
 /* What the slats can turn to. The pictures are redrawn with made-up data. */
 const sides: Side[] = [
-  { id: 'me', name: 'Me', alt: 'A portrait of Sai Prakash, drawn with lines and words from this site',
+  { id: 'me', name: 'Me', alt: 'An engraved portrait of Sai Prakash, printed on the slats of a paper blind', plate: '/plates/me.webp',
     body: <><p>I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the EU, UK or Dubai.</p><div className="actions"><a className="btn" href="#work">See my work</a><MyStory as="link" /></div></> },
-  { id: 'ai-data', name: 'Check AI', alt: 'A page from a made-up supply agreement. The AI said 60 days. Clause 4.2 says payment falls due within 30 days.',
+  { id: 'ai-data', name: 'Check AI', alt: 'An engraving of a page from a made-up agreement. A marker pen has marked the words 30 days in yellow.', plate: '/plates/agreement.webp',
     body: <><p>The AI said 60 days. The page says 30. My tool took this job from 90 minutes to 20 for each document.</p><div className="actions"><a className="btn" href="#review">Check it yourself</a><Link href="/work/golden-datasets">How I built it</Link></div></> },
-  { id: 'design-checks', name: 'Check design', alt: 'A made-up payment screen. Its button is 38 pixels tall and the rule asks for 44.',
+  { id: 'design-checks', name: 'Check design', alt: 'An engraving of a phone with a made-up payment screen. A yellow note says the button is 38 pixels tall and the rule says 44.', plate: '/plates/button.webp',
     body: <><p>One button breaks the rules. My check finds it and helps fix it. Over 1,000 designers have used the Figma plugin.</p><div className="actions"><Link className="btn" href="/work/design-system-checks">See the check</Link></div></> },
-  { id: 'loans', name: 'Check loans', alt: 'A made-up agreement with two amendments. Amendment 1 is lit and says 10 business days.',
+  { id: 'loans', name: 'Check loans', alt: 'An engraving of a made-up agreement and two amendments. The first amendment has a yellow line that says 10 business days.', plate: '/plates/amendments.webp',
     body: <><p>One loan, two amendments. I led the design of an assistant that shows which one counts. 218 minutes became 37.</p><div className="actions"><Link className="btn" href="/work/liquidity-co-pilot">See how it answers</Link></div></> },
 ];
 
@@ -51,7 +51,7 @@ export type Look = 'calm' | 'open' | 'xray' | 'slats';
 export default function Home({ look = 'calm' }: { look?: Look }) {
   return (
     <div className="wrap engineer">
-      {look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} words={spoken()} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
+      {look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
         <section className="hero" aria-label="Who I am">
           <div>
             <Says />

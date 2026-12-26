@@ -25,14 +25,14 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="wrap">
-        <Link className="brand" href="/">Sai Prakash</Link>
+        <Link className="brand" href="/">Sai Prakash<small>Staff Design Engineer</small></Link>
         <nav aria-label="Main" className="head-links">{[links[0], links[1], links[4]].map((l) => <Link key={l.href} href={l.href} aria-current={here(l.href)}>{l.label}</Link>)}</nav>
         <ThemeToggle />
         <button type="button" className="head-btn menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} onClick={show}><i /><i /></button>
       </div>
       <noscript><style>{'.site-header .head-links{display:flex}.head-btn{display:none!important}'}</style></noscript>
       <dialog className="menu" ref={menu} aria-label="Menu" onClose={() => setOpen(false)} onClick={(e) => { if ((e.target as Element).closest('a')) close(); }}>
-        <div className="wrap menu-top"><span className="brand">Sai Prakash</span><ThemeToggle /><button type="button" className="head-btn menu-btn" data-open="" aria-label="Close the menu" autoFocus onClick={close}><i /><i /></button></div>
+        <div className="wrap menu-top"><span className="brand">Sai Prakash<small>Staff Design Engineer</small></span><ThemeToggle /><button type="button" className="head-btn menu-btn" data-open="" aria-label="Close the menu" autoFocus onClick={close}><i /><i /></button></div>
         <nav aria-label="All pages" className="wrap">
           <ul ref={list} onPointerLeave={() => point(list.current?.querySelector('[aria-current]') ?? null)}>
             {links.map((l, i) => <li key={l.href} style={{ '--i': i } as React.CSSProperties}><Link href={l.href} aria-current={here(l.href)} onPointerEnter={(e) => point(e.currentTarget)} onPointerDown={(e) => point(e.currentTarget)} onFocus={(e) => point(e.currentTarget)}>{l.label}</Link></li>)}

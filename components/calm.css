@@ -3,7 +3,8 @@
 
 /* Header and footer */
 .site-header > .wrap, .menu-top { display: flex; align-items: center; gap: 0.25rem; padding-block: clamp(0.9rem, 2vw, 1.5rem); font-size: var(--fs-m); }
-.site-header .brand { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; font-weight: 600; font-size: var(--fs-l); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.site-header .brand small { font-size: var(--fs-s); font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+.site-header .brand { display: inline-flex; flex-wrap: wrap; align-content: center; column-gap: 0.7rem; align-items: baseline; line-height: 1.25; min-height: 44px; margin-right: auto; font-weight: 600; font-size: var(--fs-l); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
 .head-links { display: flex; gap: 1.9rem; margin-right: 1.3rem; }
 .head-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .head-links a:hover, .head-links a[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; }
