@@ -24,8 +24,8 @@ const flower = Array.from({ length: 91 }, (_, i) => { const a = i / 90 * Math.PI
 const corners = [[50, 22], [77, 68], [23, 68], [50, 22]];
 const triangle = flower.map((_, i) => { const k = Math.min(2.9999, i / 30), n = Math.floor(k); return [lerp(corners[n][0], corners[n + 1][0], k - n), lerp(corners[n][1], corners[n + 1][1], k - n)]; });
 
-/* Thirteen towers. */
-const TOWERS = Array.from({ length: 13 }, (_, i) => ({ x: 4 + i * 7.2, h: [26, 34, 22, 38, 30, 24, 40, 28, 36, 20, 32, 26, 35][i] }));
+/* Eleven towers. */
+const TOWERS = Array.from({ length: 11 }, (_, i) => ({ x: 4 + i * 8.6, h: [26, 34, 22, 38, 30, 40, 28, 36, 20, 32, 27][i] }));
 const GROUND = 70;
 
 export const SCENES: Scene[] = [

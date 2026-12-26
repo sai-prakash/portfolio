@@ -52,15 +52,15 @@
           "id": "ladder",
           "name": "Holding the ladder",
           "where": "SAP, Bengaluru",
-          "line": "Later, I helped more than 50 new developers start out.",
-          "text": "They did the climbing."
+          "line": "Later, I helped more than 50 Java developers learn to build interfaces.",
+          "text": "CSS, SAP UI5 and a design system. They did the climbing."
         },
         {
           "id": "sun",
           "name": "Which home gets the sun?",
           "where": "Looking for a home",
-          "line": "Which home gets the sun? I modelled 13 towers.",
-          "text": "It may have been overkill."
+          "line": "Which home gets the most sun? I modelled 11 towers.",
+          "text": "So my kids can have plenty of it."
         },
         {
           "id": "argue",

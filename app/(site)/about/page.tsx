@@ -76,7 +76,7 @@ export default function About() {
       <section className="block" aria-labelledby="made">
         <h2 id="made">Things I made because I was curious</h2>
         <div className="prose" style={{ marginTop: '1.2rem' }}>
-          <p>A model of <a href="https://github.com/sai-prakash/sunlight-visualiser">the sunlight on 13 towers</a>, from when I was looking for a home. A game about a cute monster, for my child. <Link href="/playground">Try them on Passion TV</Link>.</p>
+          <p><a href="https://github.com/sai-prakash/sunlight-visualiser">A tool that shows how much sun a home gets</a>, from when I was looking for one. A game about a cute monster, for my child. <Link href="/playground">Try them on Passion TV</Link>.</p>
           <p>I also read Sanskrit. Pāṇini described a whole language in about four thousand short rules. I still think it is the best design system ever made.</p>
         </div>
       </section>
