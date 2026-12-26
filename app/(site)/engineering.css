@@ -85,3 +85,5 @@
 .home-end .row { margin-top: 1.4rem; }
 
 .engineer .sample .actions { gap: .35rem 1rem; }
+
+@media (max-width: 360px) { .engineer .outcomes { grid-template-columns: 1fr; gap: 0.7rem; } }

@@ -21,6 +21,9 @@
 .ask-for h3 { margin-top: 1.2rem; }
 .ask-person .ask-for > ol > li { padding: 0.45rem 0 0.6rem; }
 .ask-who { margin: 1rem 0 0; color: var(--ink-2); line-height: 2; }
+.ask-who span > span { white-space: nowrap; }
+.ask-who i { font-style: normal; }
+.ask-who b { display: none; font-weight: inherit; }
 .ask-who button { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--fs-m) var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
 .ask-who button:hover { text-decoration-thickness: 2px; }
 .ask-who button[aria-pressed='true'] { background: linear-gradient(var(--haldi) 0 0) 0 100% / 100% 0.4em no-repeat; text-decoration: none; }
@@ -158,6 +161,14 @@
 .ask[data-open] :is(.ask-role, .ask-who, .ask-person) { display: none; }
 .ask[data-open] h1 { font-size: var(--fs-h); letter-spacing: -0.015em; line-height: 1.25; }
 .ask[data-open] .ask-field { margin-top: 0.8rem; }
+/* On a phone: one question, two shortcuts and a smaller map. Everything else waits further down. */
+@media (max-width: 640px) {
+  .ask .ask-role { font-size: var(--fs-l); }
+  .ask-who [data-more], .ask-who i { display: none; }
+  .ask-who b { display: inline; }
+  .ask:not([data-open]) .field-top button, .field-ways button + button { display: none; }
+  .field:not([data-tall], [data-small]) .field-slot { height: 220px; }
+}
 @media (max-width: 899px) {
   .field[data-small] :is(.field-top, .field-ways) { display: none; }
   .field[data-small] .field-slot { height: 104px; }

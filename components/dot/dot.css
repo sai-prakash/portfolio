@@ -9,6 +9,8 @@
 /* At any width it makes room when it would sit on top of something a visitor can use. */
 .dot { transition: transform 0.25s ease-out, opacity 0.25s; }
 .dot[data-covers]:not(:focus-visible) { transform: translateY(80px); opacity: 0; pointer-events: none; }
+/* On a phone it is a small dot until it has something useful to say. */
+@media (max-width: 640px) { .dot:is([data-say='scroll'], [data-say='visit']) { width: 44px; padding: 0; justify-content: center; } .dot:is([data-say='scroll'], [data-say='visit']) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
 /* The full stop of the headline, and the dot inside a drawing. */
 [data-dot-home] { border-radius: var(--r-control); background: var(--haldi); box-shadow: 0 0 0 2.5px var(--sheet-ink); }

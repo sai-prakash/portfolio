@@ -88,8 +88,8 @@ export default function Dot() {
   if (!ready) return null;
   return (
     <>
-      <button ref={button} type="button" className="dot" data-away={away && !open && say === 'visit' ? '' : undefined} data-covers={covers && !open ? '' : undefined} data-mood={mood(n)} aria-expanded={say === 'scroll' ? undefined : open} aria-controls={say === 'scroll' ? undefined : 'dot-panel'} onClick={press}>
-        <i aria-hidden="true" style={{ '--r': `${radius(n.active) * 0.62}px` } as React.CSSProperties} />{open ? 'Close' : SAYS[say]}
+      <button ref={button} type="button" className="dot" data-away={away && !open && say === 'visit' ? '' : undefined} data-covers={covers && !open ? '' : undefined} data-mood={mood(n)} data-say={open ? 'close' : say} aria-expanded={say === 'scroll' ? undefined : open} aria-controls={say === 'scroll' ? undefined : 'dot-panel'} onClick={press}>
+        <i aria-hidden="true" style={{ '--r': `${radius(n.active) * 0.62}px` } as React.CSSProperties} /><span>{open ? 'Close' : SAYS[say]}</span>
       </button>
       {open && (
         <div className="dot-panel" id="dot-panel" ref={panel} role="dialog" aria-labelledby="dot-title">

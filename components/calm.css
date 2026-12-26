@@ -7,7 +7,7 @@
 .site-header .brand { font-weight: 600; }
 .site-header ul { display: flex; flex-wrap: wrap; column-gap: clamp(0.95rem, 3vw, 1.9rem); margin: 0; padding: 0; list-style: none; }
 .site-header nav .talk { padding: 0.45rem 0.9rem; border-radius: var(--r-inset); background: var(--ink); color: var(--paper); font-weight: 600; }
-@media (max-width: 480px) { .site-header nav { width: 100%; } .site-header ul { justify-content: space-between; align-items: center; column-gap: 0.3rem; } .site-header nav .talk { padding-inline: 0.75rem; } }
+@media (max-width: 480px) { .site-header .wrap { position: relative; } .site-header nav { width: 100%; } .site-header ul { column-gap: 1.4rem; } .site-header li:has(.talk) { position: absolute; top: clamp(1.1rem, 2.4vw, 1.9rem); right: var(--gut); } }
 @media (max-width: 360px) { .site-header nav { font-size: var(--fs-s); } }
 .site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; }
 .site-footer { border-top: 1px solid var(--line); padding-block: clamp(2.4rem, 5vw, 4rem) calc(2.5rem + var(--bar-h, 0px)); font-size: var(--fs-m); }

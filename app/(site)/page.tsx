@@ -35,7 +35,7 @@ export default function Home() {
           <div>
             <p className="kicker" id="feature-name">Golden datasets for AI, at JPMorgan Chase</p>
             <h2>Would you trust this answer?</h2>
-            <p>The AI says 60 days. Check it against the page, the way a reviewer does. Checked answers become the golden dataset that other AI is tested on. I designed this tool and wrote most of its code.</p>
+            <p>The AI says 60 days. Check it against the page before it joins a golden dataset. I designed this tool and wrote most of its code.</p>
             <dl className="outcomes">
               <div><dt>for each document</dt><dd>90 to 20 min</dd></div>
               <div><dt>GenAI projects</dt><dd>15+</dd></div>

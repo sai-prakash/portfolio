@@ -156,7 +156,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
           <button type="submit">Ask</button>
         </form>
         <p className="ask-who" role="group" aria-label="Choose what fits you">{guessed && !who ? `You came from ${from}. Are you a ` : 'Short on time? I’m a '}
-          {WHO.map((w, i) => <span key={w.key}>{i > 0 && (i === WHO.length - 1 ? ' or ' : ', ')}<button type="button" data-as={w.key} aria-pressed={view === 'who' && who === w.key} onClick={() => choose(w.key)}>{w.label}</button></span>)}{guessed && !who ? '?' : '.'}</p>
+          {WHO.map((w, i) => { const last = i === WHO.length - 1, end = guessed && !who ? '?' : '.'; return <span key={w.key} data-more={i > 1 || undefined}>{last && 'or '}<span><button type="button" data-as={w.key} aria-pressed={view === 'who' && who === w.key} onClick={() => choose(w.key)}>{w.label}</button>{last ? end : i === 1 ? <><i>, </i><b>{end}</b></> : i === 0 ? <><i>, </i><b> or </b></> : ' '}</span></span>; })}</p>
       </div>
 
       {/* What fits you appears in the same place as the bars, so nothing else on the page moves. */}

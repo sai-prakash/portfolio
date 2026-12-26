@@ -38,6 +38,9 @@ try {
     await home.getByText(/I won’t make something up/).waitFor();
     await press('Back to the start');
     // Five steps explain the search, and the field acts them out.
+    // On a phone that button waits until there is an answer to explain.
+    const phone = width <= 640;
+    if (phone) { await home.getByRole('textbox', { name: 'Ask about my work' }).fill('What went wrong?'); await page.keyboard.press('Enter'); await home.getByText('They filled the memory and stalled.').waitFor(); }
     await press('See how it works');
     await home.getByRole('heading', { name: 'My site is cut into pieces' }).waitFor();
     for (const title of ['Your question becomes search words', 'Every passage gets a score', 'The best ones win', 'Then I stop, on purpose']) {
@@ -60,13 +63,16 @@ try {
     await press('Show the bars again');
     assert.deepEqual(await spot(), before);
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'recruiter', 'Focus goes back to the choice');
-    await press('Sort by year');
-    await home.getByText('SAP, 2012 to 2023').waitFor();
-    await press('Sort by project');
-    await press('Draw a picture');
-    await home.getByRole('link', { name: 'See that day' }).waitFor();
-    await press('Draw another');
-    await home.getByText('A temple on my road to school').waitFor();
+    if (phone) assert.equal(await home.getByRole('button', { name: 'Sort by year' }).count(), 0, 'Phones get the simple map');
+    else {
+      await press('Sort by year');
+      await home.getByText('SAP, 2012 to 2023').waitFor();
+      await press('Sort by project');
+      await press('Draw a picture');
+      await home.getByRole('link', { name: 'See that day' }).waitFor();
+      await press('Draw another');
+      await home.getByText('A temple on my road to school').waitFor();
+    }
     await press('Open one for me');
     const line = home.locator('.field-read[data-how=kept]');
     await line.waitFor();
@@ -75,8 +81,7 @@ try {
     await page.waitForFunction(t => document.querySelector('.field-read p').innerText !== t, first);
     await page.keyboard.press('Escape');
     await line.waitFor({ state: 'detached' });
-    await press('Draw one more');
-    await press('Back to a page');
+    if (!phone) { await press('Draw one more'); await press('Back to a page'); }
     assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
     // The dot says in words what it does, shows what it noticed, and forgets on request.
     const dot = page.locator('.dot');
