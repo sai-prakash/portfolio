@@ -16,6 +16,7 @@ import XRay from '@/components/open/XRay';
 import { spoken } from '@/lib/story';
 import { source } from '@/lib/source';
 import Paper, { type Row } from '@/components/paper/Paper';
+import Kinetic from '@/components/kinetic/Kinetic';
 import Slats, { type Side } from '@/components/slats/Slats';
 
 const passages = index as Passage[];
@@ -54,11 +55,11 @@ const rows: Row[] = [
   { href: '/work/liquidity-co-pilot', name: 'Loan review', result: '218 minutes to 37 for one loan facility', art: '/paper/amendments', alt: 'A made-up agreement and two amendments. The first amendment has a yellow line that says 10 business days.' },
 ];
 
-export type Look = 'calm' | 'open' | 'xray' | 'slats' | 'paper';
+export type Look = 'calm' | 'open' | 'xray' | 'slats' | 'paper' | 'kinetic';
 export default function Home({ look = 'calm' }: { look?: Look }) {
   return (
     <div className="wrap engineer">
-      {look === 'paper' ? <Paper rows={rows} foot={<><p>Bengaluru. Open to moving to the EU, UK or Dubai.</p><MyStory as="link" /></>}><p className="paper-role">Staff Design Engineer at JPMorgan Chase</p><h1>I design and<br />build AI tools<br />people can check<i aria-hidden="true" /></h1></Paper> : look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
+      {look === 'kinetic' ? <Kinetic rows={rows} foot={<><p>Bengaluru. Open to moving to the EU, UK or Dubai.</p><MyStory as="link" /></>}><p className="paper-role">Staff Design Engineer at JPMorgan Chase</p><h1>I design and<br />build AI tools<br />people can check<i aria-hidden="true" /></h1></Kinetic> : look === 'paper' ? <Paper rows={rows} foot={<><p>Bengaluru. Open to moving to the EU, UK or Dubai.</p><MyStory as="link" /></>}><p className="paper-role">Staff Design Engineer at JPMorgan Chase</p><h1>I design and<br />build AI tools<br />people can check<i aria-hidden="true" /></h1></Paper> : look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
         <section className="hero" aria-label="Who I am">
           <div>
             <Says />
