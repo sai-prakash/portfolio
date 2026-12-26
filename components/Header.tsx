@@ -26,7 +26,7 @@ export default function Header() {
     <header className="site-header">
       <div className="wrap">
         <Link className="brand" href="/">Sai Prakash<small>Staff Design Engineer</small></Link>
-        <nav aria-label="Main" className="head-links">{[links[0], links[1], links[4]].map((l) => <Link key={l.href} href={l.href} aria-current={here(l.href)}>{l.label}</Link>)}</nav>
+        <nav aria-label="Main" className="head-links">{[links[0], links[1], links[3], links[4]].map((l) => <Link key={l.href} href={l.href} aria-current={here(l.href)}>{l.label}</Link>)}</nav>
         <ThemeToggle />
         <button type="button" className="head-btn menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} onClick={show}><i /><i /></button>
       </div>

@@ -2,16 +2,16 @@
 /* Takes the same space as Hanken Grotesk, so nothing moves when the real font arrives. */
 @font-face { font-family: 'Hanken Stand-in'; src: local('Arial'), local('Roboto'), local('Liberation Sans'); size-adjust: 100.7%; ascent-override: 99.3%; descent-override: 30.1%; line-gap-override: 0.0%; }
 :root {
-  --paper: #FFFFFF;
-  --paper-2: #F5F6F7;
-  --card: #FFFFFF;
-  --ink: #17191E;
-  --ink-2: #5A5F68;
-  --line: #D9DCE1;
+  --paper: #FAF6EE;
+  --paper-2: #F3EEE4;
+  --card: #FFFCF6;
+  --ink: #151410;
+  --ink-2: #555148;
+  --line: #D3CBBD;
   --field: #C3C8D0;
   --indigo: #17191E;
   --indigo-wash: #ECEEF1;
-  --haldi: #FFD84D;
+  --haldi: #FFC528;
   --haldi-wash: #FFE588;
   --kumkum: #B3261E;
   --kumkum-wash: #F9E3E1;
@@ -40,6 +40,8 @@
   --f-display: var(--f-text);
   --f-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
 
+  --fs-cover: clamp(2rem, 5.36vw, 5.02rem);
+  --fs-compact: clamp(1.9rem, 9.4vw, 4.25rem);
   --fs-hero: clamp(2.6rem, 7vw, 5.5rem);
   --fs-3xl: clamp(2.25rem, 5vw, 4rem);
   --fs-2xl: clamp(1.6rem, 2.9vw, 2.25rem);
@@ -62,12 +64,12 @@
 /* Dark theme: follows the system unless the visitor picks one (html[data-theme]). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #15171B;
-    --paper-2: #1B1E23;
-    --card: #1F2228;
-    --ink: #F2F3F5;
-    --ink-2: #A8ADB7;
-    --line: #383D46;
+    --paper: #191916;
+    --paper-2: #22211D;
+    --card: #252521;
+    --ink: #FAF6EE;
+    --ink-2: #C4C1B7;
+    --line: #47463F;
     --field: #4A505B;
     --indigo: #F2F3F5;
     --indigo-wash: #2A2E36;
@@ -81,12 +83,12 @@
   }
 }
 :root[data-theme='dark'] {
-  --paper: #15171B;
-  --paper-2: #1B1E23;
-  --card: #1F2228;
-  --ink: #F2F3F5;
-  --ink-2: #A8ADB7;
-  --line: #383D46;
+  --paper: #191916;
+  --paper-2: #22211D;
+  --card: #252521;
+  --ink: #FAF6EE;
+  --ink-2: #C4C1B7;
+  --line: #47463F;
   --field: #4A505B;
   --indigo: #F2F3F5;
   --indigo-wash: #2A2E36;

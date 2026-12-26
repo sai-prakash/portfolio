@@ -11,6 +11,7 @@ export const metadata = pageMetadata(
   'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system compliance check, and a mobile app for field sales at SAP.',
 );
 
+const plates: Record<string,string> = { 'golden-datasets': 'agreement', 'design-system-checks': 'button', 'liquidity-co-pilot': 'amendments' };
 const art: Record<string, string> = {
   'golden-datasets': 'golden-datasets',
   'design-system-checks': 'linter',
@@ -46,7 +47,7 @@ export default function WorkPage() {
       <ol className="work-leads">
         {work.filter(c => art[c.slug]).map(c => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
-            <Sketch name={art[c.slug]} />
+            {plates[c.slug] ? <img className="etching" src={'/plates/'+plates[c.slug]+'.webp'} alt="" /> : <Sketch name={art[c.slug]} />}
             <div>
               <h2>{c.summary}</h2>
               <p className="is-result">{c.slug === 'golden-datasets' ? 'Used by 15+ GenAI projects. A 90-minute job now takes about 20.' : c.result}</p>

@@ -1,3 +1,4 @@
+import Edition from './Edition';
 import Link from 'next/link';
 import ReviewSample from '@/components/ReviewSample';
 import Sketch from '@/components/sketch/Sketch';
@@ -51,13 +52,13 @@ export type Look = 'calm' | 'open' | 'xray' | 'slats';
 export default function Home({ look = 'calm' }: { look?: Look }) {
   return (
     <div className="wrap engineer">
-      {look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
+      {look === 'calm' ? <Edition /> : look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
         <section className="hero" aria-label="Who I am">
           <div>
             <Says />
-            <div className="actions"><a className="btn" href="#work">See my work</a>{look === 'calm' ? <Link href="/hire#time">Suggest a call</Link> : <MyStory as="link" />}</div>
+            <div className="actions"><a className="btn" href="#work">See my work</a><MyStory as="link" /></div>
           </div>
-          {look === 'calm' ? <MyStory as="portrait" /> : <OpenMe words={spoken()} code={source()} />}
+          <OpenMe words={spoken()} code={source()} />
         </section>
       )}
       <section className="eng-feature" id="work" aria-labelledby="feature-name">
@@ -83,7 +84,7 @@ export default function Home({ look = 'calm' }: { look?: Look }) {
         <h2 id="selected">More of my work</h2>
         <ul>{cases.map((c) => (
           <li key={c.slug}><Link className="project" href={`/work/${c.slug}`}>
-            <div className="project-art" aria-hidden="true"><Sketch name={c.art} /></div>
+            <div className="project-art" aria-hidden="true">{c.art === 'tyres' ? <Sketch name={c.art} /> : <img className="etching" src={c.art==='linter'?'/plates/button.webp':'/plates/amendments.webp'} loading="lazy" alt="" />}</div>
             <h3>{c.title}</h3>
             <p>{c.result}</p>
             <p className="kicker">{c.name}</p>

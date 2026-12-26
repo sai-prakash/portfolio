@@ -8,6 +8,7 @@ import './interactions.css';
 import './home.css';
 import '@/components/calm.css';
 import "./portfolio.css";
+import "./edition.css";
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';

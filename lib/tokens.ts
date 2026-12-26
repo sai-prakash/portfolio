@@ -2,16 +2,16 @@
 // and tests/tokens.test.mjs fails if they differ or if any stylesheet uses a value that isn't here.
 // /system renders this file and /design-system.json serves it to agents.
 export const colors = [
-  { name: 'paper', light: '#FFFFFF', dark: '#15171B', use: 'Page background' },
-  { name: 'paper-2', light: '#F5F6F7', dark: '#1B1E23', use: 'Quiet surface' },
-  { name: 'card', light: '#FFFFFF', dark: '#1F2228', use: 'Surface inside a demo' },
-  { name: 'ink', light: '#17191E', dark: '#F2F3F5', use: 'Text and lines that matter' },
-  { name: 'ink-2', light: '#5A5F68', dark: '#A8ADB7', use: 'Secondary text' },
-  { name: 'line', light: '#D9DCE1', dark: '#383D46', use: 'Dividers and sketch lines, never text' },
+  { name: 'paper', light: '#FAF6EE', dark: '#191916', use: 'Page background' },
+  { name: 'paper-2', light: '#F3EEE4', dark: '#22211D', use: 'Quiet surface' },
+  { name: 'card', light: '#FFFCF6', dark: '#252521', use: 'Surface inside a demo' },
+  { name: 'ink', light: '#151410', dark: '#FAF6EE', use: 'Text and lines that matter' },
+  { name: 'ink-2', light: '#555148', dark: '#C4C1B7', use: 'Secondary text' },
+  { name: 'line', light: '#D3CBBD', dark: '#47463F', use: 'Dividers and sketch lines, never text' },
   { name: 'field', light: '#C3C8D0', dark: '#4A505B', use: 'A sentence on the home page, seen from far away' },
   { name: 'indigo', light: '#17191E', dark: '#F2F3F5', use: 'Links and focus. The same as ink, so colour is left for evidence' },
   { name: 'indigo-wash', light: '#ECEEF1', dark: '#2A2E36', use: 'Selected, quietly' },
-  { name: 'haldi', light: '#FFD84D', dark: '#FFD84D', use: 'Evidence. The only colour on the page' },
+  { name: 'haldi', light: '#FFC528', dark: '#FFC528', use: 'Evidence. The only colour on the page' },
   { name: 'haldi-wash', light: '#FFE588', dark: '#5A4A12', use: 'Behind evidence' },
   { name: 'kumkum', light: '#B3261E', dark: '#FF9A90', use: 'A failure inside a demo, with a word' },
   { name: 'kumkum-wash', light: '#F9E3E1', dark: '#4A2220', use: 'Behind a failure' },
@@ -40,6 +40,8 @@ export const fixed = [
 ] as const;
 
 export const type = [
+  { name: 'compact', value: 'clamp(1.9rem, 9.4vw, 4.25rem)', font: 'Hanken Grotesk 770', use: 'Kinetic cover' },
+  { name: 'cover', value: 'clamp(2rem, 5.36vw, 5.02rem)', font: 'Hanken Grotesk 770', use: 'Kinetic cover' },
   { name: 'hero', value: 'clamp(2.6rem, 7vw, 5.5rem)', font: 'Hanken Grotesk 500', use: 'Home, once' },
   { name: '3xl', value: 'clamp(2.25rem, 5vw, 4rem)', font: 'Hanken Grotesk 500', use: 'Page titles' },
   { name: '2xl', value: 'clamp(1.6rem, 2.9vw, 2.25rem)', font: 'Hanken Grotesk 500', use: 'Section titles' },
