@@ -9,6 +9,7 @@ import './story.css';
 
 export type Say = { id: string; where: string; title: string; text?: string };
 const SECONDS = 3.6, LAST = SCENES.length - 1, LENGTH = PLACES[LAST];
+const time = (at: number) => { const s = Math.round(at * SECONDS); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const ease = (k: number) => k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
 const R1 = Float32Array.from({ length: 2400 }, (_, i) => noise(i)), R2 = Float32Array.from({ length: 2400 }, (_, i) => noise(i + 999));
 
@@ -36,7 +37,7 @@ function bars(scene: Scene, n: number): Point[] {
 
 /** The story plays in its own window, and only when someone asks for it. `portrait` shows my face with the yellow dot as the play button. */
 export default function Story({ says, words, end, portrait }: { says: Say[]; words: string; end: ReactNode; portrait?: boolean }) {
-  const box = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLInputElement>(null), clock = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false), [on, setOn] = useState(0), [playing, setPlaying] = useState(false);
   const run = useRef(false), pos = useRef(0), stir = useRef(() => {});
 
@@ -95,7 +96,7 @@ export default function Story({ says, words, end, portrait }: { says: Say[]; wor
         if (A.move) { to[0] = to[1] = 0; A.move(to, px0, py0, pa); px0 += to[0]; py0 += to[1]; }
         if (B.move) { to[0] = to[1] = 0; B.move(to, qx, qy, pb); qx += to[0]; qy += to[1]; }
         let X = (ax + px0 * as) * (1 - e) + (bx + qx * bs) * e + (r - 0.5) * 2 * fly, Y = (ay + py0 * as) * (1 - e) + (by + qy * bs) * e + (R2[j % tail] - 0.5) * 2 * fly;
-        if (push > 0.01) { const dx = X - px, dy = Y - py, d = Math.hypot(dx, dy), R = S * 0.16; if (d < R && d > 0.1) { const v = (1 - d / R) ** 2 * R * 0.5 * push; X += dx / d * v; Y += dy / d * v; } }
+        if (push > 0.01) { const dx = X - px, dy = Y - py, d = Math.hypot(dx, dy), R = S * 0.22; if (d < R && d > 0.1) { const v = Math.sin(d / R * Math.PI) * push * S; X += dx / d * v * 0.017; Y += dy / d * v * 0.004; } }
         if (X < -9 || X > W + 9) continue;
         const room = wide ? clamp((X - W * 0.46) / (W * 0.05)) : 1; if (!room) continue;
         const letter = e < 0.5 ? P.g && P : Q.g && Q;
@@ -106,7 +107,7 @@ export default function Story({ says, words, end, portrait }: { says: Say[]; wor
       if (k < 0.5) A.live?.(pen(1 - k * 2), pa); else B.live?.(pen(k * 2 - 1), pb);
       const da = A.dot(pa), db = B.dot(pb), kd = ease(k), hop = Math.sin(kd * Math.PI) * S * 0.12; x.globalAlpha = 1; x.beginPath();
       x.arc(mix(da[0], db[0], kd) / 100 * S + X0, mix(da[1], db[1], kd) / 100 * S + Y0 - hop, mix(da[2], db[2], kd) / 100 * S, 0, 7); x.fillStyle = look.now.mark; x.fill(); x.lineWidth = 2.5; x.strokeStyle = look.now.ring; x.stroke();
-      if (bar.current) { bar.current.value = String(pos.current); bar.current.style.setProperty('--at', `${pos.current / LENGTH * 100}%`); }
+      if (bar.current) { bar.current.value = String(pos.current); bar.current.style.setProperty('--at', `${pos.current / LENGTH * 100}%`); if (clock.current) clock.current.textContent = `${time(pos.current)} / ${time(LENGTH)}`; }
       if (i !== shown) { shown = i; setOn(i); }
       if (now - moved < 260 || push > 0.01) { if (now - moved > 260) push *= 0.86; wake(); }
     };
@@ -148,13 +149,14 @@ export default function Story({ says, words, end, portrait }: { says: Say[]; wor
           <canvas ref={canvas} aria-hidden="true" />
           <ol className="tale-says wrap">
             <li data-on={on === 0 ? '' : undefined}><h2>I’m Sai Prakash</h2><p>This is how I got here.</p></li>
-            {says.map((s, i) => <li key={s.id} data-on={on === i + 1 ? '' : undefined}><p className="tale-where">{s.where}</p><h2>{s.title}</h2>{s.text && <p>{s.text}</p>}</li>)}
-            <li data-on={on === LAST ? '' : undefined}>{end}</li>
+            {says.map((s, i) => <li key={s.id} id={s.id} data-on={on === i + 1 ? '' : undefined}><p className="tale-where">{s.where}</p><h2>{s.title}</h2>{s.text && <p>{s.text}</p>}</li>)}
+            <li id={SCENES[LAST].id} data-on={on === LAST ? '' : undefined}>{end}</li>
           </ol>
           <button type="button" className="tale-close" onClick={() => box.current?.close()}>Close</button>
           <div className="tale-bar wrap">
             <button type="button" className="tale-play" autoFocus onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : on === LAST ? 'Play again' : 'Play'}</button>
             <input ref={bar} type="range" min={0} max={LENGTH} step={0.01} defaultValue={0} aria-label="Move through my story" aria-valuetext={on === 0 ? 'The start' : says[on - 1]?.title ?? 'The end'} onKeyDown={keys} onInput={(e) => { setPlaying(false); jump(Number(e.currentTarget.value)); }} />
+            <span className="tale-time" ref={clock} aria-hidden="true">0:00 / {time(LENGTH)}</span>
           </div>
         </div>
       </dialog>

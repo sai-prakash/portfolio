@@ -16,6 +16,7 @@ dialog.tale { width: 100%; max-width: none; height: 100dvh; max-height: none; ma
 .tale-close { position: absolute; z-index: 1; top: clamp(0.9rem, 2vw, 1.5rem); right: calc(max(0px, (100% - var(--max)) / 2) + var(--gut)); }
 :is(.tale-close, .tale-play) { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--fs-m) var(--f-text); cursor: pointer; }
 :is(.tale-close, .tale-play):hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.tale-time { min-width: 5.4rem; text-align: right; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .tale-play { min-width: 5.2rem; text-align: left; }
 .tale-bar { position: absolute; left: 0; right: 0; bottom: max(0.9rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.6rem; }
 .tale-bar input { --line-now: var(--line); flex: 1; min-width: 0; height: 44px; margin: 0; appearance: none; background: linear-gradient(currentColor 0 0) 0 50% / var(--at, 0%) 3px no-repeat, linear-gradient(var(--line-now) 0 0) 0 50% / 100% 2px no-repeat; color: inherit; cursor: pointer; }

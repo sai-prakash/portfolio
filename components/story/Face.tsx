@@ -17,14 +17,14 @@ export default function Face({ words, play }: { words: string; play: () => void 
     };
     const draw = (now: number) => {
       frame = 0; if (!S) return; if (!pts.length) make(); if (t0 < 0) t0 = still ? -1e6 : now;
-      const { sheet, at } = atlas!, z = u / D, R = S * 0.17; let busy = now - t0 < 1500, shade = -1; near += (aim - near) * 0.16; if (Math.abs(aim - near) > 0.004) busy = true; else near = aim;
+      const { sheet, at } = atlas!, z = u / D, R = S * 0.22; let busy = now - t0 < 1500, shade = -1; near += (aim - near) * 0.16; if (Math.abs(aim - near) > 0.004) busy = true; else near = aim;
       x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, S, S); x.fillStyle = look.now.ink;
       pts.forEach((p, i) => {
         /* The lines arrive like text being written, from top to bottom. */
         const k = clamp((now - t0 - p.y * 7 - noise(i) * 160) / 520), e = 1 - (1 - k) ** 3; if (!e) return;
         let X = p.x / 100 * S - (1 - e) * S * 0.05, Y = p.y / 100 * S, gx = 0, gy = 0;
-        if (near) { const dx = X - px, dy = Y - py, d = Math.hypot(dx, dy); if (d < R && d > 0.1) { const v = (1 - d / R) ** 2 * R * 0.62 * near; gx = dx / d * v; gy = dy / d * v; } }
-        /* Each bar gives way quickly and settles slowly. */
+        if (near) { const dx = X - px, dy = Y - py, d = Math.hypot(dx, dy); if (d < R && d > 0.1) { const v = Math.sin(d / R * Math.PI) * near; gx = dx / d * v * S * 0.017; gy = dy / d * v * S * 0.004; } }
+        /* Lines slide along their own row, so the face stays a face. Each bar gives way quickly and settles slowly. */
         const q = i * 2; off[q] += (gx - off[q]) * 0.24; off[q + 1] += (gy - off[q + 1]) * 0.24; if (Math.abs(gx - off[q]) + Math.abs(gy - off[q + 1]) > 0.08) busy = true; X += off[q]; Y += off[q + 1];
         const a = Math.round((p.g ? 1 : p.a) * e * 20) / 20; if (a !== shade) x.globalAlpha = shade = a;
         if (p.g) x.drawImage(sheet, at.get(p.g)! * u, p.l * u, u, u, X - z / 2, Y - z / 2, z, z); else { const w = p.w / 100 * S, h = p.h / 100 * S; x.fillRect(X - w / 2, Y - h / 2, w, h); }

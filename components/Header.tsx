@@ -10,7 +10,7 @@ import { openPalette } from './CommandPalette';
 
 const links = [{ href: '/work', label: 'Work' }, { href: '/about', label: 'About' }, { href: '/playground', label: 'Playground' }, { href: '/cv', label: 'CV' }, { href: '/hire', label: 'Contact' }];
 
-/** My name, the light switch and one menu. Wide screens also show the two pages people want most. */
+/** My name, the light switch and one menu. Wide screens also show the pages people want most, because many arrive straight on a case study. */
 export default function Header() {
   const path = usePathname(), menu = useRef<HTMLDialogElement>(null), list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
@@ -26,7 +26,7 @@ export default function Header() {
     <header className="site-header">
       <div className="wrap">
         <Link className="brand" href="/">Sai Prakash</Link>
-        <nav aria-label="Main" className="head-links">{links.slice(0, 2).map((l) => <Link key={l.href} href={l.href} aria-current={here(l.href)}>{l.label}</Link>)}</nav>
+        <nav aria-label="Main" className="head-links">{[links[0], links[1], links[4]].map((l) => <Link key={l.href} href={l.href} aria-current={here(l.href)}>{l.label}</Link>)}</nav>
         <ThemeToggle />
         <button type="button" className="head-btn menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} onClick={show}><i /><i /></button>
       </div>
