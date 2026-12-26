@@ -18,6 +18,7 @@ export default function Footer() {
           <li><Link href="/writing">Writing</Link></li>
           <li><Link href="/system">Design system</Link></li>
           <li><Link href="/accessibility">Accessibility</Link></li>
+          <li><Link href="/privacy">Privacy</Link></li>
         </ul>
         <div className="footer-tools">
           <CommandPalette cases={getWork().map((c) => ({ slug: c.slug, title: [c.title, c.headline].filter(Boolean).join(' · ') }))} hasPosts={getPosts().length > 0} />

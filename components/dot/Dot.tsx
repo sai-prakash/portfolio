@@ -107,7 +107,7 @@ export default function Dot() {
             <Link className="btn" href={next.href} onClick={() => setOpen(false)}>{next.label}</Link>
             <a className="btn ghost" href={`mailto:${site.email}`}>Email me</a>
           </div>
-          <p className="dot-small">I only notice what you do in this tab. I don’t know your name, and I send nothing. The site itself counts page views and a few clicks, without names. <button type="button" onClick={forget}>Forget my visit</button></p>
+          <p className="dot-small">These notes stay in this tab, and I don’t know your name. The site counts pages and clicks, without names. <Link href="/privacy" onClick={() => setOpen(false)}>What’s counted</Link> <button type="button" onClick={forget}>Forget my visit</button></p>
         </div>
       )}
     </>

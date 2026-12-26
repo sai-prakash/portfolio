@@ -1,5 +1,5 @@
 'use client';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 
 export default function PrintButton() {
   return (

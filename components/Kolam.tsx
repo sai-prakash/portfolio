@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { diamond, key, trace } from '@/lib/kolam';
 
 /**

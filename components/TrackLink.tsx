@@ -1,8 +1,8 @@
 'use client';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import type { AnchorHTMLAttributes } from 'react';
 
-/** A link that records a conversion event in Vercel Analytics (custom events need a Pro plan; page views work on every plan). */
+/** A link that counts how often it is used. */
 export default function TrackLink({
   event,
   data,

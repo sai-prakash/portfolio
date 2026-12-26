@@ -1,0 +1,9 @@
+.visit-ask { position: fixed; z-index: 39; left: 16px; bottom: 16px; width: min(22rem, calc(100vw - 32px)); padding: 1rem 1.1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); font-size: var(--fs-s); line-height: 1.5; }
+.visit-ask h2 { font: 600 var(--fs-m)/1.3 var(--f-text); }
+.visit-ask p { margin: 0.3rem 0 0.8rem; color: var(--ink-2); }
+.visit-ask .row { gap: 0.6rem; margin: 0; }
+.visit-ask .btn { min-height: 44px; }
+.visit-choice { margin: 1rem 0 0; padding: 1.2rem; background: var(--paper-2); border-radius: var(--r-card); }
+.visit-choice p { margin: 0 0 0.9rem; font-weight: 600; }
+@media (max-width: 640px) { body:has(.visit-ask) .dot { display: none; } }
+@media print { .visit-ask { display: none; } }

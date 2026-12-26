@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { inBengaluru, slots, type Slot } from '@/lib/times';
 import { site } from '@/lib/site';
 import './ask.css';

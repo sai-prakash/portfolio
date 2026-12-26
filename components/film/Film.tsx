@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { send } from '@/lib/visits';
 import { FILMS, FRAME, drawAt, frameAt, scenesIn, type Cut } from './films';
 import { tellDot } from '@/components/dot/bus';
 import './film.css';
@@ -28,7 +29,7 @@ export default function Film({ name }: { name: string }) {
       setTime((t) => {
         const f = frameAt(film, cut, t), end = f.start + f.scene.at[cut]!; let next = t + dt;
         if (next >= end && hold.current) next = end - 0.001;
-        if (next >= cut) { setPlaying(false); return cut; }
+        if (next >= cut) { send('film_finished', { film: name, seconds: cut }); setPlaying(false); return cut; }
         return next;
       });
       frame = requestAnimationFrame(step);
@@ -48,7 +49,7 @@ export default function Film({ name }: { name: string }) {
   }, [voice, playing, canSpeak, shot.i, shot.say]);
   const hush = () => { hold.current = false; speaking.current = -1; if (canSpeak) speechSynthesis.cancel(); };
 
-  const play = () => { if (playing) { setPlaying(false); hush(); return; } tellDot({ note: 'tried' }); if (over || !started.current) setTime(0); started.current = true; speaking.current = -1; setPlaying(true); };
+  const play = () => { if (playing) { setPlaying(false); hush(); return; } tellDot({ note: 'tried' }); if (over || !started.current) setTime(0); if (!started.current) send('film_played', { film: name, seconds: cut }); started.current = true; speaking.current = -1; setPlaying(true); };
   const jump = (t: number) => { hush(); started.current = true; setTime(t); };
   return (
     <figure className="film" data-playing={playing || undefined} ref={box} aria-label={`${film.title}, a ${cut}-second film`}>

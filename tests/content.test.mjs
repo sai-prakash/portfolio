@@ -10,7 +10,7 @@ const work = read('work');
 const posts = read('posts');
 const live = [...work, ...posts].filter((d) => d.data.status === 'published');
 const demos = new Set([...fs.readFileSync('components/demos/registry.ts', 'utf8').matchAll(/^\s+'([\w-]+)':/gm)].map((m) => m[1]));
-const pages = new Set(['/', '/work', '/writing', '/about', '/hire', '/cv', '/playground', '/system', '/accessibility', '/llms.txt', ...live.map((d) => `/${d.dir === 'work' ? 'work' : 'writing'}/${d.slug}`)]);
+const pages = new Set(['/', '/work', '/writing', '/about', '/hire', '/cv', '/playground', '/system', '/accessibility', '/privacy', '/llms.txt', ...live.map((d) => `/${d.dir === 'work' ? 'work' : 'writing'}/${d.slug}`)]);
 
 for (const d of live) {
   test(`${d.dir}/${d.slug}: links and demos exist`, () => {

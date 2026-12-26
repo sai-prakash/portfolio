@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { contrast, effectiveBackground, parseCssColor, composite, toHex } from '@/lib/contrast';
 
 const EVENT = 'agentview';

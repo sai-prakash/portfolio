@@ -1,5 +1,6 @@
 'use client';
 import EvidencePage from './EvidencePage';
+import { send } from '@/lib/visits';
 import { useEffect, useRef, useState } from 'react';
 
 /* A reviewer's workbench on a fictional agreement. One suggestion cites the wrong clause,
@@ -70,6 +71,7 @@ export default function Workbench() {
   }
   function decide(d: Decision, message: string) {
     setDone({ ...done, [active]: d });
+    send('viewer_decision', { field: active, decision: d.kind, right: !(active === 'term' && d.kind === 'approved') });
     setSay(message);
     land();
   }

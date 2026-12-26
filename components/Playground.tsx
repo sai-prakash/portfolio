@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { getEngine, hasWebGPU, MODELS } from '@/lib/ai/engine';
 import { PRESETS, SYSTEM_PROMPT, parseUI, runChecks, taskChecks, type Check, type UINode } from '@/lib/playground';
 

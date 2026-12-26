@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LENDERS } from '@/components/Turn';
 import { palette } from '@/lib/palette';
+import { send } from '@/lib/visits';
 import { PLACES, SCENES, type Pen, type Scene } from './scenes';
 import { tone } from './portrait';
 import './story.css';
@@ -130,6 +131,10 @@ export default function Story({ says, words, intro, end }: { says: Say[]; words:
     LENDERS.add(lend); addEventListener('scroll', scroll, { passive: true }); stage.current!.addEventListener('pointermove', move); document.addEventListener('visibilitychange', wake); document.fonts?.ready.then(() => { atlas = null; pts = []; wake(); });
     return () => { cancelAnimationFrame(frame); fit.disconnect(); view.disconnect(); look.end(); LENDERS.delete(lend); removeEventListener('scroll', scroll); document.removeEventListener('visibilitychange', wake); };
   }, []);
+
+  /* Which scenes hold people, and where they leave. */
+  const met = useRef(new Set([0]));
+  useEffect(() => { if (met.current.has(on)) return; met.current.add(on); send(on === LAST ? 'story_finished' : 'story_scene', { scene: SCENES[on].id, number: on, playing: run.current }); }, [on]);
 
   /* Play moves the scroll bar at a steady pace. Any touch, wheel or key gives control back. */
   useEffect(() => {

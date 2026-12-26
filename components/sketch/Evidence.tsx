@@ -1,6 +1,6 @@
 'use client';
 import { useId, useState } from 'react';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { box, words } from './Sketch';
 
 /* The answer changes when the evidence does. The agreement says 15 days, a later amendment says 10,

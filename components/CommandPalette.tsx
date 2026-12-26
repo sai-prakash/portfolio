@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { site } from '@/lib/site';
 import { toast } from '@/lib/toast';
 import { toggleTheme } from './ThemeToggle';

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { makeLive, sentences, type Passage } from '@/lib/ask/find';
 import type { Line } from '@/lib/ask/field';
 import type { Answer, Checked } from '@/lib/ask/evidence';
@@ -135,7 +135,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     setBusy(false);
   }
 
-  const choose = (w: Who) => { if (view === 'who' && who === w) return void start('rest'); start('who'); setWho(w); tellDot({ who: w }); };
+  const choose = (w: Who) => { if (view === 'who' && who === w) return void start('rest'); start('who'); setWho(w); track('visitor_chose', { who: w }); tellDot({ who: w }); };
   /** The walkthrough, with their own question if they asked one that matched something. */
   async function explain(q: string) {
     const by = found?.how === 'picked', id = start('steps'); setQuestion(q); setAsked(q); tellDot({ note: 'opened' });
@@ -165,7 +165,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
         <div className="ask-person" aria-live="polite">{view === 'who' && who && <ForWho who={who} ask={ask} paste={() => { start('job'); setJob(''); }} close={() => { start('rest'); root.current?.querySelector<HTMLElement>(`[data-as="${who}"]`)?.focus(); }} />}</div>
       </div>
 
-      {active && <div className="ask-out" ref={out}>
+      {active && <div className={view === 'answer' ? 'ask-out' : 'ask-out ph-no-capture'} ref={out}>
         <div className="ask-back"><button type="button" onClick={reset}>Back to the start</button></div>
         {error && <p role="alert">{error}</p>}
         {view === 'steps' && guided && tools && <Steps question={asked} passages={tools.passages} lines={tools.lines} picked={picked} land={fly} show={(x) => { blocksApi.current?.order(x.order); setHeat(x.heat); setWon(x.won); }} again={reset} />}

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { track } from '@vercel/analytics';
+import { track } from '@/lib/visits';
 import { retrieve, type Passage } from '@/lib/ai/retrieve';
 import { getEngine, hasWebGPU, isLoaded, MODELS } from '@/lib/ai/engine';
 
