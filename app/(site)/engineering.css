@@ -1,3 +1,25 @@
+/* Home opens with one sentence, one person and one yellow dot. */
+.hero { display: grid; gap: 1.2rem; padding-block: clamp(1rem, 3vw, 2rem) clamp(3rem, 7vw, 6rem); }
+.hero h1 { font-size: var(--fs-hero); line-height: 1; letter-spacing: -0.042em; text-wrap: balance; }
+.hero h1 + p { margin: 1.1rem 0 1.5rem; max-width: 30rem; font-size: var(--fs-h); line-height: 1.45; color: var(--ink-2); }
+.hero .actions a:not(.btn) { color: var(--ink); }
+.face { position: relative; width: min(100%, 24rem); aspect-ratio: 1; margin-inline: auto; touch-action: pan-y; }
+.face canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.face-play { position: absolute; left: 84%; top: 13%; display: grid; justify-items: center; gap: 0.55rem; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-s)/1.3 var(--f-text); cursor: pointer; transform: translateX(-50%); }
+.face-play > span { display: grid; white-space: nowrap; text-align: center; }
+.face-play i { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.face-play:hover i { transform: scale(1.09); }
+.face-play:active i { transform: scale(0.9); transition-duration: 0.06s; }
+.home-quote { margin-block: clamp(3.5rem, 8vw, 6.5rem) 0; }
+.home-quote a { color: var(--ink); }
+.eng-feature { scroll-margin-top: 1.25rem; }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; column-gap: 3rem; min-height: min(calc(100dvh - 7rem), 44rem); padding-top: 0; }
+  .hero h1 { font-size: var(--fs-3xl); line-height: 1.04; }
+  .face { width: min(100%, 36rem, calc(100dvh - 9rem)); }
+  .face-play i { width: 64px; height: 64px; }
+}
+
 .engineer .kicker {
   font-size: var(--fs-s);
   font-weight: 650;

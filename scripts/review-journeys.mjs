@@ -55,7 +55,7 @@ try {
     assert.match(decodeURIComponent(await home.getByRole('link', { name: 'Ask me about the 2 open lines' }).getAttribute('href')), /Swift[\s\S]*German/);
     await press('Back to the start');
     // Choosing who you are must not move anything else on the page.
-    const spot = () => page.evaluate(() => ['.ask h1', '.ask-field', '.ask-who'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)));
+    const spot = () => page.evaluate(() => ['.ask-title', '.ask-field', '.ask-who'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)));
     const before = await spot();
     await press('recruiter');
     await home.getByText('About three months after an offer').waitFor();
@@ -85,8 +85,10 @@ try {
     assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
     // The dot says in words what it does, shows what it noticed, and forgets on request.
     const dot = page.locator('.dot');
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.getByRole('button', { name: 'Scroll for more' }).press('Enter');
+    // It keeps quiet on the first screen, where only the portrait's dot asks for attention.
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+    assert.equal(await dot.evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
+    await page.evaluate(() => scrollTo(0, innerHeight));
     await page.getByRole('button', { name: /Your visit|Need a hand|Shall we talk/ }).press('Enter');
     const said = page.getByRole('dialog', { name: 'This dot is you' });
     assert.match(await said.innerText(), /You told me you’re a recruiter/);
@@ -258,23 +260,46 @@ try {
 
     // A menu link turns the page: it starts at the top and the lines of text are gone again.
     await visit('/work');
-    await page.getByRole('link', { name: 'About', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    assert.equal(await menu.getByRole('link').count(), 8);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Menu', 'Focus goes back to the menu button');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await menu.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('combobox', { name: 'Search commands' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await menu.getByRole('link', { name: 'About', exact: true }).click();
     await page.waitForURL('**/about'); await page.waitForTimeout(1400);
     assert.equal(await page.evaluate(() => scrollY), 0, 'About starts at the beginning');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.turn ?? ''), '');
-    // The film runs on the scroll bar. Play moves it, and any key stops it.
+    assert.equal(await page.getByRole('dialog').count(), 0, 'The menu has closed');
+    // Testimonials can be read without watching anything.
+    assert.ok(await page.locator('#said').evaluate((el) => el.getBoundingClientRect().top < 1000), 'What colleagues said is near the top');
+    // The film plays only when someone asks. It can be paused, moved and closed.
+    const tale = page.getByRole('dialog', { name: 'My story' }), scene = (text) => tale.locator('li[data-on]', { hasText: text }).waitFor();
+    await press('Play my story 1 min');
+    await scene('This is how I got here');
+    await scene('New calculator');
+    await tale.getByRole('button', { name: 'Pause' }).press('Enter');
+    const bar = tale.getByRole('slider', { name: 'Move through my story' });
+    await bar.press('ArrowRight'); await scene('I drew cards by hand');
+    await bar.press('End'); await tale.getByRole('link', { name: 'Suggest a call' }).waitFor();
+    await tale.getByRole('button', { name: 'Close' }).press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'play', 'Focus goes back to the play button');
+    assert.equal(await page.evaluate(() => scrollY), 0, 'The page has not moved');
+    // A link to one part of the story opens it there, and waits.
     await page.goto('about:blank');
     await visit('/about#marquee');
-    const tale = page.locator('.tale-track');
-    await tale.locator('li[data-on]', { hasText: 'Scolded again' }).waitFor();
-    await page.evaluate(() => scrollTo(0, 0));
-    await tale.locator('li[data-on]', { hasText: 'I design it, build it' }).waitFor();
-    await press('Play my story');
-    await tale.locator('li[data-on]', { hasText: 'New calculator' }).waitFor();
-    await page.keyboard.press('Shift');
+    await scene('Scolded again');
     await tale.getByRole('button', { name: 'Play', exact: true }).waitFor();
-    await page.evaluate(() => document.getElementById('next').scrollIntoView());
-    await tale.getByRole('link', { name: 'Suggest a call' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !location.hash);
+    await page.goto('about:blank'); await visit('/about#next');
+    await tale.getByRole('link', { name: 'Suggest a call' }).press('Enter');
+    await page.waitForURL('**/hire#time');
+    assert.equal(await page.getByRole('dialog').count(), 0);
 
     await visit('/playground');
     const tv = page.locator('.tv-room');

@@ -11,7 +11,7 @@ const KEY = 'yellow-dot';
 const PAGES: Record<string, string> = { '/': 'the home page', '/work': 'my work', '/about': 'my story', '/cv': 'my CV', '/hire': 'the contact page', '/playground': 'the playground', '/writing': 'my writing', '/system': 'the design system' };
 const read = (): Notes => { try { return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(KEY) ?? '{}') }; } catch { return { ...EMPTY }; } };
 const WHO = { manager: 'you’re hiring', recruiter: 'you’re a recruiter', maker: 'you design or build', curious: 'you’re curious' } as const;
-const SAYS = { scroll: 'Scroll for more', visit: 'Your visit', lost: 'Need a hand?', talk: 'Shall we talk?' } as const;
+const SAYS = { visit: 'Your visit', lost: 'Need a hand?', talk: 'Shall we talk?' } as const;
 
 /** The visitor, as a dot. It stays in one corner and says in words what a press will do. It grows with time and shows everything it noticed. */
 export default function Dot() {
@@ -20,7 +20,7 @@ export default function Dot() {
   const notes = useRef<Notes>({ ...EMPTY }), names = useRef<Record<string, string>>({}), at = useRef(path);
   const [open, setOpen] = useState(false);
   const [say, setSay] = useState<keyof typeof SAYS>('visit');
-  const [ready, setReady] = useState(false), [away, setAway] = useState(false), [covers, setCovers] = useState(false);
+  const [early, setEarly] = useState(true), [ready, setReady] = useState(false), [away, setAway] = useState(false), [covers, setCovers] = useState(false);
   const [, refresh] = useState(0);
   const look = useRef(() => {});
 
@@ -40,7 +40,8 @@ export default function Dot() {
     const active = () => { acted = performance.now(); };
     look.current = () => {
       const more = document.documentElement.scrollHeight > innerHeight * 1.2;
-      setSay(scrollY < 40 && more ? 'scroll' : mood(n) === 'lost' ? 'lost' : n.active > 100000 && at.current !== '/hire' ? 'talk' : 'visit');
+      setEarly(more && scrollY < innerHeight * 0.6);
+      setSay(mood(n) === 'lost' ? 'lost' : n.active > 100000 && at.current !== '/hire' ? 'talk' : 'visit');
     };
     /* Time counts only while someone is here and doing something. */
     const second = setInterval(() => {
@@ -83,12 +84,12 @@ export default function Dot() {
 
   const n = notes.current, next = say === 'talk' ? { label: 'Pick a time to talk', href: '/hire#time' } : nextStep(n, path);
   const longest = Object.entries(n.pages).sort((a, b) => b[1] - a[1])[0];
-  const press = () => { if (say === 'scroll' && !open) scrollBy({ top: innerHeight * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); else setOpen((v) => !v); };
+  const press = () => setOpen((v) => !v);
   const forget = () => { Object.assign(n, EMPTY, { pages: {}, visits: [], said: [] }); try { sessionStorage.removeItem(KEY); } catch { /* nothing to remove */ } refresh((v) => v + 1); look.current(); };
   if (!ready) return null;
   return (
     <>
-      <button ref={button} type="button" className="dot" data-away={away && !open && say === 'visit' ? '' : undefined} data-covers={covers && !open ? '' : undefined} data-mood={mood(n)} data-say={open ? 'close' : say} aria-expanded={say === 'scroll' ? undefined : open} aria-controls={say === 'scroll' ? undefined : 'dot-panel'} onClick={press}>
+      <button ref={button} type="button" className="dot" data-away={away && !open && say === 'visit' ? '' : undefined} data-covers={(covers || early) && !open ? '' : undefined} data-mood={mood(n)} data-say={open ? 'close' : say} aria-expanded={open} aria-controls="dot-panel" onClick={press}>
         <i aria-hidden="true" style={{ '--r': `${radius(n.active) * 0.62}px` } as React.CSSProperties} /><span>{open ? 'Close' : SAYS[say]}</span>
       </button>
       {open && (

@@ -7,6 +7,8 @@ import { sentences, type Passage } from '@/lib/ask/find';
 import { STARTS } from '@/lib/ask/starts';
 import { pageOf, placeOf } from '@/lib/ask/places';
 import index from '@/public/search-index.json';
+import MyStory from '@/components/story/MyStory';
+import { QUOTES } from '@/lib/quotes';
 import { site } from '@/lib/site';
 import './engineering.css';
 
@@ -26,11 +28,15 @@ const cases = [
 export default function Home() {
   return (
     <div className="wrap engineer">
-      <AskHome blocks={blocks} starts={starts} groups={groups} intro={<>
-        <h1>I design AI tools, and I write the code that runs them<span data-dot-home="" /></h1>
-        <p className="ask-role">I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. One of my tools cut a <span style={{ whiteSpace: 'nowrap' }}>90-minute</span> job to 20. I’m open to moving to the UK or Germany.</p>
-      </>} />
-      <section className="eng-feature" aria-labelledby="feature-name">
+      <section className="hero" aria-label="Who I am">
+        <div>
+          <h1>I design AI tools, and I write the code that runs them</h1>
+          <p>I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to Europe.</p>
+          <div className="actions"><a className="btn" href="#work">See my work</a><Link href="/hire#time">Suggest a call</Link></div>
+        </div>
+        <MyStory portrait />
+      </section>
+      <section className="eng-feature" id="work" aria-labelledby="feature-name">
         <div className="eng-feature-top">
           <div>
             <p className="kicker" id="feature-name">Golden datasets for AI, at JPMorgan Chase</p>
@@ -48,6 +54,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>
       <section className="more-builds" aria-labelledby="selected">
         <h2 id="selected">More of my work</h2>
         <ul>{cases.map((c) => (
@@ -60,6 +67,10 @@ export default function Home() {
         ))}</ul>
         <p><Link href="/work">See all my work</Link></p>
       </section>
+      <AskHome blocks={blocks} starts={starts} groups={groups} intro={<>
+        <h2 className="ask-title" id="ask">Ask my work anything</h2>
+        <p className="ask-role">It answers with my own sentences, or says it doesn’t know.</p>
+      </>} />
       <section className="home-end" aria-labelledby="talk">
         <h2 id="talk">Shall we talk?</h2>
         <PickTime />

@@ -319,8 +319,6 @@ html[data-role='design-engineering'] [data-track='applied-ai'] { display: none; 
 html { color-scheme: light; }
 html[data-theme='dark'] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) { html:not([data-theme='light']) { color-scheme: dark; } }
-.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-inset); border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
-.icon-btn:hover { background: var(--card); }
 
 /* CV: one page, prints cleanly */
 .cv > :not(.cv-actions) { max-width: 46rem; }

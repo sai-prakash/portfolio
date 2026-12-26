@@ -1,9 +1,6 @@
 import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
-import Story, { type Say } from '@/components/story/Story';
-import { site } from '@/lib/site';
-import { getWork } from '@/lib/content';
-import journey from '@/content/journey.json';
+import MyStory from '@/components/story/MyStory';
 import { QUOTES } from '@/lib/quotes';
 import '@/components/case/case.css';
 
@@ -12,16 +9,6 @@ export const metadata = pageMetadata(
   'About Sai Prakash',
   'Sai Prakash is a Staff Design Engineer in Bengaluru. Fourteen years across design and engineering at SAP and JPMorgan Chase.',
 );
-
-// Most scenes come from content/journey.json, so search and the film use the same words.
-const told: Say[] = journey.stops.flatMap((s) => s.files).map((f) => ({ id: f.id, where: f.where, title: f.line, text: f.text }));
-const says: Say[] = [
-  ...told.slice(0, -1),
-  { id: 'capybara', where: 'After work', title: 'I made a colouring book about a capybara called Mochi.' },
-  { id: 'biryani', where: 'After work', title: 'Some things need no redesign. Masala biryani.' },
-  told[told.length - 1],
-  { id: 'train', where: 'A train crosses the fields', title: 'Aage kya hoga?', text: 'It’s Hindi for “What happens next?”' },
-];
 
 const path = [
   { when: '2026 to now', what: 'Staff Design Engineer (Vice President), JPMorgan Chase', note: 'The Manhattan Design System: a compliance check for designers, developers and AI agents, an evaluator for AI-written code, documentation AI tools can read, and ways for designers to test models.' },
@@ -32,34 +19,23 @@ const path = [
   { when: 'Aug 2012 to 2014', what: 'Front-end Developer, Scholar @ SAP', note: 'Learned to build for the web while studying for a master’s degree at BITS Pilani.' },
 ];
 
-// My face is drawn with these, in this order: the story first, then what I say about my work.
-const stop = (t: string) => /[.?!]$/.test(t) ? t : `${t}.`;
-const words = [...says.flatMap((s) => [s.title, s.text ?? '']), ...getWork().flatMap((w) => [w.headline ?? w.title, w.description]), ...path.map((p) => p.note)].filter(Boolean).map(stop).join(' ').replace(/\s+/g, ' ');
-
 export default function About() {
   return (
-    <div>
-    <Story says={says} words={`${words} `} intro={<>
+    <div className="wrap page-head page-end">
       <h1>I design it, build it, then find out if it works</h1>
-      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the UK or Germany.</p>
-    </>} end={<>
-      <p className="tale-where">What’s next</p>
-      <h2>Maybe we find out together</h2>
-      <p>I open complicated things, so a child or a grandparent won’t have to. I’m looking for a team that builds AI products or design systems. What should we open first?</p>
-      <div className="row"><Link className="btn" href="/hire#time">Suggest a call</Link><a className="btn ghost" href={`mailto:${site.email}`}>Email me</a></div>
-      <p className="tale-note">This isn’t a video. Your browser drew every frame.</p>
-    </>} />
-    <div className="wrap page-end tale-after">
+      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to Europe.</p>
+      <MyStory />
+
+      <section className="said" aria-labelledby="said">
+        <h2 id="said">What it’s like to work with me</h2>
+        <div className="quotes">{QUOTES.slice(1).map((q) => <figure className="quote" key={q.who}><blockquote>“{q.text}”</blockquote><figcaption>{q.who}</figcaption></figure>)}</div>
+      </section>
+
       <section className="block" aria-labelledby="path">
         <h2 id="path">Where I’ve worked</h2>
         <ol className="pairs">
           {path.map((p) => <li key={p.when}><time>{p.when}</time><div><strong>{p.what}</strong><p>{p.note}</p></div></li>)}
         </ol>
-      </section>
-
-      <section className="block" aria-labelledby="said">
-        <h2 id="said">What it’s like to work with me</h2>
-        <div className="quotes">{QUOTES.map((q) => <figure className="quote" key={q.who}><blockquote>“{q.text}”</blockquote><figcaption>{q.who}</figcaption></figure>)}</div>
       </section>
 
       <section className="block" aria-labelledby="awards">
@@ -79,8 +55,6 @@ export default function About() {
           <p>I also read Sanskrit. Pāṇini described a whole language in about four thousand short rules. I still think it is the best design system ever made.</p>
         </div>
       </section>
-
-    </div>
     </div>
   );
 }
