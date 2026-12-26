@@ -20,3 +20,4 @@
   .slats-says > div[data-on] { transition: opacity 0.35s 0.16s, visibility 0s 0.16s; }
 }
 @media (max-width: 389px) { .engineer .slats h1 { font-size: var(--fs-3xl); line-height: 1.04; } }
+@media (max-width: 359px) { .slats-rail { gap: 0.8rem; } .slats-rail button { font-size: var(--fs-s); } }
