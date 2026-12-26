@@ -5,7 +5,7 @@ import { palette } from '@/lib/palette';
 import { clamp, columns, face, letters, noise, type Point } from './bars';
 
 /** My face, in bars that move aside under a finger or a pointer. The yellow dot plays my story. */
-export default function Face({ words, play }: { words: string; play: () => void }) {
+export default function Face({ words, play }: { words: string; play?: () => void }) {
   const slot = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = canvas.current!, x = c.getContext('2d')!, box = slot.current!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,15 +34,16 @@ export default function Face({ words, play }: { words: string; play: () => void 
     const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const size = new ResizeObserver(() => { const w = box.clientWidth; if (w === S) return; S = w; D = Math.min(2, devicePixelRatio || 1); c.width = c.height = S * D; pts = []; wake(); }); size.observe(box);
     const move = (e: PointerEvent) => { const o = c.getBoundingClientRect(); px = e.clientX - o.left; py = e.clientY - o.top; if (!still) { aim = 1; wake(); } }, leave = () => { aim = 0; wake(); };
-    box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); for (const e of ['pointerleave', 'pointerup', 'pointercancel'] as const) box.addEventListener(e, (v) => { if (e !== 'pointerup' || v.pointerType !== 'mouse') leave(); });
+    const up = (e: PointerEvent) => { if (e.pointerType !== 'mouse') leave(); };
+    box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerup', up); box.addEventListener('pointerleave', leave); box.addEventListener('pointercancel', leave);
     const lend = () => { const o = c.getBoundingClientRect(); return pts.filter((_, i) => i % 9 === 0).map((p) => ({ x: o.left + p.x / 100 * S - 3, y: o.top + p.y / 100 * S - 2, w: 7, h: 4 })); }; LENDERS.add(lend);
     document.fonts?.ready.then(() => { pts = []; wake(); });
-    return () => { cancelAnimationFrame(frame); size.disconnect(); look.end(); LENDERS.delete(lend); };
+    return () => { cancelAnimationFrame(frame); size.disconnect(); look.end(); LENDERS.delete(lend); box.removeEventListener('pointermove', move); box.removeEventListener('pointerdown', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointerleave', leave); box.removeEventListener('pointercancel', leave); };
   }, [words]);
   return (
     <div className="face" ref={slot}>
       <canvas ref={canvas} role="img" aria-label="A portrait of Sai Prakash, drawn with lines and words from this site" />
-      <button type="button" className="face-play" onClick={play}><i aria-hidden="true" /><span><span className="visually-hidden">Play </span>My story<small>1 min</small></span></button>
+      {play && <button type="button" className="face-play" onClick={play}><i aria-hidden="true" /><span><span className="visually-hidden">Play </span>My story<small>1 min</small></span></button>}
     </div>
   );
 }

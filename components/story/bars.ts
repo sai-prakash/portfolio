@@ -31,3 +31,16 @@ export function letters(words: string, u: number, ink: string) {
   for (let v = 0; v < LEVELS; v++) { const p = v / (LEVELS - 1); g.globalAlpha = mix(0.26, 1, Math.min(1, p * 1.7)); g.font = `${Math.round(mix(280, 800, p))} ${u * 0.8}px 'Hanken Grotesk Variable', sans-serif`; set.forEach((l, i) => g.fillText(l, u * (i + 0.5), u * (v + 0.5))); }
   return { sheet, at };
 }
+
+/** My face written in one text, one letter for each place. Heavier letters where it is darker, so the words themselves make the picture. */
+export function write(g: CanvasRenderingContext2D, size: number, cols: number, text: string, ink: string, dark: boolean, font: string, least = 0.13) {
+  const w = size / cols, h = w * 1.7; let said = 0; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let y = h / 2; y < size; y += h) for (let x = w / 2; x < size; x += w) {
+    const t = tone(x / size, y / size); if (t < 0) continue;
+    const a = (dark ? 1 - t : t) * clamp((1 - y / size) / 0.1) * clamp((1 - x / size) / 0.05), v = clamp(a * 1.25); g.globalAlpha = least + (1 - least) * v ** 1.3;
+    g.font = `${Math.round(mix(300, 800, v) / 100) * 100} ${w * 1.72}px ${font}`; g.fillText(text[said++ % text.length], x, y);
+  }
+  g.globalAlpha = 1;
+}
+/** Is the page dark right now? */
+export const isDark = (paper: string) => Number(/^rgb\((\d+)/.exec(paper)?.[1] ?? 255) < 90;

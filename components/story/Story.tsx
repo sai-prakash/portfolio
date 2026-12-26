@@ -35,8 +35,8 @@ function bars(scene: Scene, n: number): Point[] {
   return out;
 }
 
-/** The story plays in its own window, and only when someone asks for it. `portrait` shows my face with the yellow dot as the play button. */
-export default function Story({ says, words, end, portrait }: { says: Say[]; words: string; end: ReactNode; portrait?: boolean }) {
+/** The story plays in its own window, and only when someone asks for it. It can be offered as my face with a yellow play button, as a plain link, or as a button. */
+export default function Story({ says, words, end, as }: { says: Say[]; words: string; end: ReactNode; as?: 'portrait' | 'link' }) {
   const box = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLInputElement>(null), clock = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false), [on, setOn] = useState(0), [playing, setPlaying] = useState(false);
   const run = useRef(false), pos = useRef(0), stir = useRef(() => {});
@@ -45,10 +45,10 @@ export default function Story({ says, words, end, portrait }: { says: Say[]; wor
   const jump = (at: number) => { pos.current = clamp(at, 0, LENGTH); stir.current(); };
   /* A link to one part of the story opens it there, and waits. */
   useEffect(() => {
-    if (portrait) return;
+    if (as) return;
     const go = () => { const i = SCENES.findIndex((s) => s.id === location.hash.slice(1)); if (i > 0) show(PLACES[i], false); };
     go(); addEventListener('hashchange', go); return () => removeEventListener('hashchange', go);
-  }, [portrait]);
+  }, [as]);
   const closed = () => { setOpen(false); setPlaying(false); if (SCENES.some((s) => s.id === location.hash.slice(1))) history.replaceState(history.state, '', location.pathname + location.search); };
 
   useEffect(() => {
@@ -140,10 +140,10 @@ export default function Story({ says, words, end, portrait }: { says: Say[]; wor
     const to = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? PLACES.find((v) => v > pos.current + 0.02) : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? [...PLACES].reverse().find((v) => v < pos.current - 0.02) : undefined;
     if (to === undefined) return; e.preventDefault(); setPlaying(false); jump(to);
   };
-  const play = () => { show(0, true); send('story_opened', { from: portrait ? 'home' : 'about' }); };
+  const play = () => { show(0, true); send('story_opened', { from: as ? 'home' : 'about' }); };
   return (
     <>
-      {portrait ? <Face words={words} play={play} /> : <button type="button" className="play" onClick={play}><i aria-hidden="true" />Play my story<small>1 min</small></button>}
+      {as === 'portrait' ? <Face words={words} play={play} /> : as === 'link' ? <button type="button" className="story-link" onClick={play}>Play my story</button> : <button type="button" className="play" onClick={play}><i aria-hidden="true" />Play my story<small>1 min</small></button>}
       <dialog className="tale" ref={box} aria-label="My story" onClose={closed} onClick={(e) => { const el = e.target as Element; if (el.closest('a')) box.current?.close(); else if (!el.closest('button, input')) setPlaying((v) => !v); }}>
         <div className="tale-stage" ref={stage} data-night={SCENES[on].night ? '' : undefined}>
           <canvas ref={canvas} aria-hidden="true" />

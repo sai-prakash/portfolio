@@ -1,0 +1,36 @@
+/* Two ways to open the page. */
+.story-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--fs-m) var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
+.engineer .hero .actions .story-link { margin: 0; color: inherit; font-size: var(--fs-m); }
+
+/* Open me: four sheets that come apart */
+.openme { perspective: 1300px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.openme:active { cursor: grabbing; }
+.sheets, .sheet { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.sheet { --o: 0; border-radius: var(--r-card); }
+.sheet::before { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); background: color-mix(in srgb, var(--card) 90%, transparent); box-shadow: 0 0 0 1.5px var(--ink), 0 26px 40px -14px color-mix(in srgb, var(--night) 34%, transparent); opacity: var(--o); }
+.sheet + .sheet canvas { opacity: var(--o); }
+.sheet > i { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; }
+.sheet-name { position: absolute; left: 0; top: 0; opacity: 0; font-size: var(--fs-s); font-weight: 600; line-height: 20px; white-space: nowrap; pointer-events: none; }
+.open-btn { transition: top 0.4s cubic-bezier(0.3, 1.2, 0.5, 1); }
+@media (max-width: 899px) { .openme { margin-bottom: 2.6rem; } .openme[data-open] .open-btn { top: 30%; } }
+@media (prefers-reduced-motion: no-preference) { .open-btn { animation: open-in 0.45s 1.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; } @keyframes open-in { from { opacity: 0; scale: 0.5; } } }
+.open-btn i { display: grid; place-items: center; }
+.open-btn i::after { content: none; }
+:is(.open-btn, .xray-knob) svg { width: 24px; height: 24px; fill: none; stroke: var(--sheet-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The X-ray: the design on the left, how it is built on the right */
+.xray { --x: 60%; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; margin-inline: calc(50% - 50vw); margin-bottom: clamp(3rem, 7vw, 6rem); overflow: clip; }
+.engineer .xray .hero { padding-block: clamp(2.1rem, 3vw, 2.4rem) 1.6rem; }
+.xray-back { position: absolute; inset: 0; background: var(--ink); color: var(--paper); clip-path: inset(0 0 0 var(--x)); pointer-events: none; }
+.engineer .xray-back .hero p { color: color-mix(in srgb, var(--paper) 76%, var(--ink)); }
+.engineer .xray-back .hero .actions span { flex: none; margin: 0; font-size: var(--fs-m); color: var(--paper); }
+.engineer .xray-back .hero .actions .btn { background: transparent; border-color: var(--paper); }
+.xray-note { position: absolute; outline: 1px dashed color-mix(in srgb, var(--paper) 48%, var(--ink)); outline-offset: 2px; }
+.xray-note span { position: absolute; right: 0; bottom: calc(100% + 3px); font: 500 var(--fs-s)/1 var(--f-mono); white-space: nowrap; color: var(--paper); }
+.xray-note b { font-weight: 400; color: var(--paper); }
+.xray-knob { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--x); width: 64px; margin-left: -32px; pointer-events: none; outline: 0; }
+.xray-knob::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--haldi); }
+.xray-knob i { pointer-events: auto; touch-action: pan-y; cursor: ew-resize; position: absolute; left: 50%; bottom: 21%; display: grid; place-items: center; width: 56px; height: 56px; margin-left: -28px; border-radius: var(--r-control); background: var(--haldi); box-shadow: 0 0 0 2.5px var(--sheet-ink), 0 10px 24px color-mix(in srgb, var(--night) 34%, transparent); transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.xray-knob:hover i { transform: scale(1.07); }
+.xray-knob[data-held] i { transform: scale(0.88); transition-duration: 0.08s; }
+.xray-knob:focus-visible i { outline: 3px solid var(--ink); outline-offset: 5px; }
