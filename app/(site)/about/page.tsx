@@ -18,7 +18,6 @@ const told: Say[] = journey.stops.flatMap((s) => s.files).map((f) => ({ id: f.id
 const says: Say[] = [
   ...told.slice(0, -1),
   { id: 'capybara', where: 'After work', title: 'I made a colouring book about a capybara called Mochi.' },
-  { id: 'drink', where: 'After work', title: 'I tried to invent a drink with AI. Jamun and chilli.' },
   { id: 'biryani', where: 'After work', title: 'Some things need no redesign. Masala biryani.' },
   told[told.length - 1],
   { id: 'train', where: 'A train crosses the fields', title: 'Aage kya hoga?', text: 'It’s Hindi for “What happens next?”' },
@@ -45,9 +44,9 @@ export default function About() {
       <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the UK or Germany.</p>
     </>} end={<>
       <p className="tale-where">What’s next</p>
-      <h2>Maybe we meet here</h2>
-      <p>I want to make things that a child and a grandparent can both use. I’m looking for a team that builds AI products or design systems.</p>
-      <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><Link className="btn ghost" href="/hire#time">Suggest a call</Link></div>
+      <h2>Maybe we find out together</h2>
+      <p>I open complicated things, so a child or a grandparent won’t have to. I’m looking for a team that builds AI products or design systems. What should we open first?</p>
+      <div className="row"><Link className="btn" href="/hire#time">Suggest a call</Link><a className="btn ghost" href={`mailto:${site.email}`}>Email me</a></div>
       <p className="tale-note">This isn’t a video. Your browser drew every frame.</p>
     </>} />
     <div className="wrap page-end tale-after">

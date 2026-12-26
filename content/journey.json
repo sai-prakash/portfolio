@@ -7,7 +7,7 @@
           "id": "calculator",
           "name": "The calculator",
           "where": "Chapra, Bihar",
-          "line": "New calculator. I opened it.",
+          "line": "I got a new calculator. So I opened it.",
           "text": "I got scolded."
         },
         {
@@ -21,7 +21,7 @@
           "id": "marquee",
           "name": "Hello, I am Sai",
           "where": "The computer lab",
-          "line": "I made “Hello, I am Sai” run across the screen.",
+          "line": "So I made “Hello, I am Sai” run across the screen.",
           "text": "Scolded again."
         }
       ]
@@ -33,7 +33,7 @@
           "id": "posters",
           "name": "Posters",
           "where": "College",
-          "line": "I made posters for a college society.",
+          "line": "Then I made posters for a college society.",
           "text": "Photoshop fought back. I loved it."
         }
       ]
@@ -52,13 +52,27 @@
           "id": "ladder",
           "name": "Holding the ladder",
           "where": "SAP, Bengaluru",
-          "line": "Later, I helped more than 50 Java developers learn to build interfaces.",
-          "text": "CSS, SAP UI5 and a design system. They did the climbing."
+          "line": "What I learned, I passed on.",
+          "text": "More than 50 Java developers learned to build interfaces with me."
+        },
+        {
+          "id": "watch",
+          "name": "Watching people work",
+          "where": "JPMorgan Chase",
+          "line": "Then, for a week, I watched five people work.",
+          "text": "They kept typing what was already on their screens."
+        },
+        {
+          "id": "point",
+          "name": "Point at the answer",
+          "where": "JPMorgan Chase",
+          "line": "So I built a way to point at the answer.",
+          "text": "I designed PromptForge and wrote most of its code. 90 minutes became 20."
         },
         {
           "id": "sun",
           "name": "Which home gets the sun?",
-          "where": "Looking for a home",
+          "where": "At home, too",
           "line": "Which home gets the most sun? I modelled 11 towers.",
           "text": "So my kids can have plenty of it."
         },
@@ -67,14 +81,14 @@
           "name": "Two AIs, one website",
           "where": "This website, late one night",
           "line": "I asked two AIs to argue about my website.",
-          "text": "Then I decide."
+          "text": "I kept the deciding part."
         },
         {
           "id": "answers",
           "name": "I still open things",
-          "where": "JPMorgan Chase",
+          "where": "Today",
           "line": "I still open things. Now it’s AI answers.",
-          "text": "I designed PromptForge and wrote most of its code. A 90-minute job takes 20."
+          "text": "I want to see where each one came from."
         }
       ]
     }
