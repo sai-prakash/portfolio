@@ -64,7 +64,7 @@ try {
     await home.getByText('SAP, 2012 to 2023').waitFor();
     await press('Sort by project');
     await press('Draw a picture');
-    await home.getByRole('link', { name: 'Draw it yourself' }).waitFor();
+    await home.getByRole('link', { name: 'See that day' }).waitFor();
     await press('Draw another');
     await home.getByText('A temple on my road to school').waitFor();
     await press('Open one for me');
@@ -254,18 +254,19 @@ try {
     await page.waitForURL('**/about'); await page.waitForTimeout(1400);
     assert.equal(await page.evaluate(() => scrollY), 0, 'About starts at the beginning');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.turn ?? ''), '');
+    // The film runs on the scroll bar. Play moves it, and any key stops it.
     await page.goto('about:blank');
     await visit('/about#marquee');
-    const road = page.locator('.road');
-    await road.getByRole('heading', { name: 'I got scolded for this one' }).waitFor();
-    for (const name of ['You had to be invited', 'A whole page could look new', 'Stories or software?', 'The odd one out']) {
-      await road.locator('.road-moment[data-there]').waitFor();
-      await road.getByRole('button', { name: 'Walk on' }).press('Enter');
-      await road.getByRole('heading', { name }).waitFor();
-    }
-    await road.getByRole('button', { name: 'Triangle' }).press('Enter');
-    await road.getByRole('button', { name: 'Circle' }).press('Enter');
-    assert.match(await road.innerText(), /Almost a circle/);
+    const tale = page.locator('.tale-track');
+    await tale.locator('li[data-on]', { hasText: 'I got scolded for this one' }).waitFor();
+    await page.evaluate(() => scrollTo(0, 0));
+    await tale.locator('li[data-on]', { hasText: 'I design it, build it' }).waitFor();
+    await press('Play my story');
+    await tale.locator('li[data-on]', { hasText: 'The road to school' }).waitFor();
+    await page.keyboard.press('Shift');
+    await tale.getByRole('button', { name: 'Play', exact: true }).waitFor();
+    await page.evaluate(() => document.getElementById('next').scrollIntoView());
+    await tale.getByRole('link', { name: 'Suggest a call' }).waitFor();
 
     await visit('/playground');
     const tv = page.locator('.tv-room');
