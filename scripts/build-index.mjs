@@ -68,7 +68,7 @@ for (const [i, fact] of about.facts.entries()) {
 
 // Where he comes from, one passage for each stop on the road
 const journey = JSON.parse(fs.readFileSync(path.join(root, 'content', 'journey.json'), 'utf8'));
-for (const stop of journey.stops) for (const file of stop.files) out.push({ id: `journey#${file.id}`, kind: 'journey', title: stop.place, heading: file.name, url: `/about#${file.id}`, text: file.text });
+for (const stop of journey.stops) for (const file of stop.files) out.push({ id: `journey#${file.id}`, kind: 'journey', title: stop.place, heading: file.name, url: `/about#${file.id}`, text: `${file.line} ${file.text}` });
 
 // The CV, one passage for each line, read from the page itself so there is only one copy
 let place = '', job = '';

@@ -89,7 +89,7 @@ export default function CV() {
       <section aria-labelledby="cv-edu">
         <h2 id="cv-edu">Education and awards</h2>
         <p>M.Tech, Software Engineering, BITS Pilani, 2016 (work-integrated) · BCA, BIT Mesra, 2012</p>
-        <p>Asia Pacific CEO Award finalist, JPMorgan Chase, 2024 · SAP VP Award, 2016</p>
+        <p>Asia Pacific CEO Award finalist, JPMorgan Chase, 2024 · SAP VP Award, 2016 · Won two hackathons at SAP and one at JPMorgan Chase</p>
       </section>
     </div>
   );

@@ -5,9 +5,9 @@ export const STARTS = [
   'When a page failed, only that page was tried again.',
   'There were no developers for the project, so I coded the front end and found two people to help.',
   'On the phone they said a model number and were done.',
-  'I typed a few commands and the computer drew a triangle.',
+  'I typed a few commands and there was a triangle.',
   'A fast screen with last night’s numbers was more useful in front of a shop manager than a slow one with today’s.',
   'Over 1,000 designers have used the Figma plugin since launch.',
   'Nobody could see all of it, or whose turn it was.',
-  'At first it went over my head, like a bouncer in cricket.',
+  'Every meeting was a bouncer.',
 ] as const;

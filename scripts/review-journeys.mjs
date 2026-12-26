@@ -258,11 +258,11 @@ try {
     await page.goto('about:blank');
     await visit('/about#marquee');
     const tale = page.locator('.tale-track');
-    await tale.locator('li[data-on]', { hasText: 'I got scolded for this one' }).waitFor();
+    await tale.locator('li[data-on]', { hasText: 'Scolded again' }).waitFor();
     await page.evaluate(() => scrollTo(0, 0));
     await tale.locator('li[data-on]', { hasText: 'I design it, build it' }).waitFor();
     await press('Play my story');
-    await tale.locator('li[data-on]', { hasText: 'The road to school' }).waitFor();
+    await tale.locator('li[data-on]', { hasText: 'New calculator' }).waitFor();
     await page.keyboard.press('Shift');
     await tale.getByRole('button', { name: 'Play', exact: true }).waitFor();
     await page.evaluate(() => document.getElementById('next').scrollIntoView());

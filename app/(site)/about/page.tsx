@@ -13,21 +13,16 @@ export const metadata = pageMetadata(
   'Sai Prakash is a Staff Design Engineer in Bengaluru. Fourteen years across design and engineering at SAP and JPMorgan Chase.',
 );
 
-const files = journey.stops.flatMap((s) => s.files);
-const text = (id: string) => files.find((f) => f.id === id)!.text;
+// The first ten scenes come from content/journey.json, so search and the film use the same words.
 const says: Say[] = [
-  { id: 'school-road', where: 'Chapra, Bihar', title: 'The road to school', text: text('school-road') },
-  { id: 'cards', where: 'Chapra', title: 'First I drew', text: text('cards') },
-  { id: 'triangle', where: 'Chapra', title: 'Then a computer drew for me', text: text('triangle') },
-  { id: 'marquee', where: 'The computer lab', title: 'I got scolded for this one', text: text('marquee') },
-  { id: 'invite', where: 'Chapra', title: 'You had to be invited', text: text('invite') },
-  { id: 'themes', where: 'Orkut', title: 'Changing my page, again', text: text('themes') },
-  { id: 'visual-basic', where: 'Patna', title: 'Stories or software?', text: text('visual-basic') },
-  { id: 'first-job', where: 'Mesra, then Bengaluru', title: 'Work and study', text: `${text('bca')} ${text('first-job')}` },
-  { id: 'design-team', where: 'SAP, Bengaluru', title: 'The odd one out', text: text('design-team') },
-  { id: 'intuition', where: 'SAP, Bengaluru', title: 'What they taught me', text: text('intuition') },
-  { id: 'sap', where: 'SAP, 2012 to 2023', title: 'More than ten years of making', text: 'I built live dashboards, designed a theme manager and coded part of it, found out why an ordering portal was slow, and led the design of a field sales app.' },
-  { id: 'bank', where: 'JPMorgan Chase, 2023 to today', title: 'Can you trust what AI says?', text: 'Now I build tools that help people check it. With one of them, a 90-minute job takes 20.' },
+  ...journey.stops.flatMap((s) => s.files).map((f) => ({ id: f.id, where: f.where, title: f.line, text: f.text })),
+  { id: 'tangram', where: 'After work', title: 'Tangrams for my kid.' },
+  { id: 'capybara', where: 'After work', title: 'A colouring book about a capybara called Mochi.' },
+  { id: 'drink', where: 'After work', title: 'I tried to invent a drink with AI. Jamun and chilli.' },
+  { id: 'german', where: 'After work', title: 'German. I’m a beginner.' },
+  { id: 'biryani', where: 'After work', title: 'Masala biryani. Always.' },
+  { id: 'off', where: 'Every engineer, every day', title: 'Have you tried turning it off and on?' },
+  { id: 'train', where: 'A train crosses the fields', title: 'Aage kya hoga?', text: 'It’s Hindi for “What happens next?”' },
 ];
 
 const path = [
@@ -41,7 +36,7 @@ const path = [
 
 // My face is drawn with these, in this order: the story first, then what I say about my work.
 const stop = (t: string) => /[.?!]$/.test(t) ? t : `${t}.`;
-const words = [...says.flatMap((s) => [s.title, s.text]), ...getWork().flatMap((w) => [w.headline ?? w.title, w.description]), ...path.map((p) => p.note)].map(stop).join(' ').replace(/\s+/g, ' ');
+const words = [...says.flatMap((s) => [s.title, s.text ?? '']), ...getWork().flatMap((w) => [w.headline ?? w.title, w.description]), ...path.map((p) => p.note)].filter(Boolean).map(stop).join(' ').replace(/\s+/g, ' ');
 
 export default function About() {
   return (
@@ -52,8 +47,9 @@ export default function About() {
     </>} end={<>
       <p className="tale-where">What’s next</p>
       <h2>Maybe we meet here</h2>
-      <p>I’m looking for a team that builds AI products or design systems.</p>
+      <p>I want to make things that a child and a grandparent can both use. I’m looking for a team that builds AI products or design systems.</p>
       <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><Link className="btn ghost" href="/hire#time">Suggest a call</Link></div>
+      <p className="tale-note">This isn’t a video. Your browser drew every frame.</p>
     </>} />
     <div className="wrap page-end tale-after">
       <section className="block" aria-labelledby="path">
@@ -73,6 +69,7 @@ export default function About() {
         <ul className="pairs">
           <li><time>2026</time><div><strong>Winner, internal hackathon</strong><p>JPMorgan Chase, for <Link href="/work/design-system-checks">the design system compliance check</Link>.</p></div></li>
           <li><time>2024</time><div><strong>Finalist, Asia Pacific CEO Award</strong><p>JPMorgan Chase</p></div></li>
+          <li><time>SAP</time><div><strong>Winner, two hackathons</strong><p>SAP Labs India</p></div></li>
           <li><time>2016</time><div><strong>SAP VP Award</strong><p>SAP Labs India</p></div></li>
         </ul>
       </section>

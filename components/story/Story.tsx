@@ -2,13 +2,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LENDERS } from '@/components/Turn';
 import { palette } from '@/lib/palette';
-import { SCENES, type Pen, type Scene } from './scenes';
+import { PLACES, SCENES, type Pen, type Scene } from './scenes';
 import { SIDE, tone } from './portrait';
 import './story.css';
 
-export type Say = { id: string; where: string; title: string; text: string };
+export type Say = { id: string; where: string; title: string; text?: string };
 type Point = { x: number; y: number; w: number; h: number; a: number; g: number; l: number };
-const STEP = 0.72, SECONDS = 3.8, LEVELS = 10;
+const STEP = 0.72, SECONDS = 3.6, LEVELS = 10, LAST = SCENES.length - 1, LENGTH = PLACES[LAST];
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const ease = (k: number) => k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
 /** A steady random number for each letter. */
@@ -65,8 +65,9 @@ export default function Story({ says, words, intro, end }: { says: Say[]; words:
 
   useEffect(() => {
     const c = canvas.current!, x = c.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const look = palette({ ink: 'ink', soft: 'ink-2', mark: 'haldi', ring: 'sheet-ink', paper: 'paper' }, () => { atlas = shade0 = null; pts = []; wake(); });
-    let W = 0, H = 0, D = 1, n = 0, cols = 0, pts: (Point[] | undefined)[] = [], atlas: HTMLCanvasElement | null = null, shade0: HTMLCanvasElement | null = null, at = new Map<number, number>(), frame = 0, seen = true, shown = -1, boil = 0, moved = 0, px = -1e4, py = -1e4, stir = 0, S = 0, X0 = 0, Y0 = 0;
+    const look = palette({ ink: 'ink', soft: 'ink-2', mark: 'haldi', ring: 'sheet-ink', paper: 'paper', light: 'on-night' }, () => { atlas = shade0 = null; pts = []; wake(); });
+    let W = 0, H = 0, D = 1, n = 0, cols = 0, pts: (Point[] | undefined)[] = [], atlas: HTMLCanvasElement | null = null, shade0: HTMLCanvasElement | null = null, at = new Map<number, number>(), frame = 0, seen = true, shown = -1, boil = 0, moved = 0, px = -1e4, py = -1e4, stir = 0, S = 0, X0 = 0, Y0 = 0, tone0 = '';
+    const to = new Float32Array(2), rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
     const dark = () => Number(/^rgb\((\d+)/.exec(look.now.paper)?.[1] ?? 255) < 90;
     const scene = (i: number) => { pts[0] ??= face(cols, words, dark()); n = pts[0].length; return pts[i] ??= SCENES[i].words ? pts[0] : bars(SCENES[i], n); };
     const size = () => {
@@ -82,34 +83,38 @@ export default function Story({ says, words, intro, end }: { says: Say[]; words:
       for (let v = 0; v < LEVELS; v++) { const p = v / (LEVELS - 1); g.globalAlpha = mix(0.26, 1, Math.min(1, p * 1.7)); g.font = `${Math.round(mix(280, 800, p))} ${u * 0.8}px 'Hanken Grotesk Variable', sans-serif`; set.forEach((l, i) => g.fillText(l, u * (i + 0.5), u * (v + 0.5))); }
       return a;
     };
-    const where = () => { const b = track.current!.getBoundingClientRect(); return clamp(-b.top / (innerHeight * STEP), 0, SCENES.length - 1); };
+    /* Which scene is on, with the part after the point saying how far it is to the next one. */
+    const where = () => { const t = clamp(-track.current!.getBoundingClientRect().top / (innerHeight * STEP), 0, LENGTH); let a = 0; while (a < LAST - 1 && PLACES[a + 1] <= t) a++; return a + (t - PLACES[a]) / (PLACES[a + 1] - PLACES[a]); };
     const cam = (s: Scene, p: number) => s.cam?.(p) ?? { s: 1, x: 50, y: 50, dx: 0 };
     const place = (q: Point, m: ReturnType<typeof cam>) => [(m.x + (q.x - m.x) * m.s + m.dx) / 100 * S + X0, (m.y + (q.y - m.y) * m.s) / 100 * S + Y0];
     const pen = (alpha: number): Pen => {
       const w = (i: number) => still ? 0 : (noise(i * 7 + boil * 13) - 0.5) * S * 0.006, P = (a: number[], i: number) => [a[0] / 100 * S + X0 + w(i), a[1] / 100 * S + Y0 + w(i + 50)];
       return {
-        line: (list, t = 1) => { if (W >= 860 && list.some((a) => a[0] / 100 * S + X0 < W * 0.47)) return; x.globalAlpha = alpha; x.strokeStyle = look.now.ink; x.lineWidth = Math.max(1.5, t * 0.6 / 100 * S); x.lineCap = x.lineJoin = 'round'; x.beginPath(); list.forEach((a, i) => { const q = P(a, i); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke(); },
-        ring: (a, b, r, t = 1) => { const q = P([a, b], a); x.globalAlpha = alpha; x.strokeStyle = look.now.ink; x.lineWidth = Math.max(1, t * 0.6 / 100 * S); x.beginPath(); x.arc(q[0], q[1], r / 100 * S, 0, 7); x.stroke(); },
-        mark: (a, b, w1, h1) => { x.globalAlpha = alpha * 0.85; x.globalCompositeOperation = 'destination-over'; x.fillStyle = look.now.mark; x.fillRect(a / 100 * S + X0, b / 100 * S + Y0, w1 / 100 * S, h1 / 100 * S); x.globalCompositeOperation = 'source-over'; },
-        type: (t, a, b, z) => { x.globalAlpha = alpha; x.fillStyle = look.now.ink; x.font = `600 ${z / 100 * S}px 'Hanken Grotesk Variable', sans-serif`; x.textAlign = 'center'; x.fillText(t, a / 100 * S + X0, b / 100 * S + Y0); },
+        line: (list, t = 1) => { if (W >= 860 && list.some((a) => a[0] / 100 * S + X0 < W * 0.47)) return; x.globalAlpha = alpha; x.strokeStyle = tone0; x.lineWidth = Math.max(1.5, t * 0.6 / 100 * S); x.lineCap = x.lineJoin = 'round'; x.beginPath(); list.forEach((a, i) => { const q = P(a, i); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke(); },
+        ring: (a, b, r, t = 1) => { const q = P([a, b], a); x.globalAlpha = alpha; x.strokeStyle = tone0; x.lineWidth = Math.max(1, t * 0.6 / 100 * S); x.beginPath(); x.arc(q[0], q[1], r / 100 * S, 0, 7); x.stroke(); },
+        mark: (a, b, w1, h1) => { const l = a / 100 * S + X0, m = W >= 860 ? Math.max(l, W * 0.49) : l, w2 = l + w1 / 100 * S - m; if (w2 <= 0) return; x.globalAlpha = alpha * 0.85; x.globalCompositeOperation = 'destination-over'; x.fillStyle = look.now.mark; x.fillRect(m, b / 100 * S + Y0, w2, h1 / 100 * S); x.globalCompositeOperation = 'source-over'; },
+        type: (t, a, b, z) => { x.globalAlpha = alpha; x.fillStyle = tone0; x.font = `600 ${z / 100 * S}px 'Hanken Grotesk Variable', sans-serif`; x.textAlign = 'center'; x.fillText(t, a / 100 * S + X0, b / 100 * S + Y0); },
       };
     };
     const draw = (now: number) => {
       frame = 0; if (!seen || document.hidden || !W) return; atlas ??= letters();
-      const now0 = where(), i = Math.min(SCENES.length - 1, Math.round(now0)), a = Math.min(SCENES.length - 2, Math.floor(now0)), f = now0 - a;
+      const now0 = where(), i = Math.min(LAST, Math.round(now0)), a = Math.min(LAST - 1, Math.floor(now0)), f = now0 - a;
       /* A scene holds the stage for a while, then hands over to the next one. */
-      const k = still ? (f < 0.5 ? 0 : 1) : clamp((f - 0.34) / 0.4), pa = clamp(f + 0.5), pb = clamp(f - 0.5), A = SCENES[a], B = SCENES[a + 1], qa = scene(a), qb = scene(a + 1), ma = cam(A, still ? 0.5 : pa), mb = cam(B, still ? 0.5 : pb), u = cell(), wide = W >= 860, z0 = S / 100, ax = X0 + (ma.x * (1 - ma.s) + ma.dx) * z0, ay = Y0 + ma.y * (1 - ma.s) * z0, bx = X0 + (mb.x * (1 - mb.s) + mb.dx) * z0, by = Y0 + mb.y * (1 - mb.s) * z0, as = ma.s * z0, bs = mb.s * z0, tail = R1.length;
+      const k = still ? (f < 0.5 ? 0 : 1) : clamp((f - 0.34) / 0.4), pa = still ? 0.72 : clamp(f + 0.46), pb = still ? 0.72 : clamp(f - 0.54), A = SCENES[a], B = SCENES[a + 1], qa = scene(a), qb = scene(a + 1), ma = cam(A, still ? 0.5 : pa), mb = cam(B, still ? 0.5 : pb), black = (A.night ? 1 - k : 0) + (B.night ? k : 0), from = rgb(look.now.ink), into = rgb(look.now.light), u = cell(), wide = W >= 860, z0 = S / 100, ax = X0 + (ma.x * (1 - ma.s) + ma.dx) * z0, ay = Y0 + ma.y * (1 - ma.s) * z0, bx = X0 + (mb.x * (1 - mb.s) + mb.dx) * z0, by = Y0 + mb.y * (1 - mb.s) * z0, as = ma.s * z0, bs = mb.s * z0, tail = R1.length;
       if (now - moved < 260 || run.current) { const b = Math.floor(now / 125); if (b !== boil) boil = b; }
       x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
-      for (const [s, p, al] of [[A, pa, 1 - k], [B, pb, k]] as const) if (s.tint && al > 0) { x.globalAlpha = al; x.fillStyle = `oklch(${dark() ? 0.32 : 0.94} 0.06 ${s.tint(p)})`; x.fillRect(0, 0, W, H); }
+      tone0 = `rgb(${from.map((v, q) => Math.round(mix(v, into[q] ?? v, black))).slice(0, 3).join(' ')})`;
       /* The shade leaves before the letters do, and comes back after they land. */
       shade0 ??= shadow(look.now.ink, dark());
       for (const [s, m, ox, oy, al] of [[A, as, ax, ay, 1 - k * 5], [B, bs, bx, by, k * 5 - 4]] as const) if (s.words && al > 0) { x.globalAlpha = al; x.imageSmoothingQuality = 'high'; x.drawImage(shade0, ox, oy, 100 * m, 100 * m); }
-      x.fillStyle = look.now.ink; const big = u / D;
+      x.fillStyle = tone0; const big = u / D;
       let shade = -1;
       for (let j = 0; j < n; j++) {
         const r = R1[j % tail], P = qa[j], Q = qb[j], e = k === 0 ? 0 : k === 1 ? 1 : ease(clamp(k * 1.5 - r * 0.5)), fly = e > 0 && e < 1 ? Math.sin(e * Math.PI) * S * 0.1 : 0;
-        let X = (ax + P.x * as) * (1 - e) + (bx + Q.x * bs) * e + (r - 0.5) * 2 * fly, Y = (ay + P.y * as) * (1 - e) + (by + Q.y * bs) * e + (R2[j % tail] - 0.5) * 2 * fly;
+        let px0 = P.x, py0 = P.y, qx = Q.x, qy = Q.y;
+        if (A.move) { to[0] = to[1] = 0; A.move(to, px0, py0, pa); px0 += to[0]; py0 += to[1]; }
+        if (B.move) { to[0] = to[1] = 0; B.move(to, qx, qy, pb); qx += to[0]; qy += to[1]; }
+        let X = (ax + px0 * as) * (1 - e) + (bx + qx * bs) * e + (r - 0.5) * 2 * fly, Y = (ay + py0 * as) * (1 - e) + (by + qy * bs) * e + (R2[j % tail] - 0.5) * 2 * fly;
         if (stir > 0.01) { const dx = X - px, dy = Y - py, d = Math.hypot(dx, dy), R = S * 0.16; if (d < R && d > 0.1) { const v = (1 - d / R) ** 2 * R * 0.5 * stir; X += dx / d * v; Y += dy / d * v; } }
         if (X < -9 || X > W + 9) continue;
         const room = wide ? clamp((X - W * 0.46) / (W * 0.05)) : 1; if (!room) continue;
@@ -118,10 +123,10 @@ export default function Story({ says, words, intro, end }: { says: Say[]; words:
         const bw = mix(P.w * as, Q.w * bs, e), bh = mix(P.h * as, Q.h * bs, e), al = Math.round(room * mix(P.a, Q.a, e) * 20) / 20;
         if (al !== shade) x.globalAlpha = shade = al; x.fillRect(X - bw / 2, Y - bh / 2, bw, bh);
       }
-      if (k < 0.5) A.live?.(pen(1 - k * 2), still ? 1 : clamp(pa * 1.25 - 0.3)); else B.live?.(pen(k * 2 - 1), still ? 1 : clamp(pb * 1.25 + 0.0));
-      const da = A.dot(still ? 0.7 : clamp(pa * 1.25 - 0.3)), db = B.dot(still ? 0.7 : clamp(pb * 1.25)), kd = ease(k), hop = Math.sin(kd * Math.PI) * S * 0.12; x.globalAlpha = 1; x.beginPath();
+      if (k < 0.5) A.live?.(pen(1 - k * 2), pa); else B.live?.(pen(k * 2 - 1), pb);
+      const da = A.dot(pa), db = B.dot(pb), kd = ease(k), hop = Math.sin(kd * Math.PI) * S * 0.12; x.globalAlpha = 1; x.beginPath();
       x.arc(mix(da[0], db[0], kd) / 100 * S + X0, mix(da[1], db[1], kd) / 100 * S + Y0 - hop, mix(da[2], db[2], kd) / 100 * S, 0, 7); x.fillStyle = look.now.mark; x.fill(); x.lineWidth = 2.5; x.strokeStyle = look.now.ring; x.stroke();
-      if (bar.current) bar.current.style.transform = `scaleX(${now0 / (SCENES.length - 1)})`;
+      if (bar.current) bar.current.style.transform = `scaleX(${mix(PLACES[a], PLACES[a + 1], f) / LENGTH})`;
       if (i !== shown) { shown = i; setOn(i); }
       if (now - moved < 260 || stir > 0.01) { if (now - moved > 260) stir *= 0.86; wake(); }
     };
@@ -138,25 +143,24 @@ export default function Story({ says, words, intro, end }: { says: Say[]; words:
   /* Play moves the scroll bar at a steady pace. Any touch, wheel or key gives control back. */
   useEffect(() => {
     run.current = playing; if (!playing) return;
-    const top = track.current!.getBoundingClientRect().top + scrollY, one = innerHeight * STEP, last = top + one * (SCENES.length - 1), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const top = track.current!.getBoundingClientRect().top + scrollY, one = innerHeight * STEP, last = top + one * LENGTH, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let y = scrollY >= last - 4 || scrollY < top ? top : scrollY, t = performance.now(), frame = 0, held = 0; scrollTo({ top: y, behavior: 'instant' });
-    const step = (now: number) => { const d = Math.min(60, now - t); t = now; if (still) { held += d; if (held > SECONDS * 1000) { held = 0; y = Math.min(last, y + one); scrollTo({ top: y, behavior: 'instant' }); } } else { y += one / (SECONDS * 1000) * d; scrollTo({ top: Math.min(y, last), behavior: 'instant' }); } if (y >= last) return setPlaying(false); frame = requestAnimationFrame(step); };
+    const step = (now: number) => { const d = Math.min(60, now - t); t = now; if (still) { held += d; if (held > SECONDS * 1000) { held = 0; y = top + one * (PLACES.find((v) => top + one * v > y + 4) ?? LENGTH); scrollTo({ top: y, behavior: 'instant' }); } } else { y += one / (SECONDS * 1000) * d; scrollTo({ top: Math.min(y, last), behavior: 'instant' }); } if (y >= last) return setPlaying(false); frame = requestAnimationFrame(step); };
     const stop = (e: Event) => { if (!(e.target as Element).closest?.('.tale-play')) setPlaying(false); };
     frame = requestAnimationFrame(step); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, stop, { passive: true });
     return () => { cancelAnimationFrame(frame); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(e, stop); };
   }, [playing]);
 
-  const button = (first: boolean) => <button type="button" className={first ? 'btn tale-play' : 'btn small tale-play'} onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : first ? 'Play my story' : on === SCENES.length - 1 ? 'Play again' : 'Play'}</button>;
+  const button = (first: boolean) => <button type="button" className={first ? 'btn tale-play' : 'btn small tale-play'} onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : first ? 'Play my story' : on === LAST ? 'Play again' : 'Play'}</button>;
   return (
-    <section className="tale-track" ref={track} aria-label="My story" style={{ height: `calc(100vh * ${(SCENES.length - 1) * STEP + 1})` }}>
-      {SCENES.map((s, i) => <i key={s.id} id={s.id} style={{ top: `calc(100vh * ${i * STEP})` }} />)}
-      <i id="bca" style={{ top: `calc(100vh * ${SCENES.findIndex((s) => s.id === 'first-job') * STEP})` }} />
-      <div className="tale-stage" ref={stage}>
+    <section className="tale-track" ref={track} aria-label="My story" style={{ height: `calc(100vh * ${LENGTH * STEP + 1})` }}>
+      {SCENES.map((s, i) => <i key={s.id} id={s.id} style={{ top: `calc(100vh * ${PLACES[i] * STEP})` }} />)}
+      <div className="tale-stage" ref={stage} data-night={SCENES[on].night ? '' : undefined}>
         <canvas ref={canvas} aria-hidden="true" />
         <ol className="tale-says wrap">
           <li data-on={on === 0 ? '' : undefined}>{intro}<div className="row">{button(true)}<a className="tale-skip" href="#path">Skip to my work history</a></div><p className="tale-note">My portrait is made of words from this site.</p></li>
-          {says.map((s, i) => <li key={s.id} data-on={on === i + 1 ? '' : undefined} data-tint={SCENES[i + 1].tint ? '' : undefined}><p className="tale-where">{s.where}</p><h2>{s.title}</h2><p>{s.text}</p></li>)}
-          <li data-on={on === SCENES.length - 1 ? '' : undefined}>{end}</li>
+          {says.map((s, i) => <li key={s.id} data-on={on === i + 1 ? '' : undefined}><p className="tale-where">{s.where}</p><h2>{s.title}</h2>{s.text && <p>{s.text}</p>}</li>)}
+          <li data-on={on === LAST ? '' : undefined}>{end}</li>
         </ol>
         <div className="tale-bar wrap" data-on={on > 0 ? '' : undefined}>{button(false)}<div aria-hidden="true"><i ref={bar} /></div></div>
       </div>

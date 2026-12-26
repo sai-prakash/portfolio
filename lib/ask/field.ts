@@ -68,6 +68,6 @@ const SHAPES: Record<'triangle' | 'temple' | 'monster', (u: number, v: number) =
 };
 export const PICTURES = [
   { kind: 'triangle', say: 'The first thing a computer drew for me', href: '/about#triangle', link: 'See that day' },
-  { kind: 'temple', say: 'A temple on my road to school', href: '/about#school-road', link: 'See that road' },
+  { kind: 'temple', say: 'A temple on my road to school', href: '/about', link: 'Watch my story' },
   { kind: 'monster', say: 'The monster from my child’s game', href: '/playground#tv', link: 'Feed him' },
 ] as const;

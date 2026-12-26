@@ -2,6 +2,8 @@
 .tale-track { position: relative; width: 100%; font-size: var(--fs-m); }
 .tale-track > i { position: absolute; left: 0; width: 1px; height: 1px; }
 .tale-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 34rem; overflow: hidden; }
+.tale-stage { transition: background 0.2s, color 0.2s; }
+.tale-stage[data-night] { background: var(--sheet-ink); color: var(--on-night); }
 .tale-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tale-says { position: absolute; inset: 0; margin: 0 auto; padding: 0; list-style: none; pointer-events: none; }
 .tale-says > li { position: absolute; left: var(--gut); right: 54%; top: 0; bottom: 5rem; display: flex; flex-direction: column; justify-content: center; opacity: 0; transition: opacity 0.28s; }
@@ -10,8 +12,11 @@
 .tale-says h1 { font-size: var(--fs-3xl); line-height: 1.04; }
 .tale-says h2 { font-size: var(--fs-2xl); line-height: 1.1; }
 .tale-says p { margin: 0.9rem 0 0; max-width: 29rem; font-size: var(--fs-h); line-height: 1.5; color: var(--ink-2); }
-.tale-says li[data-tint] p { color: var(--ink); }
 .tale-says .tale-where { margin: 0 0 0.5rem; font-size: var(--fs-s); font-weight: 600; color: var(--ink); }
+.tale-stage[data-night] :is(.tale-says p, .tale-says .tale-where) { color: var(--on-night-2); }
+.tale-stage[data-night] .tale-bar .btn { background: var(--on-night); border-color: var(--on-night); color: var(--night); }
+.tale-stage[data-night] .tale-bar > div { background: var(--night-line); }
+.tale-stage[data-night] .tale-bar > div i { background: var(--on-night); }
 .tale-says .row { margin-top: 1.5rem; }
 .tale-says .tale-note { margin-top: 1rem; font-size: var(--fs-s); }
 .tale-skip { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
