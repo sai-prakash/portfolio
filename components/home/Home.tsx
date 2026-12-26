@@ -83,7 +83,7 @@ export default function Home({ look = 'calm' }: { look?: Look }) {
       <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>
       <section className="more-builds" aria-labelledby="selected">
         <h2 id="selected">More of my work</h2>
-        <ul>{cases.map((c) => (
+        <ul>{cases.filter((c) => look !== 'calm' || c.art === 'tyres').map((c) => (
           <li key={c.slug}><Link className="project" href={`/work/${c.slug}`}>
             <div className="project-art" aria-hidden="true">{c.art === 'tyres' ? <Sketch name={c.art} /> : <img className="etching" src={c.art==='linter'?'/plates/button.webp':'/plates/amendments.webp'} loading="lazy" alt="" />}</div>
             <h3>{c.title}</h3>

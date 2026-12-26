@@ -25,7 +25,7 @@ export default function About() {
       <div className="about-print"><div><h1>About me</h1>
       <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the EU, UK or Dubai.</p>
       <MyStory /></div>
-      <img className="etching" src="/plates/me.webp" alt="Sai Prakash" width="1280" height="1600" /></div>
+      <img className="etching" src="/plates/me-cut.webp" alt="An engraved portrait of Sai Prakash" width="1280" height="1600" /></div>
 
       <section className="said" aria-labelledby="said">
         <h2 id="said">What it’s like to work with me</h2>

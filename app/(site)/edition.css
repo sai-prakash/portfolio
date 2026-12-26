@@ -21,15 +21,10 @@
 }
 .edition{display:grid;grid-template-columns:46% 54%;grid-template-rows:auto auto auto;align-content:center;padding-block:1.4rem 3.8rem;align-items:center}
 .identity{align-self:end;z-index:1}
-.identity p,.edition .location{margin:0;font-size:var(--fs-l);letter-spacing:-.02em;line-height:1.35}
+.identity p,.edition .location p{margin:0;font-size:var(--fs-l);letter-spacing:-.02em;line-height:1.35}
 .edition .identity h1{font-size:var(--fs-cover);line-height:.99;letter-spacing:-.065em;font-weight:770;margin:1.45rem 0 0;text-wrap:initial}
 .identity h1 i{display:inline-block;border-radius:var(--r-control);background:var(--haldi);height:.2em;width:.2em;color:transparent;font-size:1em;vertical-align:baseline;line-height:0;overflow:hidden;margin-left:.05em}
 .kinetic{grid-area:1 / 2 / 4 / 3;position:relative;align-self:center;max-width:min(100%,max(510px,81svh));width:100%;justify-self:center}
-
-
-
-
-
 .chapters{max-width:90%;align-self:center;margin:2rem 0;border-bottom:1px solid var(--line)}
 .chapters a{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:baseline;position:relative;min-height:48px;padding:clamp(.65rem,1.2vw,1.15rem) 0 clamp(.65rem,1.2vw,1.15rem) 1.5rem;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .chapters strong{font-size:var(--fs-xl);line-height:1.1;font-weight:560;letter-spacing:-.04em}
@@ -49,14 +44,13 @@
   .identity{align-self:stretch}
   .edition{padding:1.1rem 0 2.4rem}
   .edition .identity h1{font-size:var(--fs-compact);margin-top:.55rem}
-  .edition .identity h1 br:nth-of-type(2){display:none}
   .identity h1 span{white-space:normal}
   .kinetic{max-width:min(100%,45svh,25rem);margin:.35rem auto}
   .chapters{width:100%;max-width:none;margin:0 0 1rem}
   .chapters a{grid-template-columns:2rem 1fr auto;padding-left:1.25rem}
   .identity p,.edition .location{font-size:var(--fs-s)}
   .site-header>.wrap{padding-block:.45rem}
-  .about-print .etching{max-height:12rem}
+  .about-print .etching{max-height:17rem}
 }
 @media(max-width:640px){
   .site-header .head-links{display:flex;gap:0;margin-right:.3rem}
@@ -80,6 +74,7 @@
 @media(max-width:640px){.site-header>.wrap .brand{font-size:var(--fs-h)}}
 
 /* The review slip keeps its ink and paper in both themes. */
+.edition .location .story-link{margin-top:.3rem}
 .engineer .edition{grid-template-columns:51% 49%;padding-block:clamp(2rem,5vw,5rem);border-bottom:1px solid var(--line)}
 .edition .identity h1{font-size:var(--fs-cover);line-height:1.02}
 .edition .kinetic{width:88%;max-width:34rem;container-type:inline-size}
@@ -100,17 +95,20 @@
 .proof-clauses{display:grid;align-content:center;gap:.65em;padding:4cqw 6cqw;font:400 var(--fs-clause)/1.27 Georgia,serif;border-top:1px solid color-mix(in srgb,var(--sheet-ink) 18%,transparent)}
 .proof-clauses>div{display:grid;grid-template-columns:auto 1fr;gap:.65em}
 .proof-clauses b{font-weight:400;font-size:.86em;padding-top:.13em}
-.proof-clauses mark{color:inherit;background:linear-gradient(var(--haldi),var(--haldi)) left center/0% 100% no-repeat;white-space:nowrap}
-.proof-clauses [data-active=true] mark{background-size:100% 100%}
-.proof-cover{position:relative;transform-origin:top;background:var(--stock);overflow:hidden}
-.proof-cover canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom}
-.proof:not([data-step=proposed]) .proof-cover{transform:rotateX(90deg);visibility:hidden;pointer-events:none}
+.proof-clauses{opacity:0}
+.proof-clauses mark{color:inherit;background:none;white-space:nowrap}
+[data-plain] .proof-clauses{opacity:1}
+[data-plain] .proof-clauses [data-active=true] mark{background:var(--haldi)}
+.proof-cover{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:multiply}
+.proof-cover canvas{position:absolute;inset:0;width:100%;height:100%}
 .proof-stub{border-top:1px dashed color-mix(in srgb,var(--sheet-ink) 48%,transparent);padding:4cqw 0;min-height:19cqw;flex-wrap:wrap;font-size:var(--fs-s)}
 .proof-stub [role=status]{flex:1 1 5rem;min-height:0;margin:0;font-size:inherit}
 .proof-stub button{cursor:pointer;color:var(--stock);border:1px solid var(--sheet-ink);border-radius:var(--r-control);background:var(--sheet-ink);padding:.7em 1em;min-height:44px;font-family:inherit;font-size:inherit;font-weight:600;line-height:1.25}
-.proof-stub button:is(:hover,:focus-visible){background:var(--haldi);color:var(--sheet-ink);outline:2px solid var(--sheet-ink);outline-offset:2px}
+.proof-stub button:focus-visible{outline:2px solid var(--sheet-ink);outline-offset:3px}
+@media(hover:hover){.proof-stub button:hover{background:var(--stock);color:var(--sheet-ink)}}
 .proof-stub button:active{transform:scale(.97)}
-.proof .proof-pdf{display:block;margin:0 6cqw 4cqw;color:inherit;font-size:var(--fs-s)}
+.proof .proof-pdf{display:inline-block;min-height:24px;color:inherit}
+.proof-stub{min-height:calc(8cqw + 3.2rem)}
 .edition .chapters a{padding-left:0}
 .edition .chapters a span{display:block}
 @media(max-width:820px){
@@ -119,9 +117,6 @@
  .edition .kinetic{width:94%;max-width:26rem;margin:1.8rem auto 2rem}
 }
 @media(prefers-reduced-motion:no-preference){
- .proof-cover{transition:transform .48s cubic-bezier(.22,.7,.19,1),visibility 0s}
- .proof:not([data-step=proposed]) .proof-cover{transition-delay:0s,.48s}
- .proof-clauses mark{transition:background-size .38s ease-in-out}
  .proof[data-step=corrected] .proof-amount strong{animation:resolveValue .32s ease-out}
 }
 
@@ -129,5 +124,17 @@
 .sample-frame:has(.proof){container-type:inline-size}
 @media(scripting:none){
  .proof-cover,.proof-stub{display:none}
+ .proof-clauses{opacity:1}
  .proof noscript{display:block;padding:1rem}
+}
+
+.about-print .etching{background:none;max-height:26rem}
+.proof-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Home: one more project, side by side, and a footer that lines up with the page. */
+:root:has(.edition) .site-footer>.wrap,:root:has(.edition) footer>.wrap{max-width:1480px;padding-inline:clamp(1.25rem,4vw,4.75rem)}
+@media(min-width:820px){
+ .more-builds li:only-child{grid-column:1/-1}
+ .more-builds li:only-child .project{display:grid;grid-template-columns:18rem 1fr;column-gap:2.5rem;align-content:center}
+ .more-builds li:only-child .project-art{grid-row:1/5;margin:0}
+ .more-builds li:only-child h3{align-self:end}
 }

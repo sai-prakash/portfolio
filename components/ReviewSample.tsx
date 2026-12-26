@@ -27,16 +27,15 @@ export default function ReviewSample(){
     <div className="proof-stage">
       <div className="proof-clauses" aria-hidden={!open}>
         {passages.map(p=><div key={p.id} data-active={p.id===value.paragraphId}>
-          <b>§ {p.clause}</b><span>{p.before}<mark>{p.days} days</mark>{p.after}</span>
+          <b>§ {p.clause}</b><span className="words">{p.before}<mark>{p.days} days</mark>{p.after}</span>
         </div>)}
       </div>
-      <div className="proof-cover" aria-hidden="true"><Etched/></div>
+      <div className="proof-cover" aria-hidden="true"><Etched stage={stage} /></div>
     </div>
     <div className="proof-stub">
-      <span role="status" aria-atomic="true">{message}</span>
+      <span role="status" aria-atomic="true">{record.decision ? <><span className="proof-said">{message} </span><a className="proof-pdf" href="/work/golden-datasets#reviewed">See it in the PDF</a></> : message}</span>
       <button type="button" className={'proof-'+action} onClick={()=>setStage(advance)}>{label}</button>
     </div>
-    {record.decision && <a className="proof-pdf" href="/work/golden-datasets#reviewed">Inspect your correction in the PDF</a>}
     <noscript>Clause 4.2 sets payment at 30 days. Clause 4.3 sets record retention at 60 days.</noscript>
   </section>;
 }
