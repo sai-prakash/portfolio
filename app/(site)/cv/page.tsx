@@ -23,7 +23,7 @@ export default function CV() {
       <header className="cv-head">
         <h1>Sai Prakash</h1>
         <p className="cv-role">Staff Design Engineer · Design systems and applied AI</p>
-        <p className="cv-contact">{site.location} · Open to relocation to Europe · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p className="cv-contact">{site.location} · Open to relocation to the EU, UK or Dubai · <a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="cv-contact"><a href={site.url}>{host}</a> · <a href={site.linkedin}>linkedin.com/in/prakashsai</a> · <a href={site.github}>github.com/sai-prakash</a></p>
         <p className="cv-profile">I build tools for checking AI answers and catching design errors before release. At JPMorgan Chase, 15+ GenAI projects use my golden dataset tool, and over 1,000 designers have used my design system plugin for Figma since launch.</p>
       </header>

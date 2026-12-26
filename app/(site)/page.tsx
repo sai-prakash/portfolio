@@ -31,7 +31,7 @@ export default function Home() {
       <section className="hero" aria-label="Who I am">
         <div>
           <h1>I design AI tools, and I write the code that runs them</h1>
-          <p>I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to Europe.</p>
+          <p>I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the EU, UK or Dubai.</p>
           <div className="actions"><a className="btn" href="#work">See my work</a><Link href="/hire#time">Suggest a call</Link></div>
         </div>
         <MyStory portrait />

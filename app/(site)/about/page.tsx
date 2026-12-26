@@ -23,7 +23,7 @@ export default function About() {
   return (
     <div className="wrap page-head page-end">
       <h1>I design it, build it, then find out if it works</h1>
-      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to Europe.</p>
+      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the EU, UK or Dubai.</p>
       <MyStory />
 
       <section className="said" aria-labelledby="said">

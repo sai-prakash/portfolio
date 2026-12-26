@@ -214,7 +214,7 @@ function ForWho({ who, ask, paste, close }: { who: Who; ask: (q: string) => void
   const back = <p><button type="button" className="ask-close" onClick={close}>Show the bars again</button></p>;
   if (who === 'recruiter') return (
     <div className="ask-for"><h2>The facts you need</h2>
-      <dl><div><dt>Looking for</dt><dd>Staff Design Engineer, in AI products or design systems</dd></div><div><dt>Experience</dt><dd>14 years at SAP and JPMorgan Chase, in design and engineering</dd></div><div><dt>Where</dt><dd>Bengaluru, open to moving to Europe</dd></div><div><dt>Start</dt><dd>About three months after an offer</dd></div><div><dt>Languages</dt><dd>English. German at beginner level, and learning</dd></div></dl>
+      <dl><div><dt>Looking for</dt><dd>Staff Design Engineer, in AI products or design systems</dd></div><div><dt>Experience</dt><dd>14 years at SAP and JPMorgan Chase, in design and engineering</dd></div><div><dt>Where</dt><dd>Bengaluru, open to moving to the EU, UK or Dubai</dd></div><div><dt>Start</dt><dd>About three months after an offer</dd></div><div><dt>Languages</dt><dd>English. German at beginner level, and learning</dd></div></dl>
       <div className="row"><a className="btn" href="/Sai-Prakash-CV.pdf" download>Download my CV</a><button type="button" className="btn ghost" onClick={paste}>Check your job description</button><a className="btn ghost" href={`mailto:${site.email}`}>Email me</a></div>{back}</div>
   );
   if (who === 'manager') return (

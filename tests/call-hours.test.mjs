@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { slots } from '../lib/times.ts';
 
 const hour = d => d.getUTCHours() + d.getUTCMinutes() / 60;
-for (const zone of ['Europe/London', 'Europe/Berlin', 'Asia/Kolkata', 'Asia/Kathmandu', 'America/Los_Angeles']) {
+for (const zone of ['Europe/London', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Kathmandu', 'America/Los_Angeles']) {
   test('Every suggested call fits both working days in ' + zone, () => {
     const format = new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeZoneName: 'longOffset' });
     function offset(at) {
