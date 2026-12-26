@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import Story, { type Say } from '@/components/story/Story';
 import { site } from '@/lib/site';
+import { getWork } from '@/lib/content';
 import journey from '@/content/journey.json';
 import { QUOTES } from '@/lib/quotes';
 import '@/components/case/case.css';
@@ -38,10 +39,14 @@ const path = [
   { when: 'Aug 2012 to 2014', what: 'Front-end Developer, Scholar @ SAP', note: 'Learned to build for the web while studying for a master’s degree at BITS Pilani.' },
 ];
 
+// My face is drawn with these, in this order: the story first, then what I say about my work.
+const stop = (t: string) => /[.?!]$/.test(t) ? t : `${t}.`;
+const words = [...says.flatMap((s) => [s.title, s.text]), ...getWork().flatMap((w) => [w.headline ?? w.title, w.description]), ...path.map((p) => p.note)].map(stop).join(' ').replace(/\s+/g, ' ');
+
 export default function About() {
   return (
     <div>
-    <Story says={says} intro={<>
+    <Story says={says} words={`${words} `} intro={<>
       <h1>I design it, build it, then find out if it works</h1>
       <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the UK or Germany.</p>
     </>} end={<>

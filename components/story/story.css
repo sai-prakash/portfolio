@@ -13,6 +13,7 @@
 .tale-says li[data-tint] p { color: var(--ink); }
 .tale-says .tale-where { margin: 0 0 0.5rem; font-size: var(--fs-s); font-weight: 600; color: var(--ink); }
 .tale-says .row { margin-top: 1.5rem; }
+.tale-says .tale-note { margin-top: 1rem; font-size: var(--fs-s); }
 .tale-skip { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 .tale-bar { position: absolute; left: 0; right: 0; bottom: 1.2rem; display: flex; align-items: center; gap: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.28s, visibility 0.28s; }
 .tale-bar[data-on] { opacity: 1; visibility: visible; }
