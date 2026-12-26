@@ -1,49 +1,42 @@
 'use client';
-
-import { useState } from 'react';
-import TrackLink from './TrackLink';
-import { site } from '@/lib/site';
-import { useWork } from './work/ShowWork';
-import { advance, decisionRecord, passages, type ReviewStage } from '@/lib/review-example';
+import {useState} from 'react';
+import {useWork} from './work/ShowWork';
+import {advance,decisionRecord,passages,type ReviewStage} from '@/lib/review-example';
+import Etched from './home/Etched';
 
 const steps = {
-  proposed: ['Check the source', 'Does the cited clause actually say when payment is due?'],
-  checking: ['Use clause 4.2', 'Clause 4.3 is about keeping records. Clause 4.2 sets the payment term.'],
-  corrected: ['Reset example', 'Corrected to 30 days. The original suggestion stays in the review record.'],
+  proposed: ['open','Check the source','AI suggestion'],
+  checking: ['correct','Use clause 4.2','Clause 4.3 is about records.'],
+  corrected: ['reset','Reset example','Corrected to 30 days.'],
 };
 
-export default function ReviewSample() {
-  const [stage, setStage] = useState<ReviewStage>('proposed');
-  const record = decisionRecord(stage);
-  const value = record.decision ?? record.proposal;
-  const citation = passages.find(p => p.id === value.paragraphId);
-  const [action, message] = steps[stage];
-  useWork(stage === 'corrected' ? ["action: 'correct'", 'proposal,'] : stage === 'checking' ? ['proposal,', ': null'] : ['proposal,'], record);
-  return (
-    <section className="sample" data-step={stage} aria-label="Review a payment term in a fictional agreement">
-      <div className="sample-top">
-        <span>Payment due</span><span>{record.decision ? 'Corrected' : 'AI suggestion'}</span>
+export default function ReviewSample(){
+  const [stage,setStage]=useState<ReviewStage>('proposed');
+  const record=decisionRecord(stage);
+  const value=record.decision??record.proposal;
+  const [action,label,message]=steps[stage];
+  const open=stage!=='proposed';
+  useWork(stage==='corrected'?["action: 'correct'",'proposal,']:open?['proposal,',': null']:['proposal,'],record);
+  return <section className="proof sample" data-step={stage} aria-label="Review a payment term in a fictional agreement" onClick={e=>{if(!open && !(e.target as Element).closest('button'))setStage('checking');}}>
+    <div className="imprint"><span>Supply agreement</span><span>Sample · 04</span></div>
+    <div className="proof-amount">
+      <span>Payment due in</span>
+      <strong key={value.days}>{value.days} <i>days</i></strong>
+      {record.decision && <del>60 days</del>}
+    </div>
+    <div className="proof-stage">
+      <div className="proof-clauses" aria-hidden={!open}>
+        {passages.map(p=><div key={p.id} data-active={p.id===value.paragraphId}>
+          <b>§ {p.clause}</b><span>{p.before}<mark>{p.days} days</mark>{p.after}</span>
+        </div>)}
       </div>
-      <div className="sample-value">
-        <strong key={stage}>{value.days} days</strong>
-        {record.decision && <del>60 days</del>}
-        <span>§ {citation?.clause}</span>
-      </div>
-      <div className="sample-page">
-        <div>Supply agreement <span>Page 4</span></div>
-        {passages.map(p => (
-          <p key={p.id}><b>{p.clause}</b><span>{p.before}<mark>{p.days} days</mark>{p.after}</span></p>
-        ))}
-      </div>
-      <p role="status" aria-atomic="true">{message}</p>
-      <div className="actions">
-        <button type="button" className={record.decision ? 'btn ghost' : 'btn'} onClick={() => setStage(advance)}>{action}</button>
-        {record.decision && <a href="/work/golden-datasets#reviewed">Inspect your correction in the PDF</a>}
-        {record.decision && (
-          <TrackLink href={`mailto:${site.email}?subject=Talking%20about%20golden%20datasets`} event="cta_email" data={{ where: 'review-complete' }}>Email Sai about this work</TrackLink>
-        )}
-      </div>
-      <noscript>Clause 4.2 sets payment at 30 days. The 60 days in clause 4.3 refer to record retention.</noscript>
-    </section>
-  );
+      <div className="proof-cover" aria-hidden="true"><Etched/></div>
+    </div>
+    <div className="proof-stub">
+      <span role="status" aria-atomic="true">{message}</span>
+      <button type="button" className={'proof-'+action} onClick={()=>setStage(advance)}>{label}</button>
+    </div>
+    {record.decision && <a className="proof-pdf" href="/work/golden-datasets#reviewed">Inspect your correction in the PDF</a>}
+    <noscript>Clause 4.2 sets payment at 30 days. Clause 4.3 sets record retention at 60 days.</noscript>
+  </section>;
 }

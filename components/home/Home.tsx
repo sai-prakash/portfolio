@@ -61,7 +61,7 @@ export default function Home({ look = 'calm' }: { look?: Look }) {
           <OpenMe words={spoken()} code={source()} />
         </section>
       )}
-      <section className="eng-feature" id="work" aria-labelledby="feature-name">
+      {look !== "calm" && <section className="eng-feature" id="work" aria-labelledby="feature-name">
         <div className="eng-feature-top">
           <div>
             <p className="kicker" id="feature-name">Golden datasets for AI, at JPMorgan Chase</p>
@@ -79,6 +79,7 @@ export default function Home({ look = 'calm' }: { look?: Look }) {
           </div>
         </div>
       </section>
+      }
       <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>
       <section className="more-builds" aria-labelledby="selected">
         <h2 id="selected">More of my work</h2>

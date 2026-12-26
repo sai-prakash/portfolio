@@ -22,6 +22,7 @@ export const colors = [
 
 // Surfaces that keep their character in both themes: the night panels, and paper documents inside demos.
 export const fixed = [
+  { name: 'stock', light: '#FFFAF0', dark: '#FFFAF0', use: 'Engraved paper' },
   { name: 'night', light: '#17191E', dark: '#23262D', use: 'Panels that stay dark' },
   { name: 'on-night', light: '#FFFFFF', dark: '#FFFFFF', use: 'Text on night' },
   { name: 'on-night-2', light: '#C9CDD4', dark: '#C9CDD4', use: 'Secondary text on night' },
@@ -40,6 +41,8 @@ export const fixed = [
 ] as const;
 
 export const type = [
+  { name: 'figure', value: '17cqw', font: 'Georgia', use: 'Printed amount' },
+  { name: 'clause', value: 'clamp(.95rem, 4.15cqw, 1.4rem)', font: 'Georgia', use: 'Agreement text' },
   { name: 'compact', value: 'clamp(1.9rem, 9.4vw, 4.25rem)', font: 'Hanken Grotesk 770', use: 'Kinetic cover' },
   { name: 'cover', value: 'clamp(2rem, 5.36vw, 5.02rem)', font: 'Hanken Grotesk 770', use: 'Kinetic cover' },
   { name: 'hero', value: 'clamp(2.6rem, 7vw, 5.5rem)', font: 'Hanken Grotesk 500', use: 'Home, once' },

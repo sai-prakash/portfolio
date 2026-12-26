@@ -41,6 +41,9 @@
   --f-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
 
   --fs-cover: clamp(2rem, 5.36vw, 5.02rem);
+  --stock: #FFFAF0;
+  --fs-figure: 17cqw;
+  --fs-clause: clamp(.95rem, 4.15cqw, 1.4rem);
   --fs-compact: clamp(1.9rem, 9.4vw, 4.25rem);
   --fs-hero: clamp(2.6rem, 7vw, 5.5rem);
   --fs-3xl: clamp(2.25rem, 5vw, 4rem);
