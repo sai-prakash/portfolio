@@ -8,6 +8,7 @@ export const shareCards: Record<string, string> = {
   writing: 'Notes on AI, interface design and evaluation',
   about: 'From front-end development to design engineering',
   accessibility: 'Keyboard, motion and reading preferences',
+  privacy: 'What this site counts, and what it asks first',
   playground: 'Can a broken interface pass every check?',
   system: 'The design system behind this site',
 };
