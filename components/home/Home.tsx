@@ -15,6 +15,7 @@ import OpenMe from '@/components/open/OpenMe';
 import XRay from '@/components/open/XRay';
 import { spoken } from '@/lib/story';
 import { source } from '@/lib/source';
+import Paper, { type Row } from '@/components/paper/Paper';
 import Slats, { type Side } from '@/components/slats/Slats';
 
 const passages = index as Passage[];
@@ -47,11 +48,17 @@ const sides: Side[] = [
     body: <><p>One loan, two amendments. I led the design of an assistant that shows which one counts. 218 minutes became 37.</p><div className="actions"><Link className="btn" href="/work/liquidity-co-pilot">See how it answers</Link></div></> },
 ];
 
-export type Look = 'calm' | 'open' | 'xray' | 'slats';
+const rows: Row[] = [
+  { href: '/work/golden-datasets', name: 'Document review', result: '90 minutes to 20 for each document', art: '/paper/agreement', alt: 'A page from a made-up agreement. A marker pen has marked the words 30 days in yellow.' },
+  { href: '/work/design-system-checks', name: 'Design system checks', result: 'Figma plugin: 1,000+ designers', art: '/paper/button', alt: 'A phone with a made-up payment screen. A yellow note says the button is 38 pixels tall and the rule says 44.' },
+  { href: '/work/liquidity-co-pilot', name: 'Loan review', result: '218 minutes to 37 for one loan facility', art: '/paper/amendments', alt: 'A made-up agreement and two amendments. The first amendment has a yellow line that says 10 business days.' },
+];
+
+export type Look = 'calm' | 'open' | 'xray' | 'slats' | 'paper';
 export default function Home({ look = 'calm' }: { look?: Look }) {
   return (
     <div className="wrap engineer">
-      {look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
+      {look === 'paper' ? <Paper rows={rows} foot={<><p>Bengaluru. Open to moving to the EU, UK or Dubai.</p><MyStory as="link" /></>}><p className="paper-role">Staff Design Engineer at JPMorgan Chase</p><h1>I design and<br />build AI tools<br />people can check<i aria-hidden="true" /></h1></Paper> : look === 'slats' ? <Slats title={<h1>I design AI tools, and I write the code that runs them</h1>} sides={sides} /> : look === 'xray' ? <XRay words={spoken()} code={source()} says={<Says />}><MyStory as="link" /></XRay> : (
         <section className="hero" aria-label="Who I am">
           <div>
             <Says />
