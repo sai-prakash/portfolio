@@ -17,11 +17,19 @@ const artURL = (n: number) => '/plates/' + plates[n] + '.webp';
 export default function Edition() {
   const surface = useRef<HTMLButtonElement>(null);
   const [side, setSide] = useState(0);
-  const [active, setActive] = useState(0);
+  const active = Math.max(0, side - 1);
   const [ready, setReady] = useState(false);
   const request = useRef(0);
   const drag = useRef<{ x:number; y:number } | null>(null);
   const skip = useRef(false);
+
+  const timer = useRef<number | undefined>(undefined);
+  function settle(delay: number) {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      surface.current?.removeAttribute('data-moving');
+    }, delay);
+  }
 
   useEffect(() => {
     const face = surface.current!;
@@ -43,6 +51,8 @@ export default function Edition() {
     }
     function point(e: PointerEvent) {
       if(motion.matches) return;
+      face.setAttribute('data-moving','');
+      settle(800);
       const r = face.getBoundingClientRect();
       x = (e.clientX-r.left)/r.width*count;
       y = (e.clientY-r.top)/r.height*count - (e.pointerType === 'touch' ? 1 : 0);
@@ -55,7 +65,7 @@ export default function Edition() {
     face.addEventListener('pointerup',clear);
     face.addEventListener('pointercancel',clear);
     return () => {
-      stopped = true; request.current++; cancelAnimationFrame(frame);
+      stopped = true; window.clearTimeout(timer.current); request.current++; cancelAnimationFrame(frame);
       face.removeEventListener('pointerdown',point);
       face.removeEventListener('pointermove',point);
       face.removeEventListener('pointerleave',clear);
@@ -72,10 +82,12 @@ export default function Edition() {
     if (ticket !== request.current || !surface.current) return;
     const face = surface.current;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const onlyStatic = still || next===side || !ready || !face.animate;
+    if(!onlyStatic) face.setAttribute('data-moving','');
     face.querySelectorAll<HTMLElement>('.leaf').forEach((tile, i) => {
       const { x,y } = cells[i];
       tile.getAnimations().forEach(a => a.cancel());
-      if (still || next===side) return;
+      if (onlyStatic) return;
       const delay = (9-y)*18 + x*9;
       const back = tile.lastElementChild as HTMLElement;
       back.style.backgroundImage = 'url('+artURL(next)+')';
@@ -91,9 +103,9 @@ export default function Edition() {
         animation.cancel();
       };
     });
-    if(still || next===side) face.querySelectorAll<HTMLElement>('.leaf > i:first-child').forEach(t=>t.style.backgroundImage='url('+artURL(next)+')');
+    if(onlyStatic) face.querySelectorAll<HTMLElement>('.leaf > i:first-child').forEach(t=>t.style.backgroundImage='url('+artURL(next)+')');
     setSide(next);
-    if(next) setActive(next-1);
+    settle(onlyStatic ? 0 : 675);
   }
   return <section className="edition" aria-label="Selected projects">
     <div className="identity">
@@ -101,7 +113,7 @@ export default function Edition() {
       <h1>I design and <br/>build AI tools<br/><span>people can check</span><i aria-hidden="true">.</i></h1>
     </div>
     <div className="kinetic">
-      <button type="button" className="sculpture" ref={surface}
+      <button type="button" className="sculpture" disabled={!ready} ref={surface}
         aria-label={'Turn artwork. Showing ' + (side ? projects[side-1].title : 'Sai’s portrait') + '. Next: ' + (projects[side]?.title ?? 'Portrait')}
         onPointerDown={e=>{ skip.current=false; drag.current={x:e.clientX,y:e.clientY}; }}
         onPointerCancel={()=>{drag.current=null;}}
@@ -114,7 +126,7 @@ export default function Edition() {
           }
         }}
         onClick={e=>{if(!skip.current||!e.detail)void turn((side+1)%4);skip.current=false;}}>
-        <img src={artURL(0)} width="1254" height="1254" alt="" fetchPriority="high" style={{visibility:ready?'hidden':'visible'}} />
+        <img src={artURL(side)} width="1254" height="1254" alt="" fetchPriority="high" />
         {ready && <span className="relief" aria-hidden="true">{cells.map(({x,y},i)=>{
           const backgroundPosition = x*100/(count-1)+'% '+y*100/(count-1)+'%';
           return <span key={i} className="leaf"><i style={{backgroundPosition}}/><i style={{backgroundPosition}}/></span>;

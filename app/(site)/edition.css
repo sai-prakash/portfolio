@@ -1,9 +1,9 @@
 /* Paper is reserved for illustration and evidence. Text stays selectable. */
 @media screen {
   :root { --print-blend:multiply; --print-filter:none; }
-  :root[data-theme=dark] {--print-blend:screen;--print-filter:invert(1) hue-rotate(180deg);}
+  :root[data-theme=dark] {--print-blend:normal;--print-filter:sepia(.16) brightness(.94);}
   .site-header>.wrap {padding-block:.85rem;border-bottom:1px solid var(--line)}
-  .site-header .brand {font-size:var(--fs-xl);letter-spacing:-.055em;font-weight:800}
+  
   .site-header .brand small{display:none}
   .site-header>.wrap,.wrap.engineer{max-width:1480px;padding-inline:clamp(1.25rem,4vw,4.75rem)}
   .quote blockquote{font-family:Georgia,serif;letter-spacing:-.025em}
@@ -17,16 +17,16 @@
   .case-byline:before,.kicker:before{content:'';display:inline-block;width:.55rem;height:.55rem;border-radius:var(--r-control);margin-right:.55rem;background:var(--haldi)}
 }
 @media screen and (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){--print-blend:screen;--print-filter:invert(1) hue-rotate(180deg)}
+  :root:not([data-theme=light]){--print-blend:normal;--print-filter:sepia(.16) brightness(.94)}
 }
 .edition{display:grid;grid-template-columns:46% 54%;grid-template-rows:auto auto auto;align-content:center;padding-block:1.4rem 3.8rem;align-items:center}
-.identity{align-self:end;z-index:1;pointer-events:none}
+.identity{align-self:end;z-index:1}
 .identity p,.edition .location{margin:0;font-size:var(--fs-l);letter-spacing:-.02em;line-height:1.35}
 .edition .identity h1{font-size:var(--fs-cover);line-height:.99;letter-spacing:-.065em;font-weight:770;margin:1.45rem 0 0;text-wrap:initial}
 .identity h1 i{display:inline-block;border-radius:var(--r-control);background:var(--haldi);height:.2em;width:.2em;color:transparent;font-size:1em;vertical-align:baseline;line-height:0;overflow:hidden;margin-left:.05em}
 .kinetic{grid-area:1 / 2 / 4 / 3;position:relative;align-self:center;max-width:min(100%,max(510px,81svh));width:100%;justify-self:center}
 .sculpture{padding:0;border:0;display:block;width:100%;position:relative;background:none;cursor:pointer;touch-action:pan-y pinch-zoom;user-select:none;mix-blend-mode:var(--print-blend);filter:var(--print-filter);-webkit-tap-highlight-color:transparent}
-.sculpture>img{display:block;width:100%;height:auto;aspect-ratio:1}
+.sculpture>img{display:block;object-fit:fill;width:100%;height:auto;aspect-ratio:1}
 .relief{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr)}
 .leaf{position:relative;transform-style:preserve-3d;transition:transform .32s ease-out}
 .leaf>i{position:absolute;inset:0 -.35px -.35px 0;backface-visibility:hidden;background:var(--sheet) url(/plates/kinetic.webp) no-repeat;background-size:1000% 1000%}
@@ -39,7 +39,7 @@
 .chapters a{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:baseline;position:relative;min-height:48px;padding:clamp(.65rem,1.2vw,1.15rem) 0 clamp(.65rem,1.2vw,1.15rem) 1.5rem;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .chapters strong{font-size:var(--fs-xl);line-height:1.1;font-weight:560;letter-spacing:-.04em}
 .chapters span{display:block;font-size:var(--fs-m);font-weight:420;letter-spacing:-.015em;margin-top:.2rem;color:var(--ink-2)}
-.chapters b{font-weight:400;font-size:var(--fs-h);line-height:1}
+
 .chapters small{font-size:var(--fs-m);font-variant-numeric:tabular-nums}
 .chapters [data-current] strong{font-weight:750}
 .chapters a:not(:first-child) span{display:none}
@@ -82,3 +82,8 @@
 }
 @media(max-width:640px){.site-header .wrap a.brand{font-size:var(--fs-h)}}
 @media (prefers-reduced-motion:no-preference){.chapters svg{transition:transform .2s}.chapters a:hover svg{transform:translate(2px,-2px)}}
+/* Let the browser sample the entire engraving at rest, avoiding tile seams. */
+.sculpture:not([data-moving]) .relief{visibility:hidden}
+.sculpture[data-moving]>img{visibility:hidden}
+.etching{background-color:var(--sheet)}
+@media(max-width:640px){.site-header>.wrap .brand{font-size:var(--fs-h)}}
