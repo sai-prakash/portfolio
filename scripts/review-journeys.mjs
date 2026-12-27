@@ -26,7 +26,7 @@ try {
     await page.waitForTimeout(400);
     assert.equal(await page.locator('.dot').evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
     // The visitor breaks the real page. It is measured, and it puts itself right.
-    const slip = page.locator('.brk-slip'), seen = i => slip.locator('output').nth(i).innerText();
+    const slip = page.locator('.brk-slip'), seen = i => slip.locator(`[data-part=${['fade', 'shrink', 'tilt'][i]}] output`).innerText();
     const whole = [await seen(0), await seen(1), await seen(2)];
     for (const [i, part, bad] of [[0, 'Fade the headline', /^1\.\d to 1$/], [1, 'Shrink the button', /^2\d px$/], [2, 'Tilt the page', /^5\.0°$/]]) {
       await slip.getByRole('slider', { name: part }).press('Enter');

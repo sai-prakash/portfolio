@@ -10,6 +10,8 @@ const PARTS = [
   { key: 'shrink', name: 'Shrink the button', rule: 'at least 44 px', bad: (n: number) => n < 44, show: (n: number) => `${Math.round(n)} px`, says: (n: number) => `At ${Math.round(n)} pixels, the button is hard to tap.` },
   { key: 'tilt', name: 'Tilt the page', rule: 'exactly 0°', bad: (n: number) => n >= 0.5, show: (n: number) => n < 0.05 ? '0°' : `${n.toFixed(1)}°`, says: (n: number) => `The page hangs ${n.toFixed(1)} degrees crooked.` },
 ] as const;
+/* The tilt comes first: it is the one people remember. */
+const ORDER = [2, 0, 1];
 type Mood = 'rest' | 'self' | 'broken' | 'fixed' | 'done';
 const TITLE: Record<Mood, string> = { rest: 'Go on, break this page.', self: 'Something broke.', broken: 'You broke it.', fixed: 'It fixed itself.', done: 'Still standing.' };
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2, clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -20,7 +22,7 @@ export default function Break({ children, story, rows }: { children: ReactNode; 
   const [mood, setMood] = useState<Mood>('rest'), [why, setWhy] = useState(''), [said, setSaid] = useState('');
 
   useEffect(() => {
-    const head = root.current!.querySelector('h1')!, btn = button.current!, page = document.getElementById('main')!, rowsOf = [...slip.current!.querySelectorAll<HTMLElement>('.brk-row')], still = matchMedia('(prefers-reduced-motion: reduce)');
+    const head = root.current!.querySelector('h1')!, btn = button.current!, page = document.getElementById('main')!, rowsOf = PARTS.map((p) => slip.current!.querySelector<HTMLElement>(`[data-part=${p.key}]`)!), still = matchMedia('(prefers-reduced-motion: reduce)');
     const at = [0, 0, 0], held = [false, false, false], broke = [false, false, false], tried = new Set<number>(), moves: ({ from: number; to: number; start: number; time: number; then?: () => void } | null)[] = [null, null, null], timers: number[] = [0, 0, 0]; let frame = 0, demo = 0, touched = false, alive = true, after = 0;
     const apply = () => {
       head.style.color = at[0] ? `color-mix(in srgb, var(--ink) ${(1 - at[0] * 0.94) * 100}%, var(--paper))` : '';
@@ -45,7 +47,7 @@ export default function Break({ children, story, rows }: { children: ReactNode; 
     api.current = { at: (i) => at[i], hold, free, set: (i, v) => { at[i] = clamp(v); wake(); }, full: (i) => { held[i] = true; go(i, 1, 620, () => free(i, 1100)); } };
     /* It breaks one thing by itself, once, so nobody has to guess what this is. */
     let seen = false; try { seen = !!sessionStorage.getItem('page-broken'); } catch { /* private window */ }
-    if (!seen && !still.matches) demo = window.setTimeout(() => { if (touched || document.hidden || scrollY > 60) return; setMood('self'); go(1, 1, 700, () => { demo = window.setTimeout(() => { if (!touched) mend(1); }, 1300); }); }, 1500);
+    if (!seen && !still.matches) demo = window.setTimeout(() => { if (touched || document.hidden || scrollY > 60) return; setMood('self'); go(2, 1, 900, () => { demo = window.setTimeout(() => { if (!touched) mend(2); }, 1100); }); }, 1400);
     apply(); show(); const theme = () => { apply(); show(); }; addEventListener('theme-change', theme); void document.fonts?.ready.then(theme);
     return () => { alive = false; cancelAnimationFrame(frame); clearTimeout(demo); clearTimeout(after); timers.forEach(clearTimeout); removeEventListener('theme-change', theme); page.style.transform = page.style.transformOrigin = ''; document.documentElement.removeAttribute('data-tilt'); };
   }, []);
@@ -67,8 +69,8 @@ export default function Break({ children, story, rows }: { children: ReactNode; 
         <div className="proof brk-slip" ref={slip} data-mood={mood}>
           <div className="imprint"><span>Page check</span><span>Live</span></div>
           <div className="brk-say"><h2 key={mood}>{TITLE[mood]}</h2></div>
-          <div className="brk-rows">{PARTS.map((p, i) => (
-            <div className="brk-row" key={p.key} onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <div className="brk-rows">{ORDER.map((i) => [PARTS[i], i] as const).map(([p, i]) => (
+            <div className="brk-row" data-part={p.key} key={p.key} onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
               <span className="brk-name">{p.name}</span><output>&nbsp;</output>
               <span className="brk-line"><input type="range" min="0" max="100" defaultValue="0" aria-label={p.name} onKeyDown={key(i)} onChange={() => {}} /><i aria-hidden="true" /></span>
             </div>))}</div>
