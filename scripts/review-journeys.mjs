@@ -22,7 +22,30 @@ try {
     const press = name => page.getByRole('button', { name, exact: true }).press('Enter');
 
     await visit('/');
-    const sample = page.locator('.sample');
+    // The dot keeps quiet on the first screen of a long page.
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('.dot').evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
+    // The visitor breaks the real page. It is measured, and it puts itself right.
+    const slip = page.locator('.brk-slip'), seen = i => slip.locator('output').nth(i).innerText();
+    const whole = [await seen(0), await seen(1), await seen(2)];
+    for (const [i, part, bad] of [[0, 'Fade the headline', /^1\.\d to 1$/], [1, 'Shrink the button', /^2\d px$/], [2, 'Tilt the page', /^5\.0°$/]]) {
+      await slip.getByRole('slider', { name: part }).press('Enter');
+      await slip.getByText('You broke it.').waitFor();
+      assert.match(await seen(i), bad);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), part + ' overflows');
+      await slip.getByText(i === 2 ? 'Still standing.' : 'It fixed itself.').waitFor();
+      assert.equal(await seen(i), whole[i], part + ' is put right');
+    }
+    assert.equal(await page.locator('#main').evaluate(el => getComputedStyle(el).transform), 'none');
+    // Then it checks me against a job, and the email carries the lines.
+    await press('Try a made-up job');
+    const mail = page.getByRole('link', { name: 'Email me these lines' });
+    assert.match(decodeURIComponent(await mail.getAttribute('href')), /related work for:[\s\S]*React[\s\S]*ask you about:[\s\S]*Swift[\s\S]*German/);
+    assert.equal(await page.locator('.jc-sheet li[data-how=none]').count(), 2);
+    await press('Check another ad');
+    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
+
+    await visit('/ask');
     // Every sentence is a bar. Typing lights some up, and a question answers in the site's own words.
     const home = page.locator('.ask');
     await home.getByRole('textbox', { name: 'Ask about my work' }).fill('design system');
@@ -82,12 +105,8 @@ try {
     await page.keyboard.press('Escape');
     await line.waitFor({ state: 'detached' });
     if (!phone) { await press('Draw one more'); await press('Back to a page'); }
-    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
     // The dot says in words what it does, shows what it noticed, and forgets on request.
     const dot = page.locator('.dot');
-    // It keeps quiet on the first screen, where only the portrait's dot asks for attention.
-    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
-    assert.equal(await dot.evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
     await page.evaluate(() => scrollTo(0, innerHeight));
     await page.getByRole('button', { name: /Your visit|Need a hand|Shall we talk/ }).press('Enter');
     const said = page.getByRole('dialog', { name: 'This dot is you' });
@@ -96,11 +115,6 @@ try {
     assert.doesNotMatch(await said.innerText(), /recruiter/);
     await page.keyboard.press('Escape');
     assert.ok(await dot.evaluate(el => el === document.activeElement), 'Focus returns to the dot');
-    await press('Check the source');
-    assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
-    await press('Use clause 4.2');
-    assert.match(await sample.getByRole('status').innerText(), /Corrected to 30 days/);
-    await press('Reset example');
     // A stray key press must not change the page.
     await page.keyboard.press('a');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');

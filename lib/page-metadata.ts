@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { site } from './site';
 
 export const shareCards: Record<string, string> = {
+  ask: 'Ask my work anything',
   hire: 'Design systems and applied AI',
   cv: 'Staff Design Engineer · One-page CV',
   work: 'Selected design engineering work',

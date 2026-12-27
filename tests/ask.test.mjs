@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { makeAnswerer, makeChecker, jobLines, SAMPLE_JOB, TOPICS } from '../lib/ask/evidence.ts';
+import { jobEmail } from '../lib/ask/email.ts';
 import { PLACES, pageOf, placeOf } from '../lib/ask/places.ts';
 import { STARTS } from '../lib/ask/starts.ts';
 import { arrange } from '../lib/ask/field.ts';
@@ -46,6 +47,27 @@ test('the job check never claims what the site can’t show', () => {
   for (const [want, lines] of Object.entries(how)) for (const l of lines) assert.equal(check(l).how, want, l);
   assert.match(check('Experience with React, TypeScript and AWS.').note, /Nothing here about AWS/);
   assert.match(check('Experience with React and TypeScript.').evidence.quote, /code/);
+});
+test('each kind of requirement gets the right proof', () => {
+  const says = (line, re) => assert.match(check(line).evidence?.quote ?? 'nothing', re, line);
+  says('Prototype Figma plugins and agent workflows', /Figma plugin/);
+  says('AI-assisted audits and linting for token misuse', /compliance check/);
+  says('Build and maintain MCP integrations', /MCP/);
+  says('Micro-frontends and motion work is preferred', /micro-frontends/);
+  says('Raise AI proficiency through workshops', /workshops/);
+  says('Grow a design system used by many teams', /design system/);
+  says('Work closely with product managers and engineers', /link between/);
+  for (const l of ['Experience with right-to-left Arabic products', 'Experience with Vue, Kafka or Tailwind', 'Knowledge of accounting', 'Embed yourself in the community']) assert.equal(check(l).how, 'none', l);
+});
+test('a long ad does not get one sentence again and again', () => {
+  const used = new Map(), lines = ['Build AI products', 'Write production code', 'Strong React skills', 'Ship features end to end', 'Use AI coding tools'];
+  const quotes = lines.map((l) => check(l, used).evidence.quote);
+  assert.ok(new Set(quotes).size >= 4, quotes.join(' | '));
+});
+test('perks are not requirements', () => { assert.deepEqual(jobLines('Private health insurance\n30 days of holiday\nReact skills'), ['React skills']); });
+test('the email holds the lines and stays short', () => {
+  const lines = Array(30).fill({ need: 'x'.repeat(200) + ' y', how: 'found' }).concat({ need: 'Fluent German', how: 'none' }), href = jobEmail('a@b.c', lines);
+  assert.ok(href.length < 1900, String(href.length)); assert.match(decodeURIComponent(href), /and 25 more[\s\S]*Fluent German/);
 });
 test('reading a job keeps its numbers and every line', () => {
   assert.deepEqual(jobLines('5+ years of React\n1. Ship things well\n- React\n2) Mentor people\n3 days on site'), ['5+ years of React', 'Ship things well', 'React', 'Mentor people', '3 days on site']);
