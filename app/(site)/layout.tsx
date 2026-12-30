@@ -8,6 +8,7 @@ import './interactions.css';
 import './home.css';
 import '@/components/calm.css';
 import "./portfolio.css";
+import FirstPaint from '@/components/FirstPaint';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <FirstPaint />
         <a className="skip" href="#main">Skip to content</a>
         <Ground />
         <Header />

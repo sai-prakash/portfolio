@@ -10,7 +10,14 @@ export default function PickTime() {
   const [days, setDays] = useState<number[] | null>(null);
   const [zone, setZone] = useState('');
   useEffect(() => { setDays(starts()); setZone(here()); }, []);
-  if (!days) return <p className="muted pick-wait">You can also email me a time and your time zone.</p>;
+  // The empty places have the same size as the times, so nothing moves when they arrive
+  if (!days) return (
+    <div className="pick-time">
+      <p className="small muted">30 minutes · Your time zone</p>
+      <p>You can also email me a time.</p>
+      <ul aria-hidden="true" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 11rem), 1fr))' }}>{[0, 1, 2].map((n) => <li key={n} style={{ display: 'block' }}><a>&nbsp;</a></li>)}</ul>
+    </div>
+  );
   if (!days.length) return <p>I couldn’t find a shared time in our working days. <a href={`mailto:${site.email}?subject=${encodeURIComponent('A call with Sai')}`}>Email me a time</a>.</p>;
   return (
     <div className="pick-time">

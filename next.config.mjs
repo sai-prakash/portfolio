@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The styles travel inside the page, so the first words don't wait for a second trip
+  experimental: { inlineCss: true },
   // Content is read from /content at build time; Keystatic edits those files.
   outputFileTracingIncludes: { '/**': ['./content/**/*'] },
   // Three short pages became one. Old links keep working.

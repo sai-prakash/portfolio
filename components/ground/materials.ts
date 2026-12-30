@@ -48,6 +48,7 @@ export const isDark = () => { const t = document.documentElement.dataset.theme; 
 /** Colours the page to match. Stone is what the stylesheet already says, so it needs nothing. */
 export function dress() {
   const s = document.documentElement.style, l = laid(), plain = l.a === 'stone' && !l.b, c = colours(mix(l), isDark());
+  plain ? s.removeProperty('--tile') : s.setProperty('--tile', 'none');
   for (const [k, v] of Object.entries(c)) plain ? s.removeProperty(`--${k}`) : s.setProperty(`--${k}`, v);
 }
 /** Lays a new surface. It spreads from the point it was asked for. */

@@ -32,4 +32,4 @@ export default function ThemeToggle() {
 }
 
 // Runs before paint. The floor is dark stone unless someone has chosen the light. Without JavaScript, their system decides.
-export const themeScript = `var d=document.documentElement;d.dataset.theme='dark';try{if(localStorage.getItem('theme')==='light')d.dataset.theme='light';}catch(e){}`;
+export const themeScript = `var d=document.documentElement;d.dataset.theme='dark';try{if(localStorage.getItem('theme')==='light')d.dataset.theme='light';if(localStorage.getItem('surface'))d.style.setProperty('--tile','none');}catch(e){}`;
