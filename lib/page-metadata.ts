@@ -5,6 +5,7 @@ export const shareCards: Record<string, string> = {
   ask: 'Ask my work anything',
   break: 'Go on, break this page',
   catch: 'One of these AI answers is wrong',
+  check: 'Paste your code. Get a design check.',
   hire: 'Design systems and applied AI',
   cv: 'Staff Design Engineer · One-page CV',
   work: 'Selected design engineering work',

@@ -1,0 +1,29 @@
+.prose .pt { margin: 2rem 0 3rem; }
+.pt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(1.4rem, 3.4vw, 3rem); }
+.pt-two > section { display: grid; grid-template-rows: auto 1fr auto; }
+.prose .pt p, .prose .pt ul { margin: 0; padding: 0; list-style: none; max-width: none; }
+.prose .pt li { margin: 0; }
+.prose .pt .pt-when { margin-bottom: .7rem; font-size: var(--fs-h); font-weight: var(--w-title); }
+.prose .pt section > p:last-child { margin-top: .9rem; font-size: var(--fs-m); line-height: 1.5; }
+.pt-screen { color: var(--sheet-ink); background: var(--sheet); border: 1px solid var(--sheet-line); border-radius: var(--r-card); padding: clamp(1rem, 2.4vw, 1.7rem); font-size: var(--fs-m); line-height: 1.4; display: grid; gap: 1.1rem; align-content: start; min-height: 23rem; }
+.pt-title { font-weight: 600; }
+.pt-filters { display: grid; gap: .6rem; }
+.pt-filters li, .pt-find { border: 1px solid var(--sheet-ink-2); border-radius: var(--r-inset); padding: .55rem .8rem; }
+.pt-filters li { display: flex; justify-content: space-between; }
+.pt-filters span, .pt-find > span, .pt-cols p { color: var(--sheet-ink-2); font-size: var(--fs-s); }
+.pt-wait { display: grid; gap: .5rem; margin-top: .4rem; }
+.pt-wait b { font-weight: 600; }
+.pt-wait i { height: 8px; background: linear-gradient(90deg, var(--sheet-ink) 12%, var(--sheet-line) 0); }
+.pt-find { display: grid; }
+.pt-find b { font-weight: 600; }
+.prose .pt .pt-find ul { margin-top: .5rem; border-top: 1px solid var(--sheet-line); }
+.pt-find li { padding: .45rem 0 0; }
+.pt-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.2rem; }
+.pt-cols li { padding: .4rem 0; border-top: 1px solid var(--sheet-line); }
+.prose .pt .pt-cols ul { margin: .3rem 0 .9rem; }
+.pt-cols mark { display: block; width: fit-content; margin-top: .15rem; padding: .05rem .35rem; color: inherit; background: var(--haldi); }
+.pt-basket { background: var(--sheet-link-wash); border-radius: var(--r-inset); padding: .8rem; }
+.prose .pt .pt-basket ul { margin-bottom: 0; }
+.prose .pt .pt-basket ul ~ p { border-top: 1px solid var(--sheet-ink-2); padding-block: .6rem; }
+.prose .pt figcaption { margin-top: 1.4rem; max-width: var(--measure); font-size: var(--fs-s); color: var(--ink-2); }
+@media (max-width: 760px) { .pt-two { grid-template-columns: minmax(0, 1fr); } .pt-screen { min-height: 0; } }

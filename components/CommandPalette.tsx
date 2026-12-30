@@ -33,6 +33,7 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
       go('hire', 'Contact', '/hire'),
       go('cv', 'CV', '/cv'),
       go('playground', 'Playground', '/playground'),
+      go('check', 'Check your own code', '/check'),
       go('system', 'Design system', '/system'),
       go('accessibility', 'Accessibility', '/accessibility'),
     ];

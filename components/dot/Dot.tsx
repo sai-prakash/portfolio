@@ -8,7 +8,7 @@ import { hearDot, WHO_EVENT } from './bus';
 import './dot.css';
 
 const KEY = 'yellow-dot';
-const PAGES: Record<string, string> = { '/': 'the home page', '/work': 'my work', '/about': 'my story', '/cv': 'my CV', '/hire': 'the contact page', '/playground': 'the playground', '/writing': 'my writing', '/system': 'the design system' };
+const PAGES: Record<string, string> = { '/': 'the home page', '/work': 'my work', '/about': 'my story', '/cv': 'my CV', '/hire': 'the contact page', '/check': 'the design check', '/playground': 'the playground', '/writing': 'my writing', '/system': 'the design system' };
 const read = (): Notes => { try { return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(KEY) ?? '{}') }; } catch { return { ...EMPTY }; } };
 const WHO = { manager: 'you’re hiring', recruiter: 'you’re a recruiter', maker: 'you design or build', curious: 'you’re curious' } as const;
 const SAYS = { visit: 'Your visit', lost: 'Need a hand?', talk: 'Shall we talk?' } as const;

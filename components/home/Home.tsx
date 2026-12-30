@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import PickTime from '@/components/ask/PickTime';
+import MoveNote from '@/components/MoveNote';
 import MyStory from '@/components/story/MyStory';
 import Plate from '@/components/Plate';
 import { QUOTES } from '@/lib/quotes';
@@ -23,6 +24,11 @@ export default function Home() {
           <p>Staff Design Engineer at JPMorgan Chase</p>
           <h1>I design and build<br />AI tools people<br />can check<i aria-hidden="true">.</i></h1>
           <div className="open-do"><a className="btn" href="#work">See my work</a><Link href="/hire#time">Suggest a call</Link><Link href="/cv">Read my CV</Link></div>
+          <dl className="open-proof">
+            <div><dt>15+</dt><dd>GenAI projects use the dataset tool I designed</dd></div>
+            <div><dt>1,000+</dt><dd>designers have used the Figma plugin I built</dd></div>
+            <div><dt>14 years</dt><dd>at SAP and JPMorgan Chase</dd></div>
+          </dl>
         </div>
         <div className="kinetic"><Catch /></div>
         <div className="location"><p>Sai Prakash, Bengaluru. Open to moving to the EU, UK or MENA.</p><MyStory as="link" /></div>
@@ -41,13 +47,13 @@ export default function Home() {
             </div>
           </Link></li>
         ))}</ol>
-        <p className="covers-more">Also: <Link href="/work/liquidity-co-pilot">Liquidity Co-Pilot, from 218 minutes to 37 for one loan facility</Link> <Link href="/work">See all my work</Link></p>
+        <p className="covers-more">Also: <Link href="/work/liquidity-co-pilot">Liquidity Co-Pilot, from 218 minutes to 37 for one loan facility</Link> <Link href="/check">Check your own code for free</Link> <Link href="/work">See all my work</Link></p>
       </section>
       <JobCheck />
       <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>
       <section className="home-end" aria-labelledby="talk">
         <h2 id="talk">Shall we talk?</h2>
-        <p className="talk-facts">I’m open to moving to the EU, UK or MENA. {site.terms}</p>
+        <p className="talk-facts"><MoveNote /></p>
         <PickTime />
         <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download my CV</a><Link href="/ask">Ask my work a question</Link></div>
       </section>
