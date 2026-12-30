@@ -9,7 +9,7 @@ import '@/components/case/case.css';
 export const metadata = pageMetadata(
   '/work',
   'Work: case studies in applied AI and design engineering',
-  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system compliance check, and a dealer portal at SAP.',
+  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system compliance check, and five delivery apps designed at SAP.',
 );
 
 
@@ -18,7 +18,7 @@ const inside: Record<string, string> = {
   'golden-datasets': 'Check the highlighted clause and correct the payment term.',
   'design-system-checks': 'See one screen in four places, then break it without the check noticing.',
   'liquidity-co-pilot': 'Turn an amendment on and watch the answer change.',
-  'tyre-portal': 'Search the slow version, then the fast one.',
+  'fuel-delivery': 'Report cloudy fuel and pass it from phone to phone.',
 };
 
 const studies = new Set(['design-systems-for-agents', 'price-dashboard']);

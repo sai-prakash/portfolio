@@ -12,7 +12,7 @@ import JobCheck from './JobCheck';
 const projects = [
   { slug: 'golden-datasets', task: 'Catch the wrong answer', name: 'Golden datasets for AI', where: 'JPMorgan Chase', result: 'From 90 minutes to 20 per document', say: 'People check the AI’s answer against the page before anyone relies on it. I designed the tool and wrote most of its code.' },
   { slug: 'design-system-checks', task: 'Catch what broke the design', name: 'Design system compliance', where: 'JPMorgan Chase', result: 'Over 1,000 designers have used the Figma plugin', say: 'Designers, developers and AI agents get the same score and the same list. I designed and built the tool.' },
-  { slug: 'tyre-portal', task: 'Catch what makes it slow', name: 'SAP dealer portal', where: 'SAP Labs India', result: 'Phone orders went from almost all to 3–5%', say: 'They asked for a new look. I found that the page needed less data, and redesigned how dealers order.' },
+  { slug: 'fuel-delivery', task: 'Catch who has to act next', name: 'Fuel delivery at SAP', where: 'SAP India', result: 'Five apps and 101 screens, prototyped and shown with the customer', say: 'A signed piece of paper was the proof. I designed one history that everyone shares, so a disputed delivery always shows whose turn it is.' },
 ];
 
 /** Check an AI, then my work, then me. */
@@ -47,7 +47,7 @@ export default function Home() {
             </div>
           </Link></li>
         ))}</ol>
-        <p className="covers-more">Also: <Link href="/work/liquidity-co-pilot">Liquidity Co-Pilot, from 218 minutes to 37 for one loan facility</Link> <Link href="/check">Check your own code for free</Link> <Link href="/work">See all my work</Link></p>
+        <p className="covers-more">Also: <Link href="/work/liquidity-co-pilot">Liquidity Co-Pilot, from 218 minutes to 37 for one loan facility</Link> <Link href="/work/tyre-portal">SAP dealer portal, where the page needed less data</Link> <Link href="/check">Check your own code for free</Link> <Link href="/work">See all my work</Link></p>
       </section>
       <JobCheck />
       <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>

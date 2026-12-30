@@ -223,7 +223,7 @@ try {
     const phones = page.locator('.dl');
     await phones.getByRole('radio', { name: /Lab/ }).check();
     assert.match(await phones.getByRole('status').innerText(), /Waiting for the customer/);
-    for (const name of ['Pick up the customer’s phone', 'Report a problem', 'Pick up the driver’s phone', 'Send my answer', 'Pick up the carrier’s phone', 'Pass it to the depot', 'Pick up the depot’s phone', 'Ask the lab to test it', 'Pick up the lab’s phone', 'The fuel is not fine']) {
+    for (const name of ['Pick up the customer’s phone', 'Report a problem', 'Pick up the driver’s phone', 'Send my answer', 'Pick up the transporter’s phone', 'Pass it to the terminal', 'Pick up the terminal’s phone', 'Ask the lab to test it', 'Pick up the lab’s phone', 'The fuel is not fine']) {
       assert.match(await phones.innerText(), /Has to wait/);
       await press(name);
       if (name === 'Send my answer') { await press('Send that again'); assert.match(await phones.innerText(), /One copy arrived and changed nothing/); }

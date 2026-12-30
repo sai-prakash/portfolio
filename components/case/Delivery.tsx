@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { PEOPLE, STAGES, play, type Event, type Move, type Person } from '@/lib/dispute';
 import { useWork } from '../work/ShowWork';
 
-const BUTTON: Record<Move, string> = { accept: 'Accept the delivery', dispute: 'Report a problem', answer: 'Send my answer', forward: 'Pass it to the depot', release: 'Accept it as it is', test: 'Ask the lab to test it', pass: 'The fuel is fine', fail: 'The fuel is not fine' };
-const DONE: Record<Move, string> = { accept: 'accepted the delivery', dispute: 'reported cloudy fuel', answer: 'saw no problem on the road', forward: 'passed it to the depot', release: 'accepted it as it is', test: 'asked for a lab test', pass: 'found nothing wrong', fail: 'found water in the fuel' };
-const ASK: Partial<Record<Person, string>> = { Customer: '200 litres of diesel have arrived. Something looks cloudy.', Driver: 'The customer has reported a problem. Did anything happen on the road?', Carrier: 'Read the driver’s answer, then pass it on.', Depot: 'Decide with what you have, or ask the lab to test a sample.', Lab: 'You have tested the sample. What did you find?' };
+const BUTTON: Record<Move, string> = { accept: 'Accept the delivery', dispute: 'Report a problem', answer: 'Send my answer', forward: 'Pass it to the terminal', release: 'Accept it as it is', test: 'Ask the lab to test it', pass: 'The fuel is fine', fail: 'The fuel is not fine' };
+const DONE: Record<Move, string> = { accept: 'accepted the delivery', dispute: 'reported cloudy fuel', answer: 'saw no problem on the road', forward: 'passed it to the terminal', release: 'accepted it as it is', test: 'asked for a lab test', pass: 'found nothing wrong', fail: 'found water in the fuel' };
+const ASK: Partial<Record<Person, string>> = { Customer: '200 litres of diesel have arrived. Something looks cloudy.', Driver: 'The customer has reported a problem. Did anything happen on the road?', Transporter: 'Read the driver’s answer, then pass it on.', Terminal: 'Decide with what you have, or ask the lab to test a sample.', Lab: 'You have tested the sample. What did you find?' };
 
 export default function Delivery() {
   const [events, setEvents] = useState<Event[]>([]);

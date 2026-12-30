@@ -9,6 +9,7 @@ import Pipeline from './case/Pipeline';
 import Diagram from './case/Diagram';
 import SharedList from './case/SharedList';
 import Portal from './case/Portal';
+import Apps from './case/Apps';
 import Sketch from './sketch/Sketch';
 import Screen from './screens/Screen';
 import CodeFrom from './work/CodeFrom';
@@ -58,6 +59,7 @@ const components = {
   Decision,
   Diagram,
   Pipeline,
+  Apps,
   Portal,
   SharedList,
   Screen,
