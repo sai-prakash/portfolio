@@ -49,7 +49,10 @@ export default function Agreement() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Without WebGL the words still change, one press at a time. */
-  const check = () => { if (doc.current) doc.current.play(); else setSay((s) => ({ rest: 'wrong', wrong: 'right', right: 'done', done: 'rest' } as const)[s]); };
+  const check = () => {
+    const b = stage.current!.getBoundingClientRect(); if (b.bottom > innerHeight) stage.current!.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (doc.current) doc.current.play(); else setSay((s) => ({ rest: 'wrong', wrong: 'right', right: 'done', done: 'rest' } as const)[s]);
+  };
 
   return (
     <div className="agree" data-made={made || undefined} data-say={say}>

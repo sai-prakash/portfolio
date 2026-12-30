@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       </section>}
       <section className="block" aria-labelledby="stays">
         <h2 id="stays">What stays with you</h2>
-        <p>Your questions and any job description you paste are read in your browser and never sent to me. The yellow dot’s notes live in this tab.</p>
+        <p>Your questions and any job description you paste are read in your browser and never sent to me. The yellow dot’s notes live in this tab. If you ask for a kolam, your browser draws it and I don’t receive the picture.</p>
       </section>
       <section className="block" aria-labelledby="who">
         <h2 id="who">Who handles it</h2>

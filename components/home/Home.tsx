@@ -8,6 +8,7 @@ import { site } from '@/lib/site';
 import '@/app/(site)/engineering.css';
 import './catch.css';
 import JobCheck from './JobCheck';
+import Farewell from './Farewell';
 
 const projects = [
   { slug: 'golden-datasets', task: 'Catch the wrong answer', name: 'Golden datasets for AI', where: 'JPMorgan Chase', result: 'From 90 minutes to 20 per document', say: 'People check the AI’s answer against the page before anyone relies on it. I designed the tool and wrote most of its code.' },
@@ -57,6 +58,7 @@ export default function Home() {
         <PickTime />
         <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download my CV</a><Link href="/ask">Ask my work a question</Link></div>
       </section>
+      <Farewell />
     </div>
   );
 }

@@ -39,6 +39,12 @@ try {
     assert.equal(await page.locator('.jc-sheet li[data-how=none]').count(), 2);
     await press('Check another ad');
     assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
+    // The goodbye draws nothing until it is asked, then gives a reason to write.
+    const bye = page.locator('.farewell'); assert.equal(await bye.locator('.farewell-art').count(), 0);
+    await bye.getByRole('button', { name: 'Fuel delivery' }).press('Enter');
+    assert.match(decodeURIComponent(await bye.getByRole('link', { name: 'Tell me why' }).getAttribute('href')), /Fuel delivery/);
+    await bye.getByText(/one line that never breaks/).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The kolam overflows');
 
     await visit('/break');
     // The visitor breaks the real page. It is measured, and it puts itself right.

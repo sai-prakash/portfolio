@@ -41,14 +41,20 @@ test('it says when there is nothing', () => {
   for (const q of ['Do you know Kubernetes?', 'Ship a native iOS app in Swift', 'Fluent German', 'favourite colour of banana', 'A sense of humour']) assert.equal(answer(q).how, 'none', q);
 });
 test('the made-up job is read line by line', () => {
-  assert.deepEqual(jobLines(SAMPLE_JOB).map((l) => check(l).how), ['found', 'found', 'found', 'found', 'found', 'found', 'none', 'none']);
+  assert.deepEqual(jobLines(SAMPLE_JOB).map((l) => check(l).how), ['near', 'found', 'found', 'found', 'found', 'found', 'none', 'none']);
 });
 test('the job check never claims what the site can’t show', () => {
   const how = { ask: ['Must be authorised to work in the UK without sponsorship.', 'Ten years of experience building production AI applications.', '5+ years of front-end experience', 'You have managed a team of 10 designers', 'On-site in Berlin 3 days a week', 'Comfortable with ambiguity'],
     none: ['German B2', 'Fluent German', 'PhD in computer science', 'Train foundation models from scratch', 'Deep expertise in PyTorch and CUDA', 'Experience with GraphQL', 'Experience in healthcare', 'Ship a native iOS app in Swift'], near: ['Experience with React, TypeScript and AWS.'], found: ['Experience with React and TypeScript.'] };
   for (const [want, lines] of Object.entries(how)) for (const l of lines) assert.equal(check(l).how, want, l);
   assert.match(check('Experience with React, TypeScript and AWS.').note, /Nothing here about AWS/);
-  assert.match(check('Experience with React and TypeScript.').evidence.quote, /code/);
+  assert.match(check('Experience with React and TypeScript.').evidence.quote, /React, TypeScript/);
+});
+test('proof has to fit the claim, or the answer says what is missing', () => {
+  const daily = check('Build AI products that people use every day'); assert.equal(daily.how, 'near'); assert.match(daily.note, /daily use/);
+  const node = check('Experience with Node.js'); assert.equal(node.how, 'near'); assert.match(node.note, /doesn’t mention Node/);
+  assert.equal(check('Products with millions of users').how, 'none');
+  for (const w of ['React', 'TypeScript', 'Python', 'FastAPI', 'Figma plugins', 'MCP']) { const r = check(`Experience with ${w}`); assert.equal(r.how, 'found', w); assert.match(r.evidence.quote, new RegExp(w.replace(/s$/, ''), 'i')); }
 });
 test('a line about work permits gets the plain answer', () => assert.match(check('Must be authorised to work in the UK without sponsorship.').evidence.quote, /need visa sponsorship/));
 test('each kind of requirement gets the right proof', () => {
