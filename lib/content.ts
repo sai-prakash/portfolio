@@ -89,7 +89,8 @@ export function getPost(slug: string) {
 const featuredOrder: Record<string, number> = {
   'golden-datasets': 1,
   'design-system-checks': 2,
-  'liquidity-co-pilot': 3,
+  'tyre-portal': 3,
+  'liquidity-co-pilot': 4,
 };
 
 export function getWork(): CaseStudy[] {

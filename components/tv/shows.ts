@@ -5,7 +5,7 @@ type Kit = { x: CanvasRenderingContext2D; say: (t: string) => void; still: boole
 export const SIZE = [960, 600] as const;
 const [W, H] = SIZE, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 type V3 = [number, number, number]; type V2 = [number, number];
-const INK = '#17191E';
+const INK = '#151410';
 
 /** Where the sun is over Bengaluru, as a direction: east, north, up. */
 export function sunAt(hour: number, month: number): V3 {

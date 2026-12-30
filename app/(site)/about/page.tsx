@@ -23,7 +23,7 @@ export default function About() {
   return (
     <div className="wrap page-head page-end">
       <div className="about-print"><div><h1>About me</h1>
-      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the EU, UK or Dubai.</p>
+      <p>I’m Sai. I’ve spent fourteen years between design and engineering, at SAP and JPMorgan Chase. I live in Bengaluru, and I’m open to moving to the EU, UK or MENA.</p>
       <MyStory /></div>
       <img className="etching" src="/plates/me-cut.webp" alt="An engraved portrait of Sai Prakash" width="1280" height="1600" /></div>
 

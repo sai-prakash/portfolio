@@ -17,7 +17,7 @@ const TITLE: Record<Mood, string> = { rest: 'Go on, break this page.', self: 'So
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2, clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 /** The visitor breaks the real page. This reads the result back from the page, not from the sliders, and puts it right. */
-export default function Break({ children, story, rows }: { children: ReactNode; story: ReactNode; rows: ReactNode }) {
+export default function Break({ children, story }: { children: ReactNode; story: ReactNode }) {
   const root = useRef<HTMLElement>(null), button = useRef<HTMLAnchorElement>(null), slip = useRef<HTMLDivElement>(null), api = useRef<{ set: (i: number, v: number) => void; full: (i: number) => void; free: (i: number, wait: number) => void; hold: (i: number) => void; at: (i: number) => number } | null>(null);
   const [mood, setMood] = useState<Mood>('rest'), [why, setWhy] = useState(''), [said, setSaid] = useState('');
 
@@ -78,8 +78,7 @@ export default function Break({ children, story, rows }: { children: ReactNode; 
           <p className="visually-hidden" role="status">{said}</p>
         </div>
       </div>
-      <div className="chapters">{rows}</div>
-      <div className="location"><p>Bengaluru. Open to moving to the EU, UK or Dubai.</p>{story}</div>
+      <div className="location"><p>Bengaluru. Open to moving to the EU, UK or MENA.</p>{story}</div>
     </section>
   );
 }

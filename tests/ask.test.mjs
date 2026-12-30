@@ -31,6 +31,7 @@ test('the first questions get the right evidence', () => {
   says('How much time did it save?', /90 to 20 minutes/);
   says('Would you move to Germany?', /open to relocation/);
   says('Would you move to Dubai?', /open to relocation/);
+  says('Are you open to roles in Riyadh?', /open to relocation/);
   says('Can you relocate to the UK?', /open to relocation/);
   says('When can you start?', /three months/);
   says('How did you start with computers as a kid?', /triangle/);

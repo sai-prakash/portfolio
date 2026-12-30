@@ -8,36 +8,38 @@
   --ink: #151410;
   --ink-2: #555148;
   --line: #D3CBBD;
-  --field: #C3C8D0;
-  --indigo: #17191E;
-  --indigo-wash: #ECEEF1;
+  --field: #CBC4B6;
+  --indigo: #151410;
+  --indigo-wash: #ECE6DA;
   --haldi: #FFC528;
   --haldi-wash: #FFE588;
   --kumkum: #B3261E;
   --kumkum-wash: #F9E3E1;
   --pass: #1B6E47;
   --pass-wash: #DFF0E6;
-  --building: #5A5F68;
+  --building: #555148;
 
   /* Sheets and dark panels keep their character in both themes */
-  --night: #17191E;
+  --night: #151410;
   --on-night: #FFFFFF;
-  --on-night-2: #C9CDD4;
-  --night-line: #4A4F59;
+  --on-night-2: #CFCABE;
+  --night-line: #504D44;
   --dot-warm: #FF9F45;
   --dot-cool: #7DB7FF;
   --sheet: #FFFFFF;
-  --sheet-ink: #17191E;
-  --sheet-ink-2: #5A5F68;
-  --sheet-line: #C6CAD1;
-  --sheet-link: #17191E;
-  --sheet-link-wash: #ECEEF1;
+  --sheet-ink: #151410;
+  --sheet-ink-2: #555148;
+  --sheet-line: #CBC4B6;
+  --sheet-link: #151410;
+  --sheet-link-wash: #ECE6DA;
   --sheet-mark: #FFE588;
   --sheet-fail: #B3261E;
   --sheet-fail-wash: #F9E3E1;
 
   --f-text: 'Hanken Grotesk Variable', 'Hanken Stand-in', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-display: var(--f-text);
+  --f-paper: Georgia, 'Times New Roman', serif;
+  --w-title: 650;
   --f-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
 
   --fs-cover: clamp(2rem, 5.36vw, 5.02rem);
@@ -59,9 +61,9 @@
   --r-inset: 6px;
   --r-small: 3px;
 
-  --max: 1200px;
+  --max: 1360px;
   --measure: 38rem;
-  --gut: clamp(22px, 6vw, 88px);
+  --gut: clamp(1.25rem, 4vw, 4.75rem);
 }
 
 /* Dark theme: follows the system unless the visitor picks one (html[data-theme]). */
@@ -73,16 +75,16 @@
     --ink: #FAF6EE;
     --ink-2: #C4C1B7;
     --line: #47463F;
-    --field: #4A505B;
-    --indigo: #F2F3F5;
-    --indigo-wash: #2A2E36;
+    --field: #545249;
+    --indigo: #FAF6EE;
+    --indigo-wash: #302F29;
     --haldi-wash: #5A4A12;
     --kumkum: #FF9A90;
     --kumkum-wash: #4A2220;
     --pass: #74D3A2;
     --pass-wash: #1B3B2C;
-    --building: #A8ADB7;
-    --night: #23262D;
+    --building: #C4C1B7;
+    --night: #2A2924;
   }
 }
 :root[data-theme='dark'] {
@@ -92,16 +94,16 @@
   --ink: #FAF6EE;
   --ink-2: #C4C1B7;
   --line: #47463F;
-  --field: #4A505B;
-  --indigo: #F2F3F5;
-  --indigo-wash: #2A2E36;
+  --field: #545249;
+  --indigo: #FAF6EE;
+  --indigo-wash: #302F29;
   --haldi-wash: #5A4A12;
   --kumkum: #FF9A90;
   --kumkum-wash: #4A2220;
   --pass: #74D3A2;
   --pass-wash: #1B3B2C;
-  --building: #A8ADB7;
-  --night: #23262D;
+  --building: #C4C1B7;
+  --night: #2A2924;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -123,7 +125,7 @@ a { color: var(--indigo); text-underline-offset: 0.2em; text-decoration-thicknes
 a:hover { text-decoration-thickness: 0.14em; }
 :focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; border-radius: var(--r-small); }
 img { max-width: 100%; height: auto; }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 500; line-height: 1.12; letter-spacing: -0.024em; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: var(--w-title); line-height: 1.12; letter-spacing: -0.034em; margin: 0; text-wrap: balance; }
 h1 { font-size: var(--fs-2xl); }
 h2 { font-size: var(--fs-xl); }
 h3 { font-size: var(--fs-h); line-height: 1.2; }
@@ -238,7 +240,7 @@ figcaption { font-size: var(--fs-s); color: var(--ink-2); margin-top: 0.5rem; }
 .before-after { margin: 2rem 0; }
 .before-after .bars { max-width: var(--measure); }
 .before-after p { margin: 0; }
-.before-after .ba-words { font-size: var(--fs-3xl); line-height: 1.08; letter-spacing: -0.036em; }
+.before-after .ba-words { font-weight: var(--w-title); font-size: var(--fs-3xl); line-height: 1.08; letter-spacing: -0.036em; }
 .before-after .ba-label { margin-top: 0.7rem; font-size: var(--fs-m); color: var(--ink-2); }
 .before-after .bars { display: grid; gap: 5px; margin-top: 1.4rem; }
 .before-after i { display: block; height: 10px; background: var(--line); }

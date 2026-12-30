@@ -75,9 +75,7 @@
 }
 .sample[data-step="checking"] .sample-page p:last-child mark { text-decoration: line-through; }
 .sample [role="status"] { margin: 1.1rem 0 .85rem; font-size: var(--fs-m); min-height: 2.8em; }
-.engineer .more-builds { padding-top: clamp(2.8rem,6vw,5.5rem); }
-.engineer .more-builds > h2, .engineer .lab h2 { font-size: var(--fs-2xl); }
-.engineer .more-builds ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.4rem clamp(1.6rem, 4vw, 3.2rem); margin: 1.8rem 0 1.4rem; padding: 0; list-style: none; }
+.engineer .lab h2 { font-size: var(--fs-2xl); }
 .engineer .project { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
 .engineer .project-art { width: min(100%, 17rem); height: 11rem; margin-bottom: 1.1rem; display: flex; align-items: flex-end; }
 .engineer .project-art svg { max-height: 100%; }
@@ -85,7 +83,6 @@
 .engineer .project:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .engineer .project p { margin: .5rem 0 0; font-size: var(--fs-m); }
 .engineer .project .kicker { color: var(--ink-2); font-size: var(--fs-s); font-weight: 400; }
-.engineer .more-builds > p a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--fs-m); }
 .engineer .lab { padding: clamp(2.8rem,6vw,5.5rem) 0; }
 .engineer .lab p { margin: .85rem 0 1.3rem; }
 @media (max-width: 780px) {

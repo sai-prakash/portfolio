@@ -1,5 +1,5 @@
 /* Case study pages. Reading column stays narrow; the working demo gets the full width. */
-.case-facts { margin: clamp(2rem, 4vw, 3rem) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem clamp(1.4rem, 3vw, 2.4rem); font-size: var(--fs-m); line-height: 1.45; }
+.case-facts { margin: clamp(2rem, 4vw, 3rem) 0 0; padding-block: 1.25rem; border-block: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem clamp(1.4rem, 3vw, 2.4rem); font-size: var(--fs-m); line-height: 1.45; }
 .case-facts dt { color: var(--ink-2); }
 .case-facts dd { margin: 0; text-wrap: balance; }
 .case-facts .is-result dd { font-weight: 600; }
@@ -270,8 +270,6 @@
 .prose .sc-asks, .sc-asks { margin: 0; padding-left: 1.1rem; }
 .sc-asks li { margin: 0 0 0.3rem; }
 
-.pf-jumps { display: flex; gap: .25rem 1.25rem; flex-wrap: wrap; margin-top: 1rem; font-size: var(--fs-m); }
-.pf-jumps a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* 100,000 prices */
 .pc { font-size: var(--fs-m); line-height: 1.5; }
@@ -380,15 +378,6 @@
   @keyframes pc-kept { from { box-shadow:0 0 0 8px var(--sheet-mark); } }
 }
 
-.early-demo .page-head { padding-top:clamp(1.25rem,3vw,2.5rem); }
-.early-demo .page-head h1 { max-width:23em; font-size:var(--fs-3xl); }
-.early-demo .page-head h1 + p { margin-top:1rem; max-width:47rem; }
-.early-demo .case-byline { font-size:var(--fs-s); margin:1rem 0 0; font-weight:600; }
-.early-demo .case-hero { margin-top:1.5rem; }
-.early-demo .case-hero .demo { margin-top:1rem; }
-.early-demo .case-hero h2 { font-size:var(--fs-h); }
-.early-demo .case-facts { padding-block:1.25rem; border-block:1px solid var(--line); }
-@media(max-width:600px){ .early-demo .pf-jumps { gap:0 .9rem; font-size:var(--fs-s); } }
 
 .case-talk { margin-top: clamp(3rem, 7vw, 5.5rem); }
 .case-talk > :is(h2, p, .pick-time) { max-width: 40rem; }
