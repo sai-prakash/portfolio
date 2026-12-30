@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getPosts, getWork } from '@/lib/content';
 import { site } from '@/lib/site';
 import TrackLink from './TrackLink';
+import { YourMarks } from './ground/Ground';
 import CommandPalette from './CommandPalette';
 
 /** Two levels: ways to reach me, then the small print. */
@@ -9,6 +10,7 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
+        <YourMarks />
         <ul className="footer-links">
           <li><TrackLink href={`mailto:${site.email}`} event="cta_email" data={{ where: 'footer' }}>{site.email}</TrackLink></li>
           <li><TrackLink href={site.linkedin} event="cta_linkedin" data={{ where: 'footer' }}>LinkedIn</TrackLink></li>

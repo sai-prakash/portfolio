@@ -15,6 +15,7 @@ import Toast from '@/components/Toast';
 import AgentView from '@/components/AgentView';
 import Dot from '@/components/dot/Dot';
 import Turn from '@/components/Turn';
+import Ground from '@/components/ground/Ground';
 import Visits from '@/components/visits/Visits';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <Ground />
         <Header />
         <main id="main">{children}</main>
         <Footer />

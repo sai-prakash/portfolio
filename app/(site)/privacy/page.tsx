@@ -27,6 +27,7 @@ export default function PrivacyPage() {
       <section className="block" aria-labelledby="stays">
         <h2 id="stays">What stays with you</h2>
         <p>Your questions and any job description you paste are read in your browser and never sent to me. The yellow dot’s notes live in this tab.</p>
+        <p>The marks you leave on the paper, where you moved, pressed and selected words, are saved in your browser and never sent to me. “Smooth the paper” at the foot of a page deletes that page’s marks.</p>
       </section>
       <section className="block" aria-labelledby="who">
         <h2 id="who">Who handles it</h2>
