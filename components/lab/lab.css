@@ -1,0 +1,91 @@
+/* Two openings, one frame. The words, the stage and the line of proof are the same in both. */
+.lab-hero { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding-block: clamp(.2rem, 2vw, 1.4rem) clamp(2.5rem, 5vw, 4rem); }
+.lab-hero h1 { line-height: 1.03; font-size: var(--fs-3xl); }
+.lab-hero .lab-who { margin: 0 0 .8rem; font-size: var(--fs-m); font-weight: 600; line-height: 1.4; }
+.lab-hero h1 + p { margin: .8rem 0 1rem; max-width: 26rem; }
+.lab-object { min-width: 0; }
+.lab-stage { position: relative; width: min(100%, 25rem, max(17rem, calc((100svh - 30.6rem) / 1.24))); aspect-ratio: 1 / 1.24; margin-inline: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lab-say { position: relative; max-width: 27rem; margin: 1.9rem auto 0; font-size: var(--fs-m); line-height: 1.45; }
+.lab-say p { margin: 0 0 .8rem; min-height: 2.9em; }
+.lab-say .actions { min-height: 48px; }
+.lab-again { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-m) var(--f-text); text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .2em; cursor: pointer; }
+.lab-proof { display: grid; gap: .5rem 2.4rem; margin: 1.2rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: var(--fs-m); line-height: 1.4; }
+.lab-proof div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: .55rem; }
+.lab-proof dt { color: var(--ink-2); }
+.lab-proof dd { margin: 0; font-weight: 650; white-space: nowrap; }
+@media (max-width: 899px) { .lab-object { margin-top: .9rem; } }
+@media (max-width: 380px) { .lab-hero .actions { column-gap: 1rem; } }
+/* On a phone the header above already says my name */
+@media (max-width: 640px) { .lab-who span { display: none; } .lab-hero h1 + p { margin: .6rem 0 .8rem; font-size: var(--fs-l); } }
+@media (min-width: 700px) { .lab-proof { display: flex; flex-wrap: wrap; } }
+@media (min-width: 900px) {
+  .lab-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); min-height: 0; align-items: center; }
+  .lab-stage { width: min(100%, 31rem, calc((100dvh - 22.8rem) / 1.24)); min-width: 21rem; }
+  .lab-proof { grid-column: 1 / -1; }
+}
+
+/* A: the document. The canvas is wider than its stage, because sheets that come apart need the room. */
+.lab-stage > canvas { position: absolute; left: -22%; top: -14%; width: 144%; height: 128%; pointer-events: none; opacity: 0; }
+[data-made] .lab-stage > canvas { opacity: 1; }
+[data-made] .lab-stage { cursor: grab; } [data-made] .lab-stage[data-held] { cursor: grabbing; }
+.doc-plain { position: absolute; inset: 3% 6%; display: flex; flex-direction: column; padding: 7% 8%; background: var(--sheet); color: var(--sheet-ink); box-shadow: var(--stand-2); overflow: hidden; }
+[data-made] .doc-plain { opacity: 0; }
+.doc-by { margin: 0; font-size: var(--fs-s); font-weight: 600; }
+.doc-says { margin: .4rem 0 1.2rem; font-size: var(--fs-xl); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.doc-says strong { display: block; font-size: 2.1em; line-height: 1.05; letter-spacing: -.045em; font-weight: 600; }
+.doc-says del { font-size: .5em; color: var(--sheet-ink-2); } .doc-says ins { text-decoration: none; white-space: nowrap; }
+.doc-plain ol { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; font-size: var(--fs-s); line-height: 1.45; }
+.doc-plain li { display: flex; gap: .7rem; } .doc-plain b { font-weight: 500; color: var(--sheet-ink-2); }
+.doc-plain mark { background: none; color: inherit; } .doc-plain [data-on] mark { background: var(--sheet-mark); }
+/* The corner takes a finger in any direction. The rest of the sheet still lets a thumb scroll the page. */
+.doc-corner { position: absolute; right: 0; bottom: 0; width: 38%; height: 30%; touch-action: none; }
+.doc-tags { position: absolute; left: -22%; top: -14%; pointer-events: none; }
+.doc-tags span { position: absolute; left: 0; top: 0; opacity: 0; }
+.doc-tags i { position: absolute; right: .5rem; bottom: -.6em; font: 600 var(--fs-s)/1.2 var(--f-text); color: var(--ink); white-space: nowrap; }
+/* The slip's name goes on its other side */
+.doc-tags span:last-child i { right: auto; left: .5rem; }
+@media (prefers-reduced-motion: no-preference) { .lab-stage > canvas, .doc-plain { transition: opacity .5s; } }
+@media (max-width: 899px) { .doc-tags { display: none; } }
+
+/* F: the tool. The canvas over it lets every press through, so what looks like a drawing already works. */
+.tool { position: absolute; inset: 0; display: flex; flex-direction: column; container-type: inline-size; background: var(--card); color: var(--ink); border-radius: var(--r-inset); box-shadow: var(--stand-2); font-size: var(--fs-s); line-height: 1.45; text-align: left; }
+.lab-stage:has(.tool) { touch-action: pan-y; }
+.lab-stage:has(.tool) > canvas { left: -46px; top: -46px; width: calc(100% + 92px); height: calc(100% + 92px); }
+[data-made]:has(.tool) .lab-stage { cursor: auto; }
+.tool p { margin: 0; }
+.tool header { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 5.5%; background: var(--paper-2); border-radius: var(--r-inset) var(--r-inset) 0 0; font-weight: 600; }
+.tool header span + span { color: var(--ink-2); font-weight: 500; }
+.tool-field { padding: 3.5% 5.5% 3%; }
+.tool-name { font-size: var(--fs-m); font-weight: 600; }
+.tool-value strong { display: inline-block; font-size: var(--fs-3xl); font-weight: 600; line-height: 1.08; letter-spacing: -.045em; }
+.tool-from { color: var(--ink-2); }
+.tool-page { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin: 0 5.5%; padding: 2.5% 4.5%; background: var(--sheet); color: var(--sheet-ink); border-radius: var(--r-small); }
+.tool-page .tool-head { font-weight: 650; }
+.tool-page p:not(.tool-head) { display: grid; grid-template-columns: 1.9rem 1fr; }
+.tool-page b { font-weight: 500; color: var(--sheet-ink-2); }
+.tool-page button { margin: -.35em -.3em; padding: .35em .3em; border: 0; border-radius: var(--r-small); background: none; color: inherit; font: inherit; font-weight: 650; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; cursor: pointer; white-space: nowrap; }
+.tool-page button:hover { background: var(--sheet-link-wash); }
+.tool-page button[aria-pressed=true] { margin-inline: 0; background: var(--haldi); text-decoration: none; }
+.tool-page button:focus-visible { outline-color: var(--sheet-ink); }
+.tool-thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tool-thread path { fill: none; stroke: var(--haldi); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 1.5px 1px color-mix(in srgb, var(--shade) 45%, transparent)); }
+.tool-do { display: flex; align-items: center; gap: .9rem; padding: 3.5% 5.5%; }
+.tool-do .btn { flex: none; min-height: 44px; padding: .5rem .85rem; font-size: var(--fs-s); }
+.tool-do .btn[aria-disabled=true] { opacity: .6; cursor: default; }
+.tool-do p { min-height: 2.9em; display: flex; align-items: center; }
+/* Less room, fewer clauses. The two that matter always stay. */
+@container (max-width: 24rem) { .tool-page p:last-child { display: none !important; } }
+@container (max-width: 20rem) { .tool-page p:nth-child(2) { display: none !important; } .tool-do { gap: .7rem; padding-block: .5rem; } .tool-do .btn[aria-disabled=true] { opacity: .6; cursor: default; }
+.tool-do p { font-size: .93em; line-height: 1.3; } .tool header { padding-block: .35rem; } }
+@media (prefers-reduced-motion: no-preference) { .tool-thread path { transition: d .55s cubic-bezier(.3, 1.35, .5, 1); } .tool-page button { transition: background .3s; } }
+[data-whole] .lab-stage > canvas { visibility: hidden; }
+
+@media print { .lab-stage > canvas { display: none; } .doc-plain { opacity: 1 !important; } }
+@media (forced-colors: active) { .lab-stage > canvas { display: none; } [data-made] .doc-plain { opacity: 1; } }
+
+/* The start page for the test */
+.lab-start { padding-block: clamp(1rem, 4vw, 3rem) 5rem; }
+.lab-start > p { max-width: var(--measure); margin-top: 1rem; }
+.lab-start h2 { margin-top: 2.6rem; }
+.lab-start table { width: 100%; max-width: 44rem; margin: 1rem 0; border-collapse: collapse; font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
+.lab-start :is(th, td) { padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
