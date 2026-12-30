@@ -1,0 +1,41 @@
+/* The opening challenge: a page of an agreement, and three answers to check against it. */
+.proof.catch { position: relative; z-index: 1; padding: 0 clamp(1.1rem, 5cqw, 1.9rem) clamp(1.1rem, 5cqw, 1.7rem); color: var(--sheet-ink); background: var(--stock); border: 1px solid color-mix(in srgb, var(--sheet-ink) 14%, transparent); border-radius: var(--r-small); box-shadow: 0 1px 1px color-mix(in srgb, var(--sheet-ink) 20%, transparent), 0 28px 44px -17px color-mix(in srgb, var(--sheet-ink) 26%, transparent); }
+.catch .imprint { margin: 0; padding-block: .9rem; }
+.catch .catch-title { margin: 1.1rem 0 0; min-height: 1.05em; font: 400 var(--fs-2xl)/1.05 var(--f-paper); letter-spacing: -.035em; text-wrap: balance; color: inherit; }
+.catch-page { margin: .7rem 0 0; padding: 0; list-style: none; font: 400 var(--fs-l)/1.4 var(--f-paper); }
+.catch-page li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding: .3rem 0; }
+.catch-page b { font-weight: 400; color: var(--sheet-ink-2); }
+.catch-page mark { color: inherit; background: linear-gradient(var(--haldi), var(--haldi)) left / 0 100% no-repeat; }
+.catch-page [data-on] mark { background-size: 100% 100%; }
+.catch .catch-ask { margin: 1rem 0 .5rem; font-size: var(--fs-m); font-weight: 600; }
+.catch-answers { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid color-mix(in srgb, var(--sheet-ink) 22%, transparent); }
+.catch-answers button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; width: 100%; min-height: 56px; padding: .5rem .6rem; border: 0; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 22%, transparent); border-radius: 0; background: none; color: inherit; font: 400 var(--fs-m)/1.35 var(--f-text); text-align: left; cursor: pointer; }
+.catch-answers span { grid-column: 1; color: var(--sheet-ink-2); font-size: var(--fs-s); }
+.catch-answers strong { grid-column: 1; font-weight: 600; }
+.catch-answers del { font-weight: 400; color: var(--sheet-ink-2); }
+.catch-answers small { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: var(--fs-s); color: var(--sheet-ink-2); }
+.catch-answers button:focus-visible { outline: 3px solid var(--sheet-ink); outline-offset: -3px; }
+.catch-answers [aria-disabled] { cursor: default; }
+.catch-answers [data-state='fixed'] { background: var(--haldi); }
+.catch-answers [data-state='fixed'] :is(span, small, del) { color: var(--sheet-ink); }
+@media (hover: hover) { .catch-answers button:not([aria-disabled]):hover { background: color-mix(in srgb, var(--sheet-ink) 6%, transparent); } }
+.catch-end { min-height: 9.4rem; padding-top: .9rem; }
+.catch-end p { margin: 0; font-size: var(--fs-m); line-height: 1.5; }
+.catch-end p:focus { outline: 0; }
+.catch-end .row { margin-top: .9rem; }
+.catch-end .btn { color: var(--stock); background: var(--sheet-ink); border-color: var(--sheet-ink); }
+.catch-end .btn.ghost { color: var(--sheet-ink); background: none; }
+.catch-end .catch-sent { margin-top: .6rem; font-size: var(--fs-s); }
+@media (prefers-reduced-motion: no-preference) { .catch-page mark { transition: background-size .45s ease-out; } }
+
+/* Home, first screen: who I am beside the challenge. */
+.opening .kinetic { container-type: inline-size; }
+.opening .open-do { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; margin-top: 1.4rem; }
+.opening .open-do a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-m); color: var(--ink); }
+.catch-alone { display: grid; justify-items: center; gap: 2.4rem; }
+.catch-alone { grid-template-columns: minmax(0, 1fr); }
+.catch-alone > .kinetic { grid-area: auto; width: min(100%, 34rem); max-width: none; container-type: inline-size; }
+.catch-alone > section { width: min(100%, 34rem); }
+@media (max-width: 520px) { .catch .catch-title { min-height: 2.1em; } .opening .open-do { column-gap: .85rem; } .opening .open-do .btn { padding-inline: 1rem; } }
+@media (max-width: 820px) { .engineer .edition.opening .kinetic { width: 96%; margin: 1.6rem auto 2rem; } .catch-alone > .kinetic { width: 96%; } }
+.talk-facts { margin: .8rem 0 0; }

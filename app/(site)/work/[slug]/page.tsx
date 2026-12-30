@@ -14,6 +14,7 @@ import Film from '@/components/film/Film';
 import { FILMS } from '@/components/film/films';
 import TrackLink from '@/components/TrackLink';
 import JsonLd from '@/components/JsonLd';
+import Plate from '@/components/Plate';
 import { site } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -34,6 +35,26 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 
+/** What the working example asks you to do. */
+const TRY: Record<string, string> = {
+  'golden-datasets': 'Check the payment term',
+  'design-system-checks': 'One screen, seen from four places',
+  'tyre-portal': 'Find a tyre, twice',
+  'price-dashboard': 'Find the missing drop',
+};
+
+/** Lead cases tell the problem and the result first. The engineering between these two headings opens on request. */
+const FOLDS: Record<string, { id: string; film: string; title: string; note: string; from: string; to?: string }> = {
+  'golden-datasets': { id: 'pf-build', film: 'pf-film', title: 'How I built the review system', note: 'Workflow, prompt tests, engineering decisions and page retries', from: '## The path of one document', to: '## What changed for the teams' },
+  'design-system-checks': { id: 'check-build', film: 'check-film', title: 'How I built it', note: 'The fixer, what a score can’t see, three decisions and the tests', from: '## How a finding becomes a fix' },
+};
+function split(body: string, fold?: { from: string; to?: string }) {
+  const start = fold ? body.indexOf(fold.from) : -1;
+  if (!fold || start < 0) return { story: body, build: '' };
+  const end = fold.to ? body.indexOf(fold.to) : body.length;
+  return { story: body.slice(0, start) + body.slice(end), build: body.slice(start, end) };
+}
+
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
   const c = getCase((await params).slug);
   if (!c) notFound();
@@ -45,69 +66,44 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   // ds-bench has no results yet, so nobody is sent there as the next project.
   const onward = all.filter((w) => w.slug !== 'ds-bench-de' || w.slug === c.slug);
   const next = onward[(onward.findIndex((w) => w.slug === c.slug) + 1) % onward.length];
-  const check = c.slug === 'design-system-checks';
-  const earlyDemo = c.slug === 'golden-datasets' || c.slug === 'price-dashboard' || check;
-  const cut = c.body.indexOf('## How a finding becomes a fix');
-  const facts = (
+  const { story, build } = split(c.body, FOLDS[c.slug]);
+  return (
+    <article>
+      <header className="wrap page-head case-head">
+        <div>
+          <h1>{c.headline || c.title}</h1>
+          <p>{c.description}</p>
+        </div>
+        <Plate slug={c.slug} sizes="(max-width: 820px) 192px, 336px" />
         <dl className="case-facts">
+          {c.result && <div className="is-result"><dt>Result</dt><dd>{c.result}</dd></div>}
           {c.role && <div><dt>My part</dt><dd>{c.role}</dd></div>}
           <div><dt>Where</dt><dd>{c.org}{c.team && `, team of ${parseInt(c.team, 10)}`}</dd></div>
           <div><dt>When</dt><dd>{c.period}. {stateLabel[c.state]}{c.status === 'draft' ? ' (draft page)' : ''}</dd></div>
-          {c.result && <div className="is-result"><dt>Result</dt><dd>{c.result}</dd></div>}
         </dl>
-  );
-  return (
-    <article className={earlyDemo ? 'early-demo' : undefined}>
-      <header className="wrap page-head">
-        <h1>{c.headline || c.title}</h1>
-        <p>{c.description}</p>
-        {earlyDemo ? <p className="case-byline">{c.org} · {c.period} · {c.slug === 'golden-datasets' ? '15+ GenAI projects · 90 to 20 min per document' : check ? '1,000+ designers have used the Figma plugin' : 'New experiment'}</p> : facts}
-        {c.slug !== 'golden-datasets' && !check && c.slug in FILMS && <Film name={c.slug} />}
-        {c.slug === 'golden-datasets' && (
-          <nav aria-label="Inside this case study" className="pf-jumps">
-            <a href="#example">Review the PDF</a>
-            <a href="#three-engineering-decisions">Engineering decisions</a>
-            <a href="#pf-film">Watch the film</a>
-          </nav>
-        )}
-        {check && (
-          <nav aria-label="Inside this case study" className="pf-jumps">
-            <a href="#what-changed">What changed</a>
-            <a href="#check-build">How I built it</a>
-            <a href="#check-film">Watch the film</a>
-          </nav>
-        )}
+        {c.slug in FILMS && !build && <Film name={c.slug} />}
         {hasTries(c.art) && <Tries name={c.art} />}
       </header>
       {c.hero && (
         <section id={c.hero === 'badge-release' ? 'release' : 'example'} className="wrap case-hero" aria-labelledby="try">
-          <h2 id="try">{c.slug === 'golden-datasets' ? 'Check the payment term' : c.slug === 'price-dashboard' ? 'Find the missing drop' : check ? 'One screen, seen from four places' : 'Try it'}</h2>
+          <h2 id="try">{TRY[c.slug] ?? 'Try it'}</h2>
           <p>{c.heroCaption}</p>
           <DemoRenderer name={c.hero} work={work} />
           {source && !work && <p className="case-code"><a href={`${site.github}/portfolio/blob/${revision}/${source}`}>Read the code for this example</a></p>}
         </section>
       )}
-      {earlyDemo && <div className="wrap">{facts}</div>}
       {c.art && !hasTries(c.art) && !c.hero && <div className="wrap"><div className="case-sketch"><Sketch name={c.art} /></div></div>}
-      <div className="wrap case-body">{c.slug === 'golden-datasets' && c.body.includes('## What changed for the teams') ? <>
-        <Mdx source={c.body.slice(c.body.indexOf('## What changed for the teams'))} />
-        <Fold id="pf-build" title="How I built the review system" note="Workflow, architecture, prompt tests and page retries">
-          <Mdx source={c.body.slice(0, c.body.indexOf('## What changed for the teams'))} />
-        </Fold>
-        <Fold id="pf-film" title="Watch the walkthrough" note="30 seconds"><Film name="golden-datasets" /></Fold>
-      </> : check && cut > 0 ? <>
-        <Mdx source={c.body.slice(0, cut)} />
-        <Fold id="check-build" title="How I built it" note="The fixer, what a score can’t see, three decisions and the tests">
-          <Mdx source={c.body.slice(cut)} />
-        </Fold>
-        <Fold id="check-film" title="Watch the walkthrough" note="30 seconds"><Film name={c.slug} /></Fold>
-      </> : <Mdx source={c.body} />}</div>
+      <div className="wrap case-body">
+        <Mdx source={story} />
+        {build && <Fold id={FOLDS[c.slug].id} title={FOLDS[c.slug].title} note={FOLDS[c.slug].note}><Mdx source={build} /></Fold>}
+        {build && c.slug in FILMS && <Fold id={FOLDS[c.slug].film} title="Watch the walkthrough" note="30 seconds"><Film name={c.slug} /></Fold>}
+      </div>
       <section className="wrap case-talk" aria-labelledby="talk">
         <h2 id="talk">Working on something similar?</h2>
         <div className="row" style={{ marginTop: '1.25rem' }}>
           <TrackLink className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('A conversation about ' + c.title)}`} event="cta_email" data={{ where: c.slug }}>Email Sai</TrackLink>
           <Link className="btn ghost" href="/hire#time">Suggest a call</Link>
-          <Link href="/cv">Read my CV</Link>
+          <Link href="/#job">Check me against your job</Link>
         </div>
       </section>
       <div className="wrap"><nav className="case-next" aria-label="Next project">

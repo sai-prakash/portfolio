@@ -11,7 +11,7 @@ import { tellDot } from '@/components/dot/bus';
 export type Sentence = { text: string; before: string; source: string; url: string };
 export type FieldApi = { rect: (i: number) => DOMRect | null; visit: (i: number) => void; order: (o: Arrange) => void };
 /** `over` lifts the sentence clear of a finger or the dragged dot. */
-type Open = { i: number; how: 'near' | 'kept' | 'shown'; over?: boolean };
+type Open = { i: number; how: 'near' | 'kept'; over?: boolean };
 type Props = { lines: Line[]; starts: number[]; small: boolean; heat: Map<number, number>; won: number[]; say: string; api: React.Ref<FieldApi>; load: () => Promise<Sentence[]>; how: () => void };
 
 const WAYS: { order: Arrange; say: string }[] = [{ order: 'page', say: 'Back to a page' }, { order: 'time', say: 'Sort by year' }, { order: 'project', say: 'Sort by project' }, { order: 'triangle', say: 'Draw a picture' }, { order: 'temple', say: 'Draw another' }, { order: 'monster', say: 'Draw one more' }];
@@ -22,7 +22,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Every sentence on this site as a bar. Read one, light some up by typing, or rearrange them all. */
 export default function Field({ lines, starts, small, heat, won, say, api, load, how }: Props) {
   const slot = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), reader = useRef<HTMLDivElement>(null), spot = useRef<HTMLElement>(null);
-  const engine = useRef<Engine | null>(null), texts = useRef<Sentence[] | null>(null), touched = useRef(false);
+  const engine = useRef<Engine | null>(null), texts = useRef<Sentence[] | null>(null);
   const [, ready] = useState(0);
   const [order, setOrder] = useState<Arrange>('page');
   const [open, setOpen] = useState<Open | null>(null);
@@ -35,7 +35,7 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
   const get = useCallback(async () => { if (!texts.current) { texts.current = await load(); ready((v) => v + 1); } return texts.current; }, [load]);
   /* Each look has a number. If the finger has gone by the time the words load, that look is dropped. */
   const look = useRef(0);
-  const read = useCallback((i: number, how: Open['how'], over = false) => { if (how !== 'shown') touched.current = true; const id = ++look.current; get().then(() => id === look.current && setOpen((o) => o?.i === i && o.how === how ? o : { i, how, over })).catch(() => {}); }, [get]);
+  const read = useCallback((i: number, how: Open['how'], over = false) => { const id = ++look.current; get().then(() => id === look.current && setOpen((o) => o?.i === i && o.how === how ? o : { i, how, over })).catch(() => {}); }, [get]);
 
   useImperativeHandle(api, () => ({
     rect: (i) => { const b = engine.current?.goal(i), o = slot.current?.getBoundingClientRect(); return b && o ? new DOMRect(o.left + b.x, o.top + b.y, b.w, b.h) : null; },
@@ -47,17 +47,14 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
     const e = engine.current = makeEngine(canvas.current!, lines), box = slot.current!, timers: ReturnType<typeof setTimeout>[] = [];
     const lend = () => { const o = box.getBoundingClientRect(); return e.all().map((b) => ({ x: o.left + b.x, y: o.top + b.y, w: b.w, h: b.h })); }; LENDERS.add(lend);
     const size = new ResizeObserver(() => setLabels(e.size(box.clientWidth, box.clientHeight))); size.observe(box);
-    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 600)), first = () => { get().catch(() => {}); };
-    /* Once per visit: the triangle becomes the page, then the dot opens one sentence to show how this works. */
-    let fresh = !calm(); try { if (sessionStorage.getItem('field-seen')) fresh = false; sessionStorage.setItem('field-seen', '1'); } catch { /* private windows */ }
-    if (fresh) {
-      e.start('triangle'); timers.push(setTimeout(() => { if (kind.current === 'page') setLabels(e.arrange('page')); }, 850));
-      timers.push(setTimeout(async () => { await get().catch(() => null); if (!touched.current && scrollY < 40) read(starts[0], 'shown'); }, 2300), setTimeout(() => setOpen((o) => o?.how === 'shown' ? null : o), 6400));
-    } else { e.start('page'); idle(first); }
-    const other = (ev: PointerEvent) => { touched.current = true; if (now.current?.how === 'shown' || !box.contains(ev.target as Node)) { look.current++; setOpen(null); } };
-    const key = (ev: KeyboardEvent) => { touched.current = true; if (ev.key === 'Escape') { look.current++; setOpen(null); } };
+    const first = () => { get().catch(() => {}); };
+    /* The bars start as a drawing and become a page when someone reaches them. Nothing opens until they ask. */
+    const seenYet = new IntersectionObserver(([v]) => { if (!v.isIntersecting) return; seenYet.disconnect(); first(); timers.push(setTimeout(() => { if (kind.current === 'page') setLabels(e.arrange('page')); }, 450)); }, { threshold: 0.35 });
+    e.start(calm() ? 'page' : 'triangle'); seenYet.observe(box);
+    const other = (ev: PointerEvent) => { if (!box.contains(ev.target as Node)) { look.current++; setOpen(null); } };
+    const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { look.current++; setOpen(null); } };
     addEventListener('pointerdown', other); addEventListener('keydown', key);
-    return () => { timers.forEach(clearTimeout); size.disconnect(); LENDERS.delete(lend); e.end(); removeEventListener('pointerdown', other); removeEventListener('keydown', key); };
+    return () => { timers.forEach(clearTimeout); size.disconnect(); seenYet.disconnect(); LENDERS.delete(lend); e.end(); removeEventListener('pointerdown', other); removeEventListener('keydown', key); };
   }, [lines, starts, get, read]);
 
   /* Before anyone asks, a few good sentences glow. Each stops once it has been read. */
@@ -75,7 +72,7 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
     el.style.transform = `translate(${x}px, ${y}px)`; e.part({ x, y, w, h }, open.i, open.over);
     if (spot.current) spot.current.style.transform = `translate(${x}px, ${y}px)`;
     tellDot({ visit: spot.current });
-    const t = setTimeout(() => { if (open.how === 'shown' || seen.current.has(open.i)) return; seen.current.add(open.i); e.seen(open.i); setCount(seen.current.size); }, open.how === 'near' ? 380 : 0);
+    const t = setTimeout(() => { if (seen.current.has(open.i)) return; seen.current.add(open.i); e.seen(open.i); setCount(seen.current.size); }, open.how === 'near' ? 380 : 0);
     return () => clearTimeout(t);
   }, [open, labels, won.length]);
 

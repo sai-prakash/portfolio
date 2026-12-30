@@ -2,21 +2,16 @@ import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { getWork } from '@/lib/content';
 import ProjectRows from '@/components/ProjectRows';
-import Sketch from '@/components/sketch/Sketch';
+import { PLATES } from '@/lib/plates';
+import Plate from '@/components/Plate';
 import '@/components/case/case.css';
 
 export const metadata = pageMetadata(
   '/work',
   'Work: case studies in applied AI and design engineering',
-  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system compliance check, and a mobile app for field sales at SAP.',
+  'Case studies from Sai Prakash: AI review tools at JPMorgan Chase, a design system compliance check, and a dealer portal at SAP.',
 );
 
-const art: Record<string, string> = {
-  'golden-datasets': 'golden-datasets',
-  'design-system-checks': 'linter',
-  'liquidity-co-pilot': 'short',
-  'tyre-portal': 'tyres',
-};
 
 /** What someone can do on the page, so they know before they open it. */
 const inside: Record<string, string> = {
@@ -35,7 +30,7 @@ export default function WorkPage() {
   const work = getWork().filter(c => !waiting.has(c.slug));
   const sections = [
     { id: 'technical', title: 'Engineering studies', items: work.filter(c => studies.has(c.slug)) },
-    { id: 'sap', title: 'More work at SAP', items: work.filter(c => !art[c.slug] && !studies.has(c.slug) && !notes.has(c.slug)) },
+    { id: 'sap', title: 'More work at SAP', items: work.filter(c => !PLATES[c.slug] && !studies.has(c.slug) && !notes.has(c.slug)) },
     { id: 'methods', title: 'How this site is made', items: work.filter(c => notes.has(c.slug)) },
   ];
 
@@ -44,9 +39,9 @@ export default function WorkPage() {
       <h1>Selected work</h1>
       <p>Short on time? Start with <Link href="/work/golden-datasets">golden datasets for AI</Link>. The examples use made-up data.</p>
       <ol className="work-leads">
-        {work.filter(c => art[c.slug]).map(c => (
+        {work.filter(c => PLATES[c.slug]).map(c => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
-            <Sketch name={art[c.slug]} />
+            <Plate slug={c.slug} sizes="205px" />
             <div>
               <h2>{c.summary}</h2>
               <p className="is-result">{c.slug === 'golden-datasets' ? 'Used by 15+ GenAI projects. A 90-minute job now takes about 20.' : c.result}</p>

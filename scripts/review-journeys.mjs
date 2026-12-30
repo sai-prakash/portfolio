@@ -22,7 +22,43 @@ try {
     const press = name => page.getByRole('button', { name, exact: true }).press('Enter');
 
     await visit('/');
-    const sample = page.locator('.sample');
+    // The dot keeps quiet on the first screen of a long page.
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('.dot').evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
+    // Three answers, one mistake. A right answer explains itself, and the wrong one leads to the tool.
+    const slipOf = page.locator('.catch');
+    await slipOf.getByRole('button', { name: /Delivery records/ }).press('Enter');
+    await slipOf.getByText('That one is right. Clause 4.3 says so. Look again.').waitFor();
+    await slipOf.getByRole('button', { name: /Payment due/ }).press('Enter');
+    await slipOf.getByText('You caught it on try 2.').waitFor();
+    assert.match(await slipOf.locator('[data-state=fixed]').innerText(), /60 days 30 days/);
+    assert.equal(await slipOf.getByRole('link', { name: 'See the tool' }).getAttribute('href'), '/work/golden-datasets#reviewed');
+    // Then it checks me against a job, and the email carries the lines.
+    await press('Try a made-up job');
+    const mail = page.getByRole('link', { name: 'Email me these lines' });
+    assert.match(decodeURIComponent(await mail.getAttribute('href')), /related work for:[\s\S]*React[\s\S]*ask you about:[\s\S]*Swift[\s\S]*German/);
+    assert.equal(await page.locator('.jc-sheet li[data-how=none]').count(), 2);
+    await press('Check another ad');
+    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
+
+    await visit('/break');
+    // The visitor breaks the real page. It is measured, and it puts itself right.
+    const slip = page.locator('.brk-slip'), seen = i => slip.locator(`[data-part=${['fade', 'shrink', 'tilt'][i]}] output`).innerText();
+    const whole = [await seen(0), await seen(1), await seen(2)];
+    for (const [i, part, bad] of [[0, 'Fade the headline', /^1\.\d to 1$/], [1, 'Shrink the button', /^2\d px$/], [2, 'Tilt the page', /^5\.0°$/]]) {
+      await slip.getByRole('slider', { name: part }).press('Enter');
+      await slip.getByText('You broke it.').waitFor();
+      assert.match(await seen(i), bad);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), part + ' overflows');
+      await slip.getByText(i === 2 ? 'Still standing.' : 'It fixed itself.').waitFor();
+      assert.equal(await seen(i), whole[i], part + ' is put right');
+    }
+    assert.equal(await page.locator('#main').evaluate(el => getComputedStyle(el).transform), 'none');
+    await visit('/catch');
+    await page.locator('.catch').getByRole('button', { name: /Payment due/ }).press('Enter');
+    await page.locator('.catch').getByText(/^You caught it in \d+ seconds?\.$|^You caught it\.$/).waitFor();
+
+    await visit('/ask');
     // Every sentence is a bar. Typing lights some up, and a question answers in the site's own words.
     const home = page.locator('.ask');
     await home.getByRole('textbox', { name: 'Ask about my work' }).fill('design system');
@@ -55,10 +91,10 @@ try {
     assert.match(decodeURIComponent(await home.getByRole('link', { name: 'Ask me about the 2 open lines' }).getAttribute('href')), /Swift[\s\S]*German/);
     await press('Back to the start');
     // Choosing who you are must not move anything else on the page.
-    const spot = () => page.evaluate(() => ['.ask h1', '.ask-field', '.ask-who'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)));
+    const spot = () => page.evaluate(() => ['.ask-title', '.ask-field', '.ask-who'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)));
     const before = await spot();
     await press('recruiter');
-    await home.getByText('About three months after an offer').waitFor();
+    await home.getByText('Needs sponsorship').waitFor();
     assert.deepEqual(await spot(), before, 'The page stays still');
     await press('Show the bars again');
     assert.deepEqual(await spot(), before);
@@ -82,11 +118,9 @@ try {
     await page.keyboard.press('Escape');
     await line.waitFor({ state: 'detached' });
     if (!phone) { await press('Draw one more'); await press('Back to a page'); }
-    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
     // The dot says in words what it does, shows what it noticed, and forgets on request.
     const dot = page.locator('.dot');
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.getByRole('button', { name: 'Scroll for more' }).press('Enter');
+    await page.evaluate(() => scrollTo(0, innerHeight));
     await page.getByRole('button', { name: /Your visit|Need a hand|Shall we talk/ }).press('Enter');
     const said = page.getByRole('dialog', { name: 'This dot is you' });
     assert.match(await said.innerText(), /You told me you’re a recruiter/);
@@ -94,11 +128,6 @@ try {
     assert.doesNotMatch(await said.innerText(), /recruiter/);
     await page.keyboard.press('Escape');
     assert.ok(await dot.evaluate(el => el === document.activeElement), 'Focus returns to the dot');
-    await press('Check the source');
-    assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
-    await press('Use clause 4.2');
-    assert.match(await sample.getByRole('status').innerText(), /Corrected to 30 days/);
-    await press('Reset example');
     // A stray key press must not change the page.
     await page.keyboard.press('a');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.view ?? ''), '');
@@ -229,6 +258,11 @@ try {
     await pipe.getByRole('button', { name: 'The two models disagree' }).press('Enter');
     await pipe.getByRole('button', { name: /30 days/ }).press('Enter');
     assert.match(await pipe.innerText(), /Clause 4.2 is about payment/);
+    // On a phone the page opens as readable text. The drawn page is one press away.
+    if (width <= 560) {
+      assert.ok(await page.locator('.wb-sheet').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
+      await page.getByRole('button', { name: 'As text', exact: true }).press('Enter');
+    }
     for (const tool of ['Select text', 'Draw a box']) {
       await page.getByRole('button', { name: tool, exact: true }).click();
       await page.locator('.pf-window').scrollIntoViewIfNeeded();
@@ -258,23 +292,46 @@ try {
 
     // A menu link turns the page: it starts at the top and the lines of text are gone again.
     await visit('/work');
-    await page.getByRole('link', { name: 'About', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    assert.equal(await menu.getByRole('link').count(), 8);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Menu', 'Focus goes back to the menu button');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await menu.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('combobox', { name: 'Search commands' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await menu.getByRole('link', { name: 'About', exact: true }).click();
     await page.waitForURL('**/about'); await page.waitForTimeout(1400);
     assert.equal(await page.evaluate(() => scrollY), 0, 'About starts at the beginning');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.turn ?? ''), '');
-    // The film runs on the scroll bar. Play moves it, and any key stops it.
+    assert.equal(await page.getByRole('dialog').count(), 0, 'The menu has closed');
+    // Testimonials can be read without watching anything.
+    assert.ok(await page.locator('#said').evaluate((el) => el.getBoundingClientRect().top < 1000), 'What colleagues said is near the top');
+    // The film plays only when someone asks. It can be paused, moved and closed.
+    const tale = page.getByRole('dialog', { name: 'My story' }), scene = (text) => tale.locator('li[data-on]', { hasText: text }).waitFor();
+    await press('Play my story 1 min');
+    await scene('This is how I got here');
+    await scene('New calculator');
+    await tale.getByRole('button', { name: 'Pause' }).press('Enter');
+    const bar = tale.getByRole('slider', { name: 'Move through my story' });
+    await bar.press('ArrowRight'); await scene('I drew cards by hand');
+    await bar.press('End'); await tale.getByRole('link', { name: 'Suggest a call' }).waitFor();
+    await tale.getByRole('button', { name: 'Close' }).press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'play', 'Focus goes back to the play button');
+    assert.equal(await page.evaluate(() => scrollY), 0, 'The page has not moved');
+    // A link to one part of the story opens it there, and waits.
     await page.goto('about:blank');
     await visit('/about#marquee');
-    const tale = page.locator('.tale-track');
-    await tale.locator('li[data-on]', { hasText: 'Scolded again' }).waitFor();
-    await page.evaluate(() => scrollTo(0, 0));
-    await tale.locator('li[data-on]', { hasText: 'I design it, build it' }).waitFor();
-    await press('Play my story');
-    await tale.locator('li[data-on]', { hasText: 'New calculator' }).waitFor();
-    await page.keyboard.press('Shift');
+    await scene('Scolded again');
     await tale.getByRole('button', { name: 'Play', exact: true }).waitFor();
-    await page.evaluate(() => document.getElementById('next').scrollIntoView());
-    await tale.getByRole('link', { name: 'Suggest a call' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !location.hash);
+    await page.goto('about:blank'); await visit('/about#next');
+    await tale.getByRole('link', { name: 'Suggest a call' }).press('Enter');
+    await page.waitForURL('**/hire#time');
+    assert.equal(await page.getByRole('dialog').count(), 0);
 
     await visit('/playground');
     const tv = page.locator('.tv-room');

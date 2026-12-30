@@ -9,7 +9,7 @@ import './ask.css';
 export default function PickTime() {
   const [days, setDays] = useState<Slot[][] | null>(null);
   const [zone, setZone] = useState('');
-  useEffect(() => { setDays(slots(Date.now(), (t) => -new Date(t).getTimezoneOffset())); setZone(Intl.DateTimeFormat().resolvedOptions().timeZone); }, []);
+  useEffect(() => { const here = Intl.DateTimeFormat().resolvedOptions().timeZone; setZone(here); setDays(slots(Date.now(), (t) => -new Date(t).getTimezoneOffset(), here)); }, []);
   const time = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const day = (at: number, long = false) => new Date(at).toLocaleDateString('en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
   const mail = (at: number) => `mailto:${site.email}?subject=${encodeURIComponent('A call with Sai')}&body=${encodeURIComponent(`Hi Sai,\n\nWould a 30-minute call work on ${day(at, true)} at ${time(at)} (${zone})? That is ${inBengaluru(at)} for you in Bengaluru.\n\nThe role or project:\n`)}`;

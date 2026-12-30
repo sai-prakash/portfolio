@@ -2,8 +2,8 @@
 import { useState } from 'react';
 
 const tokens: Record<string, string> = {
-  'ink': '#17191E', 'ink-2': '#5A5F68', 'haldi': '#FFD84D', 'kumkum': '#B3261E', 'pass': '#1B6E47',
-  'paper': '#FFFFFF', 'haldi-wash': '#FFE588', 'line': '#D9DCE1', 'muted-grey': '#9AA0BF',
+  'ink': '#151410', 'ink-2': '#555148', 'haldi': '#FFC528', 'kumkum': '#B3261E', 'pass': '#1B6E47',
+  'paper': '#FAF6EE', 'haldi-wash': '#FFE588', 'line': '#D3CBBD', 'muted-grey': '#9AA0BF',
 };
 function lum(hex: string) {
   const c = hex.slice(1).match(/../g)!.map((h) => parseInt(h, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));

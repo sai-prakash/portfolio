@@ -1,8 +1,7 @@
 /* Home: every sentence on the site is a bar in a field. A question picks some, and they become the answer. */
-.ask { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding-block: clamp(1rem, 3vw, 2.4rem) clamp(2.6rem, 6vw, 5rem); font-size: var(--fs-m); }
-.ask h1 { font-size: var(--fs-hero); line-height: 1; letter-spacing: -0.042em; text-wrap: balance; }
-.ask h1 [data-dot-home] { display: inline-block; width: max(16px, 0.24em); height: max(16px, 0.24em); margin-left: 0.12em; }
-.ask .ask-role { margin: 1rem 0 0; font-size: var(--fs-h); line-height: 1.45; color: var(--ink-2); max-width: 34rem; }
+.ask { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding-block: clamp(3.5rem, 8vw, 6.5rem) 0; font-size: var(--fs-m); }
+.ask-title { font-size: var(--fs-2xl); text-wrap: balance; scroll-margin-top: 1.5rem; }
+.ask .ask-role { margin: 0.8rem 0 0; font-size: var(--fs-l); line-height: 1.45; color: var(--ink-2); max-width: 34rem; }
 .ask-field { display: flex; margin-top: 1.5rem; max-width: 38rem; border: 1.5px solid var(--ink); border-radius: var(--r-inset); background: var(--card); overflow: hidden; }
 .ask-field:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ask-field input { flex: 1; min-width: 0; min-height: 54px; padding: 0 1rem; border: 0; outline: 0; background: none; color: var(--ink); font: 400 var(--fs-l) var(--f-text); }
@@ -150,20 +149,18 @@
 
 @media (min-width: 900px) {
   .ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: clamp(2.6rem, 5vw, 4.5rem); row-gap: 0.6rem; align-items: start; }
-  .ask:not([data-open]) .ask-top { align-self: center; grid-row: 1 / span 2; padding-bottom: 3rem; }
+  .ask:not([data-open]) .ask-top { grid-row: 1 / span 2; }
   .ask-stage { grid-column: 2; grid-row: 1 / span 2; }
   .ask[data-open] { grid-template-rows: auto 1fr; }
-  :is(.field, .field[data-tall]) .field-slot { height: clamp(380px, 100vh - 320px, 680px); }
+  :is(.field, .field[data-tall]) .field-slot { height: clamp(340px, 100vh - 420px, 480px); }
   .ask-out { grid-column: 1; }
-  .ask h1 { font-size: var(--fs-3xl); line-height: 1.04; }
   .ask[data-open] .ask-stage { position: sticky; top: 1.4rem; }
 }
 .ask[data-open] :is(.ask-role, .ask-who, .ask-person) { display: none; }
-.ask[data-open] h1 { font-size: var(--fs-h); letter-spacing: -0.015em; line-height: 1.25; }
+.ask[data-open] .ask-title { font-size: var(--fs-h); letter-spacing: -0.015em; line-height: 1.25; }
 .ask[data-open] .ask-field { margin-top: 0.8rem; }
 /* On a phone: one question, two shortcuts and a smaller map. Everything else waits further down. */
 @media (max-width: 640px) {
-  .ask .ask-role { font-size: var(--fs-l); }
   .ask-who [data-more], .ask-who i { display: none; }
   .ask-who b { display: inline; }
   .ask:not([data-open]) .field-top button, .field-ways button + button { display: none; }

@@ -8,6 +8,10 @@ import { toggleTheme } from './ThemeToggle';
 import { toggleAgentView } from './AgentView';
 import { openAsk } from './AskButton';
 
+const OPEN = 'palette:open';
+/** The menu opens this, and so do Command K and Control K. */
+export const openPalette = () => { window.dispatchEvent(new Event(OPEN)); };
+
 type Item = { id: string; group: 'Go to' | 'Case studies' | 'Actions'; label: string; run: () => void };
 type Props = { cases: { slug: string; title: string }[]; hasPosts: boolean };
 
@@ -77,8 +81,8 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
         if (dlg.current?.open) dlg.current.close(); else open();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey); window.addEventListener(OPEN, open);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener(OPEN, open); };
   }, [open]);
 
   useEffect(() => { setActive(0); }, [q]);
@@ -105,9 +109,6 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
   let idx = -1;
   return (
     <>
-      <button type="button" className="icon-btn has-label cmd-btn" title="Open command menu (⌘K or Ctrl+K)" aria-keyshortcuts="Meta+k Control+k" aria-haspopup="dialog" onClick={open}>
-        <span className="cmd-wide">Search</span><span className="cmd-narrow">Menu</span>
-      </button>
       <dialog
         ref={dlg}
         className="cmd"
