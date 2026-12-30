@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PickTime from '@/components/ask/PickTime';
 import MyStory from '@/components/story/MyStory';
-import { plateOf } from '@/lib/plates';
+import Plate from '@/components/Plate';
 import { QUOTES } from '@/lib/quotes';
 import { site } from '@/lib/site';
 import '@/app/(site)/engineering.css';
@@ -31,7 +31,7 @@ export default function Home() {
         <h2 id="selected">Three projects, three things to catch</h2>
         <ol>{projects.map((p) => (
           <li key={p.slug}><Link href={`/work/${p.slug}`}>
-            <img className="etching" src={plateOf(p.slug)} alt="" width="1280" height="1600" loading="lazy" />
+            <Plate slug={p.slug} sizes="(max-width: 820px) 120px, 30vw" lazy />
             <div>
               <p className="cover-where">{p.where}</p>
               <h3>{p.name}</h3>

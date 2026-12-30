@@ -14,7 +14,7 @@ import Film from '@/components/film/Film';
 import { FILMS } from '@/components/film/films';
 import TrackLink from '@/components/TrackLink';
 import JsonLd from '@/components/JsonLd';
-import { plateOf } from '@/lib/plates';
+import Plate from '@/components/Plate';
 import { site } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -66,7 +66,6 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   // ds-bench has no results yet, so nobody is sent there as the next project.
   const onward = all.filter((w) => w.slug !== 'ds-bench-de' || w.slug === c.slug);
   const next = onward[(onward.findIndex((w) => w.slug === c.slug) + 1) % onward.length];
-  const plate = plateOf(c.slug);
   const { story, build } = split(c.body, FOLDS[c.slug]);
   return (
     <article>
@@ -75,7 +74,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <h1>{c.headline || c.title}</h1>
           <p>{c.description}</p>
         </div>
-        {plate && <img className="etching" src={plate} alt="" width="1280" height="1600" />}
+        <Plate slug={c.slug} sizes="(max-width: 820px) 192px, 336px" />
         <dl className="case-facts">
           {c.result && <div className="is-result"><dt>Result</dt><dd>{c.result}</dd></div>}
           {c.role && <div><dt>My part</dt><dd>{c.role}</dd></div>}

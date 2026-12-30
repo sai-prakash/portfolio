@@ -54,7 +54,7 @@
  .engineer #work .eng-feature-top{padding-inline:0}
 }
 @media(max-width:640px){.site-header .wrap a.brand{font-size:var(--fs-h)}}
-.etching{background-color:var(--sheet)}
+.plate{display:contents}
 @media(max-width:640px){.site-header>.wrap .brand{font-size:var(--fs-h)}}
 
 /* The review slip keeps its ink and paper in both themes. */
@@ -110,7 +110,7 @@
  .proof noscript{display:block;padding:1rem}
 }
 
-.about-print .etching{background:none;max-height:26rem}
+.about-print .etching{max-height:26rem}
 .proof-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Covers: one engraving, one name, one result. The same three on Home, Work and each case. */
@@ -129,7 +129,7 @@
 .covers-more a:last-child{margin-left:auto;font-weight:600}
 .case-head:has(.etching){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);column-gap:clamp(2rem,6vw,6rem);align-items:center}
 .case-head>div>p{margin:1.5rem 0 0;max-width:var(--measure);font-size:var(--fs-h);line-height:1.5;color:var(--ink-2)}
-.case-head>:not(div,.etching){grid-column:1/-1}
+.case-head>:not(div,.plate){grid-column:1/-1}
 @media(max-width:820px){
  .covers ol{grid-template-columns:1fr;gap:2.6rem}
  .covers li a{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr);gap:1.2rem;align-items:start;border-top:1px solid var(--line);padding-top:1.2rem}

@@ -258,6 +258,11 @@ try {
     await pipe.getByRole('button', { name: 'The two models disagree' }).press('Enter');
     await pipe.getByRole('button', { name: /30 days/ }).press('Enter');
     assert.match(await pipe.innerText(), /Clause 4.2 is about payment/);
+    // On a phone the page opens as readable text. The drawn page is one press away.
+    if (width <= 560) {
+      assert.ok(await page.locator('.wb-sheet').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
+      await page.getByRole('button', { name: 'As text', exact: true }).press('Enter');
+    }
     for (const tool of ['Select text', 'Draw a box']) {
       await page.getByRole('button', { name: tool, exact: true }).click();
       await page.locator('.pf-window').scrollIntoViewIfNeeded();

@@ -2,7 +2,8 @@ import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { getWork } from '@/lib/content';
 import ProjectRows from '@/components/ProjectRows';
-import { PLATES, plateOf } from '@/lib/plates';
+import { PLATES } from '@/lib/plates';
+import Plate from '@/components/Plate';
 import '@/components/case/case.css';
 
 export const metadata = pageMetadata(
@@ -40,7 +41,7 @@ export default function WorkPage() {
       <ol className="work-leads">
         {work.filter(c => PLATES[c.slug]).map(c => (
           <li key={c.slug}><Link href={`/work/${c.slug}`}>
-            <img className="etching" src={plateOf(c.slug)} alt="" width="1280" height="1600" />
+            <Plate slug={c.slug} sizes="205px" />
             <div>
               <h2>{c.summary}</h2>
               <p className="is-result">{c.slug === 'golden-datasets' ? 'Used by 15+ GenAI projects. A 90-minute job now takes about 20.' : c.result}</p>

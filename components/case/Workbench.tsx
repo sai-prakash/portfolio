@@ -31,6 +31,8 @@ export default function Workbench() {
   const sourceRef = useRef<HTMLDivElement>(null);
   const [transcript, setTranscript] = useState(false);
   useEffect(() => {
+    // The drawn page shrinks to about 10px text on a phone, so start with the same page as text.
+    if (matchMedia('(max-width: 560px)').matches) setTranscript(true);
     if (location.hash === '#reviewed') {
       setDone({ term: { kind: 'corrected', value: '30 days' } });
       setSay('Your correction from Home. Payment is due in 30 days. The original 60 days referred to records.');

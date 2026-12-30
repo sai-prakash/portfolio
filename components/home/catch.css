@@ -36,6 +36,6 @@
 .catch-alone { grid-template-columns: minmax(0, 1fr); }
 .catch-alone > .kinetic { grid-area: auto; width: min(100%, 34rem); max-width: none; container-type: inline-size; }
 .catch-alone > section { width: min(100%, 34rem); }
-@media (max-width: 520px) { .catch .catch-title { min-height: 2.1em; } .opening .open-do .btn { padding-inline: 1rem; } }
+@media (max-width: 520px) { .catch .catch-title { min-height: 2.1em; } .opening .open-do { column-gap: .85rem; } .opening .open-do .btn { padding-inline: 1rem; } }
 @media (max-width: 820px) { .engineer .edition.opening .kinetic { width: 96%; margin: 1.6rem auto 2rem; } .catch-alone > .kinetic { width: 96%; } }
 .talk-facts { margin: .8rem 0 0; }
