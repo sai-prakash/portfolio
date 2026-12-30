@@ -2,7 +2,7 @@ import type { Material } from './materials';
 
 /* How the floor is drawn. The material is worked out once, as slopes and colour, and kept. Flour is loose grains, each with its own
    weight, laid into a height map. Then one light passes over both, so grain, scratch, thread and heap all answer the same lamp.
-   By night, flour lies on the floor. By day the floor is itself a bed of flour, and a finger draws into it: there is no dark mark, only relief. */
+   By night, flour lies on the floor. By day the powder is turmeric, on white. */
 export const F = 8; // x, y, vx, vy, moved, size, seed, born
 const HEAD = `#version 300 es
 precision highp float;
@@ -47,7 +47,6 @@ const LIGHT = `${HEAD}uniform sampler2D T, A, B, P; uniform vec2 size, res; unif
 uniform vec3 baseA, baseB, madeA, madeB; uniform vec4 wovenA, wovenB; uniform vec4 prints[16]; uniform int count; out vec4 o;
 vec4 pw(vec2 u) { return textureLod(P, u, 0.); }
 float heap(vec4 v) { return min(v.a, 1.5) * 2.3 + v.r * 1.25; }
-float groove(float b) { return 1.15 * exp(-pow((b - .17) / .1, 2.)) - 2.9 * smoothstep(.2, .95, b); }
 void main() {
   vec2 uv = gl_FragCoord.xy / res, p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / dpr + vec2(0, top); vec4 c = texture(T, p / cell / size);
   bool turning = wave.z < 9000.; float gone = turning ? length(p - wave.xy) + (vn(p * .03) - .5) * 60. : 0., k = turning ? 1. - smoothstep(wave.z - 90., wave.z, gone) : 1.;
@@ -76,7 +75,11 @@ void main() {
     // Clean and white: one soft light from above, and nothing darker than a fold
     vec2 way = normalize(mix(roomy, dir, .35)); float s = -dot(slope, way) * -1.; col = base * (1. + (g.z - .5) * .05 * calm) + s * vec3(.020, .021, .024);
     if (woven.x > .01) { vec2 lean = c.xy; float turn = dot(lean, way); col += woven.x * calm * (turn > 0. ? turn * .010 : turn * .032) * vec3(1., 1.02, 1.08); }
-    vec2 r = vec2(groove(vr.a) - groove(vl.a), groove(vd.a) - groove(vu.a)); float f = dot(r, way), deep = smoothstep(.2, .95, v.a) * open; col += open * (f > 0. ? min(f * .03, .05) * vec3(1.) : max(f * .062, -.17) * vec3(1.08, 1., .88)) - deep * vec3(.034, .031, .025);
+    // By day the powder is turmeric. White on white can't be seen, and any grey shadow looks like dirt, so its shade is a deeper gold.
+    if (open > .01) {
+      float h0 = heap(v), shade = 0.; for (int i = 1; i <= 4; i++) { float s = float(i) * 1.3; shade = max(shade, smoothstep(.1, 1.4, heap(pw(uv + vec2(way.x, -way.y) * s * dpr / res)) - h0 - s * .42)); } col = mix(col, col * vec3(.93, .80, .50), shade * .62 * open);
+      float cover = smoothstep(.12, .46, v.a * .8 + v.r * .85) * open; if (cover > 0.) { vec3 n = normalize(vec3(heap(vl) - heap(vr), heap(vu) - heap(vd), 1.7)); float lit = clamp(.62 + dot(n.xy, way) * .62 + (hash(floor(p * 1.6)) - .5) * .22, 0., 1.); col = mix(col, mix(vec3(.80, .47, .02), vec3(1., .80, .20), lit), cover * .96); }
+    }
     if (woven.w > .01) col += woven.w * calm * near * exp(-to.x * to.x / 9000.) * (g.y - .3) * .05; col += fall * .012;
   }
   float rim = turning && wave.z > 0. ? smoothstep(60., 0., abs(gone - wave.z + 45.)) : 0.; col += (dark ? .10 : -.035) * rim * open;

@@ -57,7 +57,7 @@ export const heights = [
 export const jobs = [
   { name: 'Stone', rule: 'The floor. It’s quiet, and it carries the words.' },
   { name: 'Paper', rule: 'Anything to read closely or check. It lies on the floor and throws a shadow.' },
-  { name: 'Flour', rule: 'The visitor. Their hand puts it there, and so does their reading.' },
+  { name: 'Flour', rule: 'The visitor. A clear stroke of the hand puts it there: white rice flour in the dark, turmeric in the light.' },
   { name: 'Yellow', rule: 'Evidence, and the dots of a kolam. Never decoration.' },
   { name: 'Lamp', rule: 'There’s one, in the visitor’s hand. Every shadow on the page points away from it.' },
   { name: 'Sound', rule: 'Only when someone asks for it. It’s in the voice of the surface.' },
