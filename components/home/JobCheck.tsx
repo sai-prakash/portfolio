@@ -4,9 +4,10 @@ import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import type { Checked } from '@/lib/ask/evidence';
 import type { Passage } from '@/lib/ask/find';
-import { jobEmail } from '@/lib/ask/email';
+import { jobBrief, jobEmail } from '@/lib/ask/email';
 import { site } from '@/lib/site';
 import { track } from '@/lib/visits';
+import './break.css';
 
 type Line = Checked & { need: string; from?: string; url?: string };
 const MOST = 40;
@@ -15,7 +16,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
 /** After the page has checked itself, it checks me against the visitor's job, one line at a time. */
 export default function JobCheck() {
-  const [lines, setLines] = useState<Line[] | null>(null), [left, setLeft] = useState(0), [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  const [lines, setLines] = useState<Line[] | null>(null), [left, setLeft] = useState(0), [error, setError] = useState(''), [busy, setBusy] = useState(false), [copied, setCopied] = useState('');
   const head = useRef<HTMLParagraphElement>(null), box = useRef<HTMLTextAreaElement>(null);
   async function check(text: string) {
     setError(''); setBusy(true); track('home_job_checked', {});
@@ -25,6 +26,10 @@ export default function JobCheck() {
       const next = all.slice(0, MOST).map((need) => { const r = test(need, used), p = r.evidence && passages[r.evidence.i]; return { ...r, need, from: p ? (p.kind === 'cv' ? `CV, ${p.title}` : p.kind === 'about' ? 'About me' : p.title) : undefined, url: p?.url }; });
       flushSync(() => { setLines(next); setLeft(all.length - next.length); }); head.current?.focus({ preventScroll: true }); head.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     } catch { setError('The check didn’t load. Try again, or email me the ad.'); } finally { setBusy(false); }
+  }
+  async function copy() {
+    track('job_brief_copied');
+    try { await navigator.clipboard.writeText(jobBrief(location.origin, lines!.map((l) => ({ ...l, quote: l.evidence?.quote })))); setCopied('Copied. Paste it into an email or a message.'); } catch { setCopied('Your browser blocked the copy. Use the email button instead.'); }
   }
   const has = lines?.filter((l) => l.how === 'found' || l.how === 'near').length ?? 0, open = lines?.filter((l) => l.how === 'ask').length ?? 0, none = lines?.filter((l) => l.how === 'none').length ?? 0;
   return (
@@ -50,7 +55,8 @@ export default function JobCheck() {
             </div></li>))}</ol>
           <div className="jc-end">
             <p className="small">This isn’t a score. Read my sentences and judge for yourself.{left > 0 && ` I read the first ${MOST} lines and left out ${left}.`}</p>
-            <div className="row"><a className="btn" href={jobEmail(site.email, lines)} onClick={() => track('cta_email', { where: 'job-check' })}>Email me these lines</a><button type="button" className="btn ghost" onClick={() => { flushSync(() => setLines(null)); box.current?.focus(); }}>Check another ad</button></div>
+            <div className="row"><a className="btn" href={jobEmail(site.email, lines)} onClick={() => track('cta_email', { where: 'job-check' })}>Email me these lines</a><button type="button" className="btn ghost" onClick={() => void copy()}>Copy a brief to forward</button><Link href="/hire#time">Suggest a call</Link><button type="button" className="btn ghost" onClick={() => { setCopied(''); flushSync(() => setLines(null)); box.current?.focus(); }}>Check another ad</button></div>
+            <p className="small" role="status">{copied}</p>
           </div>
         </div>
       )}

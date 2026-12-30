@@ -9,6 +9,8 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/prakashsai/',
   github: 'https://github.com/sai-prakash',
   location: 'Bengaluru, India',
+  // What a recruiter abroad needs to know before a call. Confirmed by Sai.
+  terms: 'I need visa sponsorship and have a 60-day notice period.',
   // Booking link for recruiters. Leave empty to fall back to email.
   calendar: '',
   // Your usual working hours in Bengaluru (IST, UTC+5:30), used by the time-zone overlap on /hire.

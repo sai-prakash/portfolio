@@ -30,8 +30,11 @@ function load() {
 
 /** BM25 over the site's own passages. Small enough to run in the browser instantly. */
 export async function retrieve(query: string, k = 4): Promise<Passage[]> {
-  // Avoid guessing eligibility from prose about relocation or product approvals.
-  if (/\b(visas?|sponsor(?:ship|ed|ing)?|work permits?|work authori[sz]ation|right to work|salary|compensation|his notice period|start date)\b/i.test(query)) return [];
+  // Pay isn't covered here. Sponsorship and notice have one confirmed sentence, so quote that and nothing else.
+  if (/\b(salary|compensation)\b/i.test(query)) return [];
+  if (/\b(visas?|sponsor(?:ship|ed|ing)?|work permits?|work authori[sz]ation|right to work|notice period|start date)\b/i.test(query)) {
+    return (await load()).docs.filter(d => d.kind === 'about' && d.heading === 'Roles I am open to');
+  }
   if (/\b(cv|résumé|resume|curriculum vitae)\b/i.test(query)) {
     return [{ id: 'cv', kind: 'cv', title: 'One-page CV', heading: 'One-page CV', url: '/cv',
       text: 'Open the one-page CV below for work history, skills and a downloadable PDF.' }];

@@ -144,3 +144,4 @@
 .case-talk{padding-top:clamp(1.8rem,4vw,2.8rem)}
 .case-talk>h2{font-size:var(--fs-2xl)}
 .case-next{margin-top:clamp(2rem,4vw,3rem)}
+.covers li .cover-task{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--haldi);text-decoration-thickness:3px;text-underline-offset:.3em}

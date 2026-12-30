@@ -104,7 +104,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <div className="row" style={{ marginTop: '1.25rem' }}>
           <TrackLink className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('A conversation about ' + c.title)}`} event="cta_email" data={{ where: c.slug }}>Email Sai</TrackLink>
           <Link className="btn ghost" href="/hire#time">Suggest a call</Link>
-          <Link href="/cv">Read my CV</Link>
+          <Link href="/#job">Check me against your job</Link>
         </div>
       </section>
       <div className="wrap"><nav className="case-next" aria-label="Next project">

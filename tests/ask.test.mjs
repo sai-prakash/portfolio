@@ -33,7 +33,8 @@ test('the first questions get the right evidence', () => {
   says('Would you move to Dubai?', /open to relocation/);
   says('Are you open to roles in Riyadh?', /open to relocation/);
   says('Can you relocate to the UK?', /open to relocation/);
-  says('When can you start?', /three months/);
+  says('When can you start?', /60-day notice/);
+  says('Do you need visa sponsorship?', /need visa sponsorship/);
   says('How did you start with computers as a kid?', /triangle/);
 });
 test('it says when there is nothing', () => {
@@ -49,6 +50,7 @@ test('the job check never claims what the site can’t show', () => {
   assert.match(check('Experience with React, TypeScript and AWS.').note, /Nothing here about AWS/);
   assert.match(check('Experience with React and TypeScript.').evidence.quote, /code/);
 });
+test('a line about work permits gets the plain answer', () => assert.match(check('Must be authorised to work in the UK without sponsorship.').evidence.quote, /need visa sponsorship/));
 test('each kind of requirement gets the right proof', () => {
   const says = (line, re) => assert.match(check(line).evidence?.quote ?? 'nothing', re, line);
   says('Prototype Figma plugins and agent workflows', /Figma plugin/);

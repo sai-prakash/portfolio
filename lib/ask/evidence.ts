@@ -14,8 +14,8 @@ type Topic = { key: string; test: RegExp; picks: Pick[]; bars?: keyof typeof BAR
 export const TOPICS: Topic[] = [
   { key: 'gap', picks: [], test: /\b(swift|swiftui|kotlin|kubernetes|k8s|terraform|aws|gcp|java(?!script)|golang|rust|c\+\+|angular|vue|unity|unreal|native (ios|android)|(fluent|fluency|c1|c2|b2|native|conversational)[\w ,]*german|german (speaker|fluency)|p&l|graphql|pytorch|tensorflow|cuda|(pre-?)?train\w* (\w+ )?(foundation|large|language) models|fine[- ]?tun\w*|budget|line manag\w*|people manager|phd)\b/i },
   { key: 'german', test: /\b(speak|learn\w*|language|know)\b.*\bgerman\b|\bgerman\b.*\b(language|skills|level)\b/i, picks: [['About Sai', 'My German is at beginner level']] },
-  { key: 'start', test: /\b(notice period|start date|when can (you|he) (start|join)|available from|availability)\b/i, picks: [['About Sai', 'I can start about three months']] },
-  { key: 'move', test: /\b(germany|german|berlin|munich|frankfurt|london|uk|united kingdom|dubai|abu dhabi|uae|emirates|mena|middle east|gulf|saudi|riyadh|jeddah|qatar|doha|bahrain|kuwait|oman|egypt|cairo|morocco|europe|eu|amsterdam|dublin|paris|relocat\w*|visa|sponsorship|based in|where (is|are|does) .*(live|based))\b/i, picks: [['About Sai', 'I am based in Bengaluru'], ['About Sai', 'I can start about three months']] },
+  { key: 'start', test: /\b(visas?|sponsor\w*|work permits?|right to work|notice period|start date|when can (you|he) (start|join)|available from|availability)\b/i, picks: [['About Sai', 'I need visa sponsorship']] },
+  { key: 'move', test: /\b(germany|german|berlin|munich|frankfurt|london|uk|united kingdom|dubai|abu dhabi|uae|emirates|mena|middle east|gulf|saudi|riyadh|jeddah|qatar|doha|bahrain|kuwait|oman|egypt|cairo|morocco|europe|eu|amsterdam|dublin|paris|relocat\w*|visa|sponsorship|based in|where (is|are|does) .*(live|based))\b/i, picks: [['About Sai', 'I am based in Bengaluru'], ['About Sai', 'I need visa sponsorship']] },
   { key: 'child', test: /\b(child(hood)?|grew up|grow up|chapra|as a kid|first computer|how did (you|he) start|passion|logo)\b/i, picks: [['Chapra', 'I typed a few commands'], ['Chapra', 'So I made “Hello, I am Sai”'], ['Chapra', 'I drew cards by hand']] },
   { key: 'wrong', test: /\b(wrong|fail\w*|mistakes?|broke|stuck|stalled|difficult|hardest)\b/i, picks: [['Golden datasets for AI', 'They filled the memory'], ['Liquidity Co-Pilot', 'Each one solved the problem for half'], ['Tyre ordering portal', 'I don’t know if it was built']] },
   { key: 'mcp', test: /\b(mcp|model context protocol|agentic|coding agents?)\b/i, picks: [['JPMorgan Chase', 'Wrote the MCP specifications'], ['Design systems for agents', 'An MCP server lets the agent']] },
@@ -123,7 +123,7 @@ const PROOF: { test: RegExp; picks: Pick[]; near?: true }[] = [
 export function makeChecker({ pick }: ReturnType<typeof makeAnswerer>) {
   /** `used` counts how often a sentence has appeared, so a long ad doesn't get the same one again and again. */
   return (line: string, used: Map<string, number> = new Map()): Checked => {
-    if (PERMIT.test(line)) return { how: 'ask', note: 'My site doesn’t cover work permits.', evidence: pick([ME, 'I am based in Bengaluru']) };
+    if (PERMIT.test(line)) return { how: 'ask', note: '', evidence: pick([ME, 'I need visa sponsorship']) };
     if (YEARS.test(line)) return { how: 'ask', note: 'Please check the dates in my CV.', evidence: pick([ME, 'I have fourteen']) };
     if (PLACE.test(line)) return { how: 'ask', note: 'I’m open to moving. Ask me about the details.', evidence: pick([ME, 'I am based in Bengaluru']) };
     if (/\bgerman\b/i.test(line)) return { how: 'none', note: '', evidence: pick([ME, 'My German is at beginner level']) };

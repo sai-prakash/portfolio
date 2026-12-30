@@ -25,6 +25,23 @@ try {
     // The dot keeps quiet on the first screen of a long page.
     await page.waitForTimeout(400);
     assert.equal(await page.locator('.dot').evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
+    // Three answers, one mistake. A right answer explains itself, and the wrong one leads to the tool.
+    const slipOf = page.locator('.catch');
+    await slipOf.getByRole('button', { name: /Delivery records/ }).press('Enter');
+    await slipOf.getByText('That one is right. Clause 4.3 says so. Look again.').waitFor();
+    await slipOf.getByRole('button', { name: /Payment due/ }).press('Enter');
+    await slipOf.getByText('You caught it on try 2.').waitFor();
+    assert.match(await slipOf.locator('[data-state=fixed]').innerText(), /60 days 30 days/);
+    assert.equal(await slipOf.getByRole('link', { name: 'See the tool' }).getAttribute('href'), '/work/golden-datasets#reviewed');
+    // Then it checks me against a job, and the email carries the lines.
+    await press('Try a made-up job');
+    const mail = page.getByRole('link', { name: 'Email me these lines' });
+    assert.match(decodeURIComponent(await mail.getAttribute('href')), /related work for:[\s\S]*React[\s\S]*ask you about:[\s\S]*Swift[\s\S]*German/);
+    assert.equal(await page.locator('.jc-sheet li[data-how=none]').count(), 2);
+    await press('Check another ad');
+    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
+
+    await visit('/break');
     // The visitor breaks the real page. It is measured, and it puts itself right.
     const slip = page.locator('.brk-slip'), seen = i => slip.locator(`[data-part=${['fade', 'shrink', 'tilt'][i]}] output`).innerText();
     const whole = [await seen(0), await seen(1), await seen(2)];
@@ -37,13 +54,9 @@ try {
       assert.equal(await seen(i), whole[i], part + ' is put right');
     }
     assert.equal(await page.locator('#main').evaluate(el => getComputedStyle(el).transform), 'none');
-    // Then it checks me against a job, and the email carries the lines.
-    await press('Try a made-up job');
-    const mail = page.getByRole('link', { name: 'Email me these lines' });
-    assert.match(decodeURIComponent(await mail.getAttribute('href')), /related work for:[\s\S]*React[\s\S]*ask you about:[\s\S]*Swift[\s\S]*German/);
-    assert.equal(await page.locator('.jc-sheet li[data-how=none]').count(), 2);
-    await press('Check another ad');
-    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
+    await visit('/catch');
+    await page.locator('.catch').getByRole('button', { name: /Payment due/ }).press('Enter');
+    await page.locator('.catch').getByText(/^You caught it in \d+ seconds?\.$|^You caught it\.$/).waitFor();
 
     await visit('/ask');
     // Every sentence is a bar. Typing lights some up, and a question answers in the site's own words.
@@ -81,7 +94,7 @@ try {
     const spot = () => page.evaluate(() => ['.ask-title', '.ask-field', '.ask-who'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)));
     const before = await spot();
     await press('recruiter');
-    await home.getByText('About three months after an offer').waitFor();
+    await home.getByText('Needs sponsorship').waitFor();
     assert.deepEqual(await spot(), before, 'The page stays still');
     await press('Show the bars again');
     assert.deepEqual(await spot(), before);

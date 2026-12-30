@@ -17,7 +17,7 @@ const TITLE: Record<Mood, string> = { rest: 'Go on, break this page.', self: 'So
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2, clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 /** The visitor breaks the real page. This reads the result back from the page, not from the sliders, and puts it right. */
-export default function Break({ children, story }: { children: ReactNode; story: ReactNode }) {
+export default function Break({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null), button = useRef<HTMLAnchorElement>(null), slip = useRef<HTMLDivElement>(null), api = useRef<{ set: (i: number, v: number) => void; full: (i: number) => void; free: (i: number, wait: number) => void; hold: (i: number) => void; at: (i: number) => number } | null>(null);
   const [mood, setMood] = useState<Mood>('rest'), [why, setWhy] = useState(''), [said, setSaid] = useState('');
 
@@ -60,7 +60,7 @@ export default function Break({ children, story }: { children: ReactNode; story:
   const key = (i: number) => (e: KeyboardEvent<HTMLInputElement>) => { const by = { ArrowRight: 0.2, ArrowUp: 0.2, ArrowLeft: -0.2, ArrowDown: -0.2, End: 1, Home: -1 }[e.key]; if (by === undefined) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); api.current!.hold(i); api.current!.full(i); } return; } e.preventDefault(); api.current!.hold(i); api.current!.set(i, api.current!.at(i) + by); api.current!.free(i, 1800); };
 
   return (
-    <section className="edition brk" aria-label="Who I am and what I build" ref={root}>
+    <section className="edition brk" aria-label="A page that checks itself" ref={root}>
       <div className="identity">
         {children}
         <div className="brk-do"><Link className="btn brk-btn" href="/work" ref={button}>See my work</Link><Link href="/cv">Read my CV</Link></div>
@@ -74,11 +74,10 @@ export default function Break({ children, story }: { children: ReactNode; story:
               <span className="brk-name">{p.name}</span><output>&nbsp;</output>
               <span className="brk-line"><input type="range" min="0" max="100" defaultValue="0" aria-label={p.name} onKeyDown={key(i)} onChange={() => {}} /><i aria-hidden="true" /></span>
             </div>))}</div>
-          <p className="brk-why">{why || (mood === 'rest' ? 'Tap or drag one. The numbers are measured live.' : mood === 'done' ? <><a href="#job">Now check me against your job</a></> : <>I built checks like this at work. <Link href="/work/design-system-checks">See how</Link></>)}</p>
+          <p className="brk-why">{why || (mood === 'rest' ? 'Tap or drag one. The numbers are measured live.' : mood === 'done' ? <><Link href="/#job">Now check me against your job</Link></> : <>I built checks like this at work. <Link href="/work/design-system-checks">See how</Link></>)}</p>
           <p className="visually-hidden" role="status">{said}</p>
         </div>
       </div>
-      <div className="location"><p>Bengaluru. Open to moving to the EU, UK or MENA.</p>{story}</div>
     </section>
   );
 }
