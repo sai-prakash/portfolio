@@ -1,0 +1,33 @@
+/* The agreement on Home. HTML first, then the same sheet as an object that can be pulled apart. */
+.agree { min-width: 0; }
+.agree-stage { position: relative; width: min(100%, 25rem, max(16.5rem, calc((100svh - 34rem) / 1.24))); aspect-ratio: 1 / 1.24; margin-inline: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.agree-say { position: relative; max-width: 27rem; margin: 1.9rem auto 0; font-size: var(--fs-m); line-height: 1.45; }
+.agree-say p { margin: 0 0 .8rem; min-height: 2.9em; }
+.agree-say .actions { min-height: 48px; }
+.agree-again { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-m) var(--f-text); text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .2em; cursor: pointer; }
+@media (min-width: 821px) { .agree-stage { width: min(100%, 31rem, calc((100dvh - 19rem) / 1.24)); min-width: 21rem; } }
+/* A: the document. The canvas is wider than its stage, because sheets that come apart need the room. */
+.agree-stage > canvas { position: absolute; left: -22%; top: -14%; width: 144%; height: 128%; pointer-events: none; opacity: 0; }
+[data-made] .agree-stage > canvas { opacity: 1; }
+[data-made] .agree-stage { cursor: grab; } [data-made] .agree-stage[data-held] { cursor: grabbing; }
+.doc-plain { position: absolute; inset: 3% 6%; display: flex; flex-direction: column; padding: 7% 8%; background: var(--sheet); color: var(--sheet-ink); box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--shade) 42%, transparent); overflow: hidden; }
+[data-made] .doc-plain { opacity: 0; }
+.doc-by { margin: 0; font-size: var(--fs-s); font-weight: 600; }
+.doc-says { margin: .4rem 0 1.2rem; font-size: var(--fs-xl); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.doc-says strong { display: block; font-size: 2.1em; line-height: 1.05; letter-spacing: -.045em; font-weight: 600; }
+.doc-says del { font-size: .5em; color: var(--sheet-ink-2); } .doc-says ins { text-decoration: none; white-space: nowrap; }
+.doc-plain ol { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; font-size: var(--fs-s); line-height: 1.45; }
+.doc-plain li { display: flex; gap: .7rem; } .doc-plain b { font-weight: 500; color: var(--sheet-ink-2); }
+.doc-plain mark { background: none; color: inherit; } .doc-plain [data-on] mark { background: var(--sheet-mark); }
+/* The corner takes a finger in any direction. The rest of the sheet still lets a thumb scroll the page. */
+.doc-corner { position: absolute; right: 0; bottom: 0; width: 38%; height: 30%; touch-action: none; }
+.doc-tags { position: absolute; left: -22%; top: -14%; pointer-events: none; }
+.doc-tags span { position: absolute; left: 0; top: 0; opacity: 0; }
+.doc-tags i { position: absolute; right: .5rem; bottom: -.6em; font: 600 var(--fs-s)/1.2 var(--f-text); color: var(--ink); white-space: nowrap; }
+/* The slip's name goes on its other side */
+.doc-tags span:last-child i { right: auto; left: .5rem; }
+@media (prefers-reduced-motion: no-preference) { .agree-stage > canvas, .doc-plain { transition: opacity .5s; } }
+@media (max-width: 899px) { .doc-tags { display: none; } }
+
+@media print { .agree-stage > canvas { display: none; } .doc-plain { opacity: 1 !important; } }
+@media (forced-colors: active) { .agree-stage > canvas { display: none; } [data-made] .doc-plain { opacity: 1; } }

@@ -15,9 +15,3 @@ export const ANSWERS = [
 export type AnswerId = (typeof ANSWERS)[number]['id'];
 
 export const isWrong = (id: AnswerId) => { const a = ANSWERS.find((x) => x.id === id)!; return a.cites !== a.settles; };
-
-/** What someone can say about their result. A long time means the page was left open, so it isn't mentioned. */
-export function boast(seconds: number, tries: number) {
-  const time = seconds >= 1 && seconds <= 90 ? ` in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}` : '';
-  return tries > 1 ? `caught it on try ${tries}` : `caught it${time}`;
-}

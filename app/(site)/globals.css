@@ -21,6 +21,7 @@
 
   /* Sheets and dark panels keep their character in both themes */
   --night: #151410;
+  --shade: #151410;
   --on-night: #FFFFFF;
   --on-night-2: #CFCABE;
   --night-line: #504D44;
@@ -85,6 +86,7 @@
     --pass-wash: #1B3B2C;
     --building: #C4C1B7;
     --night: #2A2924;
+    --shade: #000000;
   }
 }
 :root[data-theme='dark'] {
@@ -104,6 +106,7 @@
   --pass-wash: #1B3B2C;
   --building: #C4C1B7;
   --night: #2A2924;
+  --shade: #000000;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

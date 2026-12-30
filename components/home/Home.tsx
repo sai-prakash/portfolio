@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import PickTime from '@/components/ask/PickTime';
 import MoveNote from '@/components/MoveNote';
-import MyStory from '@/components/story/MyStory';
+import Agreement from '@/components/document/Agreement';
 import Plate from '@/components/Plate';
 import { QUOTES } from '@/lib/quotes';
 import { site } from '@/lib/site';
 import '@/app/(site)/engineering.css';
-import Catch from './Catch';
+import './catch.css';
 import JobCheck from './JobCheck';
 
 const projects = [
@@ -23,15 +23,15 @@ export default function Home() {
         <div className="identity">
           <p>Staff Design Engineer at JPMorgan Chase</p>
           <h1>I design and build<br />AI tools people<br />can check<i aria-hidden="true">.</i></h1>
+          <p className="open-where">I’m Sai Prakash, in Bengaluru. I’m open to moving to the EU, UK or MENA.</p>
           <div className="open-do"><a className="btn" href="#work">See my work</a><Link href="/hire#time">Suggest a call</Link><Link href="/cv">Read my CV</Link></div>
-          <dl className="open-proof">
-            <div><dt>15+</dt><dd>GenAI projects use the dataset tool I designed</dd></div>
-            <div><dt>1,000+</dt><dd>designers have used the Figma plugin I built</dd></div>
-            <div><dt>14 years</dt><dd>at SAP and JPMorgan Chase</dd></div>
-          </dl>
         </div>
-        <div className="kinetic"><Catch /></div>
-        <div className="location"><p>Sai Prakash, Bengaluru. Open to moving to the EU, UK or MENA.</p><MyStory as="link" /></div>
+        <Agreement />
+        <dl className="open-proof">
+          <div><dt>15+</dt><dd>GenAI projects use the dataset tool I designed</dd></div>
+          <div><dt>1,000+</dt><dd>designers have used the Figma plugin I built</dd></div>
+          <div><dt>14 years</dt><dd>at SAP and JPMorgan Chase</dd></div>
+        </dl>
       </section>
       <section className="covers" id="work" aria-labelledby="selected">
         <h2 id="selected">Three projects, three things to catch</h2>
@@ -47,7 +47,7 @@ export default function Home() {
             </div>
           </Link></li>
         ))}</ol>
-        <p className="covers-more">Also: <Link href="/work/liquidity-co-pilot">Liquidity Co-Pilot, from 218 minutes to 37 for one loan facility</Link> <Link href="/work/tyre-portal">SAP dealer portal, where the page needed less data</Link> <Link href="/check">Check your own code for free</Link> <Link href="/work">See all my work</Link></p>
+        <p className="covers-more">Also: <Link href="/work/liquidity-co-pilot">Liquidity Co-Pilot, from 218 minutes to 37 for one loan facility</Link> <Link href="/work/tyre-portal">SAP dealer portal, where the page needed less data</Link> <Link href="/check">Check your own code for free</Link> <Link href="/catch">Try to catch an AI’s mistake</Link> <Link href="/work">See all my work</Link></p>
       </section>
       <JobCheck />
       <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>

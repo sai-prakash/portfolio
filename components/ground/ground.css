@@ -1,0 +1,7 @@
+/* The sheet sits behind everything and scrolls with the page */
+.ground { position: absolute; top: 0; left: 0; z-index: -1; display: block; pointer-events: none; opacity: 0; }
+.ground[data-laid] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .ground { transition: opacity .9s; } }
+html[data-view='agent'] .ground { display: none; }
+@media print { .ground { display: none; } }
+@media (forced-colors: active) { .ground { display: none; } }

@@ -25,14 +25,13 @@ try {
     // The dot keeps quiet on the first screen of a long page.
     await page.waitForTimeout(400);
     assert.equal(await page.locator('.dot').evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
-    // Three answers, one mistake. A right answer explains itself, and the wrong one leads to the tool.
-    const slipOf = page.locator('.catch');
-    await slipOf.getByRole('button', { name: /Delivery records/ }).press('Enter');
-    await slipOf.getByText('That one is right. Clause 4.3 says so. Look again.').waitFor();
-    await slipOf.getByRole('button', { name: /Payment due/ }).press('Enter');
-    await slipOf.getByText('You caught it on try 2.').waitFor();
-    assert.match(await slipOf.locator('[data-state=fixed]').innerText(), /60 days 30 days/);
-    assert.equal(await slipOf.getByRole('link', { name: 'See the tool' }).getAttribute('href'), '/work/golden-datasets#reviewed');
+    // The agreement says what is wrong before anyone touches it. One button checks it, with or without WebGL.
+    const sheet = page.locator('.agree');
+    assert.match(await sheet.getByRole('status').innerText(), /60 days\. It read the wrong clause/);
+    const tool = sheet.getByRole('link', { name: 'Explore the workbench' });
+    for (let i = 0; i < 4 && !(await tool.count()); i++) { await sheet.locator('.agree-say button').press('Enter'); await page.waitForTimeout(700); }
+    assert.equal(await tool.getAttribute('href'), '/work/golden-datasets#reviewed');
+    assert.match(await sheet.locator('.doc-says').innerText(), /30 days/);
     // Then it checks me against a job, and the email carries the lines.
     await press('Try a made-up job');
     const mail = page.getByRole('link', { name: 'Email me these lines' });
@@ -72,8 +71,14 @@ try {
     await page.getByRole('button', { name: 'Check mine' }).press('Enter');
     assert.equal(await page.locator('#ck-box').inputValue(), '');
     await visit('/catch');
-    await page.locator('.catch').getByRole('button', { name: /Payment due/ }).press('Enter');
-    await page.locator('.catch').getByText(/^You caught it in \d+ seconds?\.$|^You caught it\.$/).waitFor();
+    // Three answers, one mistake. A right answer explains itself, and nobody is scored or timed.
+    const slipOf = page.locator('.catch');
+    await slipOf.getByRole('button', { name: /Delivery records/ }).press('Enter');
+    await slipOf.getByText('Clause 4.3 says the same, so that one is right.').waitFor();
+    await slipOf.getByRole('button', { name: /Payment due/ }).press('Enter');
+    await slipOf.getByText('You caught it.').waitFor();
+    assert.match(await slipOf.locator('[data-state=fixed]').innerText(), /60 days 30 days/);
+    assert.equal(await slipOf.getByRole('link', { name: 'See the tool' }).getAttribute('href'), '/work/golden-datasets#reviewed');
 
     await visit('/ask');
     // Every sentence is a bar. Typing lights some up, and a question answers in the site's own words.
