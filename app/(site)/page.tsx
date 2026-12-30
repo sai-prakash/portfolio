@@ -8,6 +8,7 @@ import { STARTS } from '@/lib/ask/starts';
 import { pageOf, placeOf } from '@/lib/ask/places';
 import index from '@/public/search-index.json';
 import MyStory from '@/components/story/MyStory';
+import YourKolam from '@/components/ground/YourKolam';
 import { QUOTES } from '@/lib/quotes';
 import { site } from '@/lib/site';
 import './engineering.css';
@@ -71,6 +72,7 @@ export default function Home() {
         <h2 className="ask-title" id="ask">Ask my work anything</h2>
         <p className="ask-role">It answers with my own sentences, or says it doesn’t know.</p>
       </>} />
+      <YourKolam />
       <section className="home-end" aria-labelledby="talk">
         <h2 id="talk">Shall we talk?</h2>
         <PickTime />

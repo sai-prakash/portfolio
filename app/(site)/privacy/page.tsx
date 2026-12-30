@@ -28,6 +28,7 @@ export default function PrivacyPage() {
         <h2 id="stays">What stays with you</h2>
         <p>Your questions and any job description you paste are read in your browser and never sent to me. The yellow dot’s notes live in this tab.</p>
         <p>The marks you leave on the paper, where you moved, pressed and selected words, are saved in your browser and never sent to me. “Smooth the paper” at the foot of a page deletes that page’s marks.</p>
+        <p>On the home page, your browser also works out which parts you stopped at and for how long, to draw your kolam and describe your path. That lives in the open page and is gone when you leave. Your browser remembers the names of the last few forms, so you get a new one each time. The picture and the film are made on your device. I only see them if you send them.</p>
       </section>
       <section className="block" aria-labelledby="who">
         <h2 id="who">Who handles it</h2>

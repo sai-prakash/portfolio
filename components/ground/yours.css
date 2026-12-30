@@ -1,0 +1,64 @@
+.yours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem clamp(2rem, 6vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 8vw, 6.5rem); }
+.yours[hidden] { display: none; }
+.yours h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; line-height: 1.05; }
+.yours #yours-text { max-width: 28rem; margin: 1.1rem 0 1.5rem; color: var(--ink-2); font-size: var(--fs-h); line-height: 1.45; }
+.yours .row { gap: .8rem 1.4rem; }
+.yours .small { margin: 1.2rem 0 0; color: var(--ink-2); }
+.yours-board { display: block; width: min(100%, 35rem); aspect-ratio: 1; margin-inline: auto; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.yours-board:disabled { cursor: default; }
+.yours canvas { display: block; width: 100%; height: 100%; }
+.yours:not([data-state=done]) #wrap { display: none; }
+.yours[data-state=drawing] #smooth { display: none; }
+@media (min-width: 860px) { .yours { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
+#gift { width: min(66rem, 100vw - 32px); max-width: none; max-height: calc(100dvh - 32px); padding: clamp(1.2rem, 3vw, 2.6rem); border: 0; border-radius: var(--r-card); background: var(--paper); color: var(--ink); overflow: auto; }
+#gift::backdrop { background: color-mix(in srgb, var(--night) 62%, transparent); }
+.gift-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem clamp(1.6rem, 4vw, 3.6rem); align-items: center; }
+.slab { width: min(100%, 27rem, calc((100dvh - 9rem) * .8)); margin-inline: auto; perspective: 1100px; touch-action: pan-y; }
+.slab > div { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-card); overflow: hidden; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; box-shadow: 0 2px 3px color-mix(in srgb, var(--night) 30%, transparent), 0 22px 44px -14px color-mix(in srgb, var(--night) 50%, transparent); }
+.slab > div::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--lx, 28%) var(--ly, 18%), color-mix(in srgb, var(--haldi) 14%, transparent), transparent 46%); }
+.slab canvas { display: block; width: 100%; height: 100%; }
+#gift .kicker { margin: 0 0 .6rem; font-size: var(--fs-m); font-weight: 600; }
+#gift h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; line-height: 1.05; outline: 0; }
+#gift-text { margin: 1rem 0 1.4rem; max-width: 27rem; font-size: var(--fs-h); line-height: 1.45; color: var(--ink-2); }
+#gift .row { gap: .7rem; }
+#gift .small { margin: .1rem 0 0; color: var(--ink-2); max-width: 27rem; }
+#gift-note { min-height: 1.6em; margin: .8rem 0 0; font-size: var(--fs-m); font-weight: 600; }
+.gift-end { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+@media (max-width: 640px) { #gift h2 { font-size: var(--fs-2xl); } .slab { width: min(100%, 17.5rem); } }
+@media (min-width: 780px) { .gift-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { #gift[open] { animation: gift-in .5s cubic-bezier(.2, .9, .2, 1); } #gift[open]::backdrop { animation: gift-fade .4s; } @keyframes gift-in { from { opacity: 0; transform: translateY(36px); } } @keyframes gift-fade { from { opacity: 0; } } }
+/* One lamp. --sx and --sy point away from it, so every shadow on the page agrees. */
+.lit, .btn, .sample { --sx: .35; --sy: .8; }
+main :is(h1, h2, h3, blockquote).lit { text-shadow: calc(var(--sx) * .05em) calc(var(--sy) * .05em) .035em color-mix(in srgb, var(--ink) 13%, transparent); }
+/* Buttons are keys: they have sides, and they go down */
+:is(main, #gift) .btn { --deep: 4px; box-shadow: calc(var(--sx) * 1px) var(--deep) 0 color-mix(in srgb, var(--ink) 66%, var(--paper)), calc(var(--sx) * 9px) calc(var(--deep) + 5px + var(--sy) * 4px) 11px -3px color-mix(in srgb, var(--night) 34%, transparent); transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s, background .2s; }
+:is(main, #gift) .btn.ghost { background: var(--paper); box-shadow: calc(var(--sx) * 1px) var(--deep) 0 -.5px var(--ink), calc(var(--sx) * 9px) calc(var(--deep) + 5px + var(--sy) * 4px) 11px -3px color-mix(in srgb, var(--night) 26%, transparent); }
+:is(main, #gift) .btn:active:not(:disabled) { --deep: 0px; transform: translateY(4px); transition-duration: 50ms; }
+:is(main, #gift) .btn:disabled { --deep: 1px; transform: translateY(3px); }
+#gift .row, .yours .row { row-gap: 1.1rem; }
+/* Sketches are bent wire, standing off the page */
+.engineer .project:is(:hover, :focus-visible) .project-art { --lift: 1.9; }
+.engineer .project-art { --lift: 1; transform: perspective(700px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(calc((1 - var(--lift)) * 5px)); transition: none; }
+.engineer .project:is(:hover, :focus-visible) .project-art { transform: perspective(700px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(-5px); }
+.engineer .project-art svg { overflow: visible; filter: drop-shadow(calc(var(--sx) * 9px * var(--lift)) calc((var(--sy) * 7px + 3px) * var(--lift)) calc(1.6px * var(--lift)) color-mix(in srgb, var(--night) 17%, transparent)); }
+.engineer .project:active .project-art { --lift: .35; }
+/* The agreement is loose sheets: the page lies above its folder */
+.engineer .sample-frame { perspective: 1300px; }
+.engineer .sample { transform-style: preserve-3d; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); box-shadow: calc(var(--sx, .35) * 16px) calc(var(--sy, .8) * 14px + 8px) 30px -12px color-mix(in srgb, var(--night) 30%, transparent); }
+.engineer .sample-frame .sample { --sx: inherit; --sy: inherit; }
+.engineer .sample-page { transform: translateZ(26px); box-shadow: calc(var(--sx, .35) * 9px) calc(var(--sy, .8) * 8px + 5px) 13px -3px color-mix(in srgb, var(--night) 24%, transparent), 0 7px 0 -3px var(--card), 0 8px 0 -3px var(--line); }
+/* The floor is a slab of stone with an edge */
+.yours-board { perspective: 1400px; }
+.yours-board canvas { border-radius: var(--r-card); transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); box-shadow: calc(var(--sx) * 3px) calc(var(--sy) * 2px + 5px) 0 color-mix(in srgb, var(--night) 88%, var(--on-night)), calc(var(--sx) * 24px) calc(var(--sy) * 20px + 22px) 40px -12px color-mix(in srgb, var(--night) 50%, transparent); }
+.yours-board:disabled { opacity: 1; }
+#gift-form { margin: .7rem 0 0; font-weight: 600; font-size: var(--fs-m); max-width: 27rem; }
+#gift #gift-text { margin-top: .7rem; }
+#gift-film { min-width: 9.6rem; font-variant-numeric: tabular-nums; }
+#gift-film[hidden] { display: none; }
+.slab > div { box-shadow: calc(var(--ry-n, .3) * 1px) 5px 0 color-mix(in srgb, var(--night) 88%, var(--on-night)), 0 26px 44px -14px color-mix(in srgb, var(--night) 50%, transparent); }
+@media (forced-colors: active) { main :is(h1, h2, h3, blockquote).lit { text-shadow: none; } }
+html[data-view='agent'] .yours { display: none; }
+@media print { .yours { display: none; } }
+#gift .small { margin-top: 1.1rem; }
+.gift-end { align-items: center; }
+.gift-end .marks-smooth { display: inline-flex; align-items: center; }

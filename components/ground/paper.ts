@@ -3,17 +3,18 @@
    Under text the fibres are short, so the words always read first. Nothing runs while nobody moves. */
 
 export type Point = { x: number; y: number; s: number; t: number };
-export type Print = { x: number; y: number; a: number; p: number; t: number };
+/** A print. When p is below 0 it is a rest: the dot left in the margin where someone stopped to read, and rx is where they were. */
+export type Print = { x: number; y: number; a: number; p: number; t: number; rx?: number };
 export type Mark = { x: number; y: number; w: number; h: number; t: number };
 export type Sheet = { pts: Point[]; prints: Print[]; marks: Mark[]; w: number; h: number };
-export type Ground = { sheet: () => Sheet; smooth: () => void; onChange: (f: () => void) => () => void; end: () => void };
+export type Ground = { sheet: () => Sheet; smooth: () => void; read: (x: number, y: number) => void; rest: (x: number, y: number, rx: number) => void; lamp: (x: number, y: number) => void; onChange: (f: () => void) => () => void; end: () => void };
 
 const PRINTS = 16, MAX_POINTS = 2400, REACH = 27;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D T; uniform vec2 size; uniform float cell, dpr, top, height; uniform bool dark;
+uniform sampler2D T; uniform vec2 size; uniform float cell, dpr, top, height; uniform bool dark; uniform vec2 lamp;
 uniform vec4 prints[${PRINTS}]; uniform int count; out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
@@ -29,10 +30,12 @@ void main() {
   float l = min(1., length(lean)), fibre = 0.;
   for (int i = -2; i < 3; i++) { vec2 s = p + dir * float(i) * 1.9; fibre += vn(s * vec2(.95, .95)) - .5; }
   fibre /= 5.;
-  float shade = dot(lean, normalize(vec2(-.62, -.78)));
+  // The nap is lit by the lamp in the hand, and by the room further away
+  vec2 to = lamp - p; float close = exp(-dot(to, to) / 90000.); vec2 from = normalize(mix(vec2(-.62, -.78), to / (length(to) + 30.), close * .92)); float shade = dot(lean, from) * (1. + close * .85), warmth = close;
   vec3 col;
   if (dark) { col = vec3(.0824, .0902, .1059); col += (shade * .05 + abs(shade) * .018 + fibre * (.035 + .05 * l)) * open * vec3(1., 1.02, 1.08); }
   else { col = vec3(.976, .975, .971); col += (shade > 0. ? shade * .028 : shade * .105) * open * vec3(1., 1., .97); col += fibre * (.05 + .075 * l) * open; }
+  col += dark ? warmth * vec3(.030, .025, .015) : warmth * vec3(.012, .004, -.016);
   vec3 haldi = dark ? vec3(.29, .23, .045) : vec3(1., .847, .30), thumb = dark ? vec3(.74, .59, .16) : vec3(.98, .79, .18);
   // Selected words: dry pigment, thin at the edges
   float grain = vn(p * .8) * .6 + vn(p * vec2(.09, .5)) * .4;
@@ -41,6 +44,7 @@ void main() {
   // Fingerprints: ridges around a slightly off-centre core
   for (int i = 0; i < count; i++) {
     vec2 d = p - prints[i].xy; if (abs(d.x) > 40. || abs(d.y) > 40.) continue;
+    if (prints[i].w < 0.) { pr = max(pr, (1. - smoothstep(3.6, 5.4, length(d) + (vn(p * .9) - .5) * 2.6)) * (.8 + .2 * vn(p * 1.7))); continue; }
     float a = prints[i].z, k = prints[i].w; vec2 r = mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
     float edge = length(r / vec2(14.5, 20.) / (.72 + .34 * k)) + (vn(d * .16 + a * 9.) - .5) * .28;
     vec2 m = r - vec2(1.5, 4.); float rad = length(m * vec2(1., m.y > 0. ? .62 : .86)) + (vn(r * .09 + a * 5.) - .5) * 5.;
@@ -66,12 +70,13 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.warn('ground', gl.getProgramInfoLog(program)); return null; }
   gl.useProgram(program);
-  const at = Object.fromEntries(['size', 'cell', 'dpr', 'top', 'height', 'dark', 'prints', 'count'].map((n) => [n, gl.getUniformLocation(program, n)]));
+  const at = Object.fromEntries(['size', 'cell', 'dpr', 'top', 'height', 'dark', 'lamp', 'prints', 'count'].map((n) => [n, gl.getUniformLocation(program, n)]));
   const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
   // The sheet covers the whole page at a coarse grain: lean x, lean y, pigment, words
   let W = 0, H = 0, cols = 1, rows = 1, cell = 5, nap = new Float32Array(4), fresh = new Float32Array(1), out = new Float32Array(4);
+  const glow = { x: -9999, y: -9999 };
   let top = 0, tall = 0, dpr = 1, frame = 0, live = true;
   let pts: Point[] = [], prints: Print[] = [], marks: Mark[] = [];
   const none = () => ({ x0: 1e9, y0: 1e9, x1: -1, y1: -1 });
@@ -161,7 +166,7 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
         const near = prints.filter((p) => p.y > top - 40 && p.y < top + tall + 40).slice(-PRINTS), flat = new Float32Array(PRINTS * 4); near.forEach((p, i) => flat.set([p.x, p.y, p.a, p.p], i * 4));
         g.viewport(0, 0, canvas.width, canvas.height); g.enable(g.SCISSOR_TEST); g.scissor(sx, canvas.height - ey, ex - sx, ey - sy);
         g.uniform2f(at.size, cols, rows); g.uniform1f(at.cell, cell); g.uniform1f(at.dpr, dpr); g.uniform1f(at.top, top); g.uniform1f(at.height, canvas.height);
-        g.uniform1i(at.dark, root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && night.matches) ? 1 : 0); g.uniform4fv(at.prints, flat); g.uniform1i(at.count, near.length);
+        g.uniform1i(at.dark, root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && night.matches) ? 1 : 0); g.uniform2f(at.lamp, glow.x, glow.y); g.uniform4fv(at.prints, flat); g.uniform1i(at.count, near.length);
         g.drawArrays(g.TRIANGLES, 0, 3);
       }
     }
@@ -178,17 +183,16 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
     if (Math.hypot(x - last.x, y - last.y) < 9) return;
     const p = { x, y, s: last.s, t }; sweep(last, p, 1); pts.push(p); last = p; if (pts.length > MAX_POINTS) pts.splice(0, 400); wake(); changed();
   };
-  on(window, 'pointermove', (e: PointerEvent) => { if (e.pointerType !== 'touch') touch(e.pageX, e.pageY); });
-  on(window, 'touchstart', (e: TouchEvent) => { last = null; touch(e.touches[0].pageX, e.touches[0].pageY); });
-  on(window, 'touchmove', (e: TouchEvent) => touch(e.touches[0].pageX, e.touches[0].pageY));
+  let handAt = 0; const add = (p: Print) => { prints.push(p); if (prints.length > 60) prints.shift(); const c = p.x / cell, r = p.y / cell; grow(dirty, Math.max(0, Math.floor(c - 9)), Math.max(0, Math.floor(r - 9)), Math.min(cols - 1, Math.ceil(c + 9)), Math.min(rows - 1, Math.ceil(r + 9))); wake(); changed(); };
+  on(window, 'pointermove', (e: PointerEvent) => { if (e.pointerType !== 'touch') { handAt = performance.now(); touch(e.pageX, e.pageY); } });
   on(window, 'pointerdown', () => { down = performance.now(); });
   /** Bare paper takes a print. Links, controls and cards don't. */
   const bare = (e: Element | null) => { if (!e || e.closest('a, button, input, textarea, select, label, summary, dialog, [role=button], [tabindex]:not([tabindex="-1"])')) return false; for (let n: Element | null = e; n && n !== document.body; n = n.parentElement) if (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(getComputedStyle(n).backgroundColor)) return false; return true; };
   on(document, 'click', (e: MouseEvent) => {
     if (e.button || e.defaultPrevented || !(getSelection()?.isCollapsed ?? true) || !bare(e.target as Element)) return;
     const p = { x: e.pageX, y: e.pageY, a: (Math.random() - 0.5) * 1.3, p: clamp((performance.now() - down) / 600, 0.15, 1), t: Date.now() };
-    prints.push(p); if (prints.length > 60) prints.shift(); const c = p.x / cell, r = p.y / cell; grow(dirty, Math.max(0, Math.floor(c - 9)), Math.max(0, Math.floor(r - 9)), Math.min(cols - 1, Math.ceil(c + 9)), Math.min(rows - 1, Math.ceil(r + 9)));
-    try { navigator.vibrate?.(8); } catch { /* not every phone */ } wake(); changed();
+    add(p);
+    try { navigator.vibrate?.(8); } catch { /* not every phone */ }
   });
   /** Words someone selects stay marked, as a highlighter would leave them. */
   const keepSelection = () => {
@@ -224,6 +228,10 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   return {
     sheet: () => ({ pts, prints, marks, w: W, h: H }),
     smooth: () => { pts = []; prints = []; marks = []; last = null; cut(); save(); listeners.forEach((f) => f()); },
+    // Reading leaves a trail too, so a thumb or a keyboard draws as well as a mouse. A hand on the page always wins.
+    read: (x, y) => { if (performance.now() - handAt > 500) touch(x, y); },
+    rest: (x, y, rx) => add({ x, y, rx, a: 0, p: -1, t: Date.now() }),
+    lamp: (x, y) => { if (Math.hypot(x - glow.x, y - glow.y) < 4) return; const R = 560; for (const q of [{ ...glow }, { x, y }]) if (q.x > -R) grow(dirty, Math.max(0, Math.floor((q.x - R) / cell)), Math.max(0, Math.floor((q.y - R) / cell)), Math.min(cols - 1, Math.ceil((q.x + R) / cell)), Math.min(rows - 1, Math.ceil((q.y + R) / cell))); glow.x = x; glow.y = y; wake(); },
     onChange: (f) => { listeners.add(f); return () => { listeners.delete(f); }; },
     end: () => { save(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); cancelAnimationFrame(hello); gl.deleteTexture(texture); gl.deleteProgram(program); },
   };

@@ -8,13 +8,13 @@ const LENGTH = 14, NOTES = [0, 2, 4, 7, 9], clamp = (v: number, a: number, b: nu
 export function score({ pts, prints, marks, w, h }: Sheet): { beats: Beat[]; length: number } {
   const all = [...pts.map((p) => ({ t: p.t, x: p.x / w, y: p.y / h, stroke: p.s, kind: 'move' as const })), ...prints.map((p) => ({ t: p.t, x: p.x / w, y: p.y / h, kind: 'print' as const })), ...marks.map((m) => ({ t: m.t, x: (m.x + m.w / 2) / w, y: m.y / h, kind: 'mark' as const }))].sort((a, b) => a.t - b.t);
   let at = 0; const beats: Beat[] = all.map((b, i) => { if (i) at += Math.min(240, b.t - all[i - 1].t); return { ...b, at }; });
-  const length = Math.min(LENGTH, Math.max(1.2, at / 1000)), k = at ? length / at : 0; for (const b of beats) b.at *= k;
+  const length = Math.min(LENGTH, Math.max(8, at / 1000)), k = at ? length / at : 0; for (const b of beats) b.at *= k;
   return { beats, length };
 }
 const pitch = (x: number) => { const i = Math.round(clamp(x, 0, 1) * 12); return 130.8 * 2 ** (Math.floor(i / 5) + NOTES[i % 5] / 12); };
 
 /** How far a stroke strays from a straight line, split into harmonics. */
-function wave(ac: AudioContext, pts: Point[]) {
+function wave(ac: BaseAudioContext, pts: Point[]) {
   const N = 48, K = 14, re = new Float32Array(K + 1), im = new Float32Array(K + 1), a = pts[0], b = pts[pts.length - 1]; im[1] = 1;
   if (pts.length > 3) {
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, dx = (b.x - a.x) / l, dy = (b.y - a.y) / l, v = Array.from({ length: N }, (_, i) => { const p = pts[Math.floor(i * (pts.length - 1) / (N - 1))]; return ((p.y - a.y) * dx - (p.x - a.x) * dy) / 260; }), mean = v.reduce((s, n) => s + n, 0) / N;
@@ -23,9 +23,8 @@ function wave(ac: AudioContext, pts: Point[]) {
   return ac.createPeriodicWave(re, im);
 }
 
-/** Schedules the whole visit at once. Call it from a click. */
-export function hear(sheet: Sheet, done: () => void) {
-  const { beats, length } = score(sheet), Audio = window.AudioContext ?? (window as any).webkitAudioContext, ac: AudioContext = new Audio(), t0 = ac.currentTime + 0.12; void ac.resume();
+/** Schedules the whole visit at once. */
+function compose(ac: BaseAudioContext, sheet: Sheet, beats: Beat[], length: number, t0: number) {
   const out = ac.createGain(), press = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), air = ac.createBuffer(2, ac.sampleRate * 2, ac.sampleRate), hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   for (let c = 0; c < 2; c++) { const d = air.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.4; } { const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   out.gain.value = 0.7; wet.gain.value = 0.3; room.buffer = air; out.connect(press); out.connect(room).connect(wet).connect(press); press.connect(ac.destination);
@@ -41,7 +40,18 @@ export function hear(sheet: Sheet, done: () => void) {
   const bell = (t: number, f: number, v: number, tail: number, fall = 1) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * fall, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, t + tail); o.connect(g).connect(out); o.start(t); o.stop(t + tail); };
   let lately = -1; for (const b of beats) { const t = t0 + b.at; if (b.kind === 'print') bell(t, 72, 0.6, 0.4, 2.2); if (b.kind === 'mark' && b.at - lately > 0.05) { lately = b.at; [1, 1.5, 2.01].forEach((m, i) => bell(t + i * 0.05, pitch(b.x) * 2 * m, 0.13, 1.6)); } }
 
+  // The line comes back to where it began
+  [130.8, 196, 261.6, 329.6, 523.3].forEach((f, i) => bell(t0 + length + i * 0.07, f, 0.15, 2.6));
+  return out;
+}
+/** The same music as a recording, for the film. The line closes at the given second. */
+export function render(sheet: Sheet, seconds: number, close: number) {
+  const ac = new OfflineAudioContext(2, 48000 * seconds, 48000), { beats, length } = score(sheet); for (const b of beats) b.at *= close / length; compose(ac, sheet, beats, close, 0.05); return ac.startRendering();
+}
+/** Plays it. Call it from a click. */
+export function hear(sheet: Sheet, done: () => void) {
+  const { beats, length } = score(sheet), Audio = window.AudioContext ?? (window as any).webkitAudioContext, ac: AudioContext = new Audio(), t0 = ac.currentTime + 0.12; void ac.resume(); const out = compose(ac, sheet, beats, length, t0);
   let over = false; const end = () => { if (over) return; over = true; clearTimeout(timer); out.gain.setTargetAtTime(0, ac.currentTime, 0.06); setTimeout(() => void ac.close(), 400); done(); };
-  const timer = setTimeout(end, (length + 1.6) * 1000);
+  const timer = setTimeout(end, (length + 3) * 1000);
   return { stop: end, beats, length, now: () => ac.currentTime - t0 };
 }
