@@ -83,7 +83,7 @@ export default function Field({ lines, starts, small, heat, won, say, api, load,
   const from = useRef([0, 0]), lifted = useRef(0);
   const lift = (ev: React.PointerEvent) => { if (ev.pointerType === 'mouse' || now.current?.how !== 'near') return; if (Math.hypot(ev.clientX - from.current[0], ev.clientY - from.current[1]) > 8) lifted.current = performance.now(); read(now.current.i, 'kept', true); };
   const leave = () => { if (now.current?.how !== 'kept' && !lifted.current) look.current++; setOpen((o) => o?.how === 'near' ? null : o); };
-  const keep = (ev: React.MouseEvent) => { if ((ev.target as Element).closest('a, button')) return; if (performance.now() - lifted.current < 500) return; const o = slot.current!.getBoundingClientRect(); read(open?.how === 'near' ? open.i : engine.current!.near(ev.clientX - o.left, ev.clientY - o.top), 'kept'); tellDot({ note: 'opened' }); };
+  const keep = (ev: React.MouseEvent) => { if ((ev.target as Element).closest('a, button')) return; if (performance.now() - lifted.current < 500) return; const o = slot.current!.getBoundingClientRect(); read(open?.how === 'near' ? open.i : engine.current!.near(ev.clientX - o.left, ev.clientY - o.top), 'kept'); };
   const surprise = async () => { const t = await get().catch(() => null); if (!t) return; const best = starts.filter((i) => !seen.current.has(i)), good = best.length ? best : t.flatMap((s, i) => s.text.length > 45 && s.text.length < 150 && !seen.current.has(i) ? [i] : []); if (good.length) read(good[best.length ? 0 : Math.floor(Math.random() * good.length)], 'kept'); };
   const s = open && texts.current?.[open.i];
   /* One button that says what it will do next. */

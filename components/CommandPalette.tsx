@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { openSurface } from './ground/Ground';
 import { track } from '@/lib/visits';
 import { site } from '@/lib/site';
 import { toast } from '@/lib/toast';
@@ -47,6 +48,7 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
       },
       { id: 'email', group: 'Actions', label: 'Email Sai', run: () => { window.location.href = `mailto:${site.email}`; } },
       { id: 'theme', group: 'Actions', label: 'Switch between light and dark', run: toggleTheme },
+      { id: 'surface', group: 'Actions', label: 'Change what the site is made of', run: openSurface },
       { id: 'agent', group: 'Actions', label: 'See this page as a coding agent does', run: toggleAgentView },
       { id: 'ask', group: 'Actions', label: 'Ask a question about Sai', run: () => openAsk() },
       { id: 'pdf', group: 'Actions', label: 'Save CV as PDF', run: () => {

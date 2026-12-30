@@ -12,13 +12,13 @@
 /* Hero hint */
 
 /* Toast */
-.egg-toast { position: fixed; z-index: 95; left: 50%; bottom: calc(1.5rem + var(--bar-h, 0px)); transform: translate(-50%, 0.6rem); background: var(--ink); color: var(--paper); font: 600 var(--fs-s)/1.4 var(--f-text); padding: 0.65rem 1.1rem; border-radius: var(--r-control); max-width: calc(100vw - 2rem); text-align: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, transform 0.2s, visibility 0.2s; box-shadow: 0 8px 28px color-mix(in srgb, var(--night) 30%, transparent); }
+.egg-toast { position: fixed; z-index: 95; left: 50%; bottom: calc(1.5rem + var(--bar-h, 0px)); transform: translate(-50%, 0.6rem); background: var(--ink); color: var(--paper); font: 600 var(--fs-s)/1.4 var(--f-text); padding: 0.65rem 1.1rem; border-radius: var(--r-control); max-width: calc(100vw - 2rem); text-align: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, transform 0.2s, visibility 0.2s; box-shadow: 0 8px 28px color-mix(in srgb, var(--shade) 30%, transparent); }
 .egg-toast[data-show='true'] { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
 /* Footer egg counter */
 
 /* Command menu */
-dialog.cmd { border: 1px solid var(--ink); border-radius: var(--r-card); padding: 0; background: var(--card); color: var(--ink); width: min(560px, calc(100vw - 24px)); margin: 14vh auto auto; box-shadow: 0 24px 70px color-mix(in srgb, var(--night) 40%, transparent); }
+dialog.cmd { border: 1px solid var(--ink); border-radius: var(--r-card); padding: 0; background: var(--card); color: var(--ink); width: min(560px, calc(100vw - 24px)); margin: 14vh auto auto; box-shadow: 0 24px 70px color-mix(in srgb, var(--shade) 40%, transparent); }
 dialog.cmd::backdrop { background: color-mix(in srgb, var(--night) 50%, transparent); }
 .cmd-input { display: block; width: 100%; font: 500 var(--fs-l)/1.2 var(--f-text); padding: 1rem 1.1rem; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: var(--r-card) var(--r-card) 0 0; }
 .cmd-input:focus-visible { outline: 3px solid var(--indigo); outline-offset: -3px; border-radius: var(--r-card) var(--r-card) 0 0; }
@@ -62,7 +62,7 @@ html[data-view='agent'] .ask-panel { border-radius: 0; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 
 .agent-hl { position: fixed; z-index: 89; pointer-events: none; border: 2px solid var(--haldi); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent); box-sizing: border-box; }
-.agent-chip { position: fixed; z-index: 90; pointer-events: none; max-width: min(26rem, calc(100vw - 16px)); background: var(--ink); color: var(--paper); font: 400 var(--fs-s)/1.5 var(--f-mono); padding: 0.45rem 0.65rem; border-radius: var(--r-small); box-shadow: 0 6px 20px color-mix(in srgb, var(--night) 35%, transparent); }
+.agent-chip { position: fixed; z-index: 90; pointer-events: none; max-width: min(26rem, calc(100vw - 16px)); background: var(--ink); color: var(--paper); font: 400 var(--fs-s)/1.5 var(--f-mono); padding: 0.45rem 0.65rem; border-radius: var(--r-small); box-shadow: 0 6px 20px color-mix(in srgb, var(--shade) 35%, transparent); }
 .agent-chip > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agent-chip[hidden], .agent-hl[hidden] { display: none; }
 .agent-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--paper); font: 400 var(--fs-s)/1.5 var(--f-mono); padding: 0.6rem var(--gut); display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; align-items: center; justify-content: space-between; }

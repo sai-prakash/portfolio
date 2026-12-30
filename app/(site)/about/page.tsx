@@ -1,3 +1,4 @@
+import Closing from '@/components/ground/Closing';
 import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import MyStory from '@/components/story/MyStory';
@@ -55,6 +56,7 @@ export default function About() {
           <p>I also read Sanskrit. Pāṇini described a whole language in about four thousand short rules. I still think it is the best design system ever made.</p>
         </div>
       </section>
+      <Closing />
     </div>
   );
 }

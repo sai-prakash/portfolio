@@ -7,8 +7,8 @@ import { makeLive, sentences, type Passage } from '@/lib/ask/find';
 import type { Line } from '@/lib/ask/field';
 import type { Answer, Checked } from '@/lib/ask/evidence';
 import { open as openSurface, parts, update, type Message, type Part } from '@/lib/ask/a2ui';
-import { tellDot, WHO_EVENT } from '@/components/dot/bus';
-import type { Who } from '@/lib/notice';
+import { tellDot } from '@/components/dot/bus';
+import { guess, host, type Who } from '@/lib/who';
 import { site } from '@/lib/site';
 import Field, { type FieldApi, type Sentence } from './Field';
 import PickTime from './PickTime';
@@ -62,10 +62,9 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
   const shown = useMemo(() => parts(messages), [messages]);
 
   useEffect(() => {
-    try { const n = JSON.parse(sessionStorage.getItem('yellow-dot') ?? '{}'); if (n.who) setWho(n.who); } catch { /* first visit */ }
-    const hear = (e: Event) => { const d = (e as CustomEvent).detail; if (d.who) setWho(d.who); setGuessed(d.guess); setFrom(d.from); };
-    addEventListener(WHO_EVENT, hear);
-    return () => { removeEventListener(WHO_EVENT, hear); tellDot({ visit: null }); };
+    try { const n = JSON.parse(sessionStorage.getItem('visitor') ?? '{}'); if (n.who) setWho(n.who); } catch { /* first visit */ }
+    const came = host(document.referrer, location.hostname); setFrom(came); setGuessed(guess(came));
+    return () => tellDot({ visit: null });
   }, []);
 
   const start = (next: View) => { setView(next); setBusy(false); setGuided(false); setMessages([]); setHeat(NO_HEAT); setWon([]); setSay(''); setFound(null); setDetail(''); setError(''); tellDot({ visit: null }); return ++run.current; };
@@ -93,7 +92,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
 
   async function ask(q: string) {
     q = q.trim(); if (!q) return field.current?.focus();
-    typing.current++; const id = start('answer'); setQuestion(q); setAsked(q); setBusy(true); tellDot({ note: 'asked' });
+    typing.current++; const id = start('answer'); setQuestion(q); setAsked(q); setBusy(true);
     try { track('home_question'); } catch { /* analytics is optional */ }
     let k: Kit;
     try { k = await load(); } catch { if (id === run.current) { setBusy(false); setError('The search didn’t load. Try again, or email me.'); } return; }
@@ -116,7 +115,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
   }
 
   async function check(text: string) {
-    const id = start('job'); setBusy(true); tellDot({ note: 'asked' }); setJob(text);
+    const id = start('job'); setBusy(true); setJob(text);
     try { track('home_job_checked'); } catch { /* analytics is optional */ }
     let k: Kit;
     try { k = await load(); } catch { if (id === run.current) { setBusy(false); setError('The check didn’t load. Try again, or email me the job.'); } return; }
@@ -135,10 +134,10 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
     setBusy(false);
   }
 
-  const choose = (w: Who) => { if (view === 'who' && who === w) return void start('rest'); start('who'); setWho(w); track('visitor_chose', { who: w }); tellDot({ who: w }); };
+  const choose = (w: Who) => { if (view === 'who' && who === w) return void start('rest'); start('who'); setWho(w); track('visitor_chose', { who: w }); try { sessionStorage.setItem('visitor', JSON.stringify({ who: w })); } catch { /* private windows */ } };
   /** The walkthrough, with their own question if they asked one that matched something. */
   async function explain(q: string) {
-    const by = found?.how === 'picked', id = start('steps'); setQuestion(q); setAsked(q); tellDot({ note: 'opened' });
+    const by = found?.how === 'picked', id = start('steps'); setQuestion(q); setAsked(q);
     try { await load(); } catch { if (id === run.current) setError('This didn’t load. Try again, or email me.'); return; }
     if (id !== run.current) return; setPicked(by); flushSync(() => setGuided(true)); out.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }
@@ -190,7 +189,7 @@ export default function AskHome({ blocks, starts, groups, intro }: { blocks: [nu
         {!busy && view === 'answer' && found && <div className="ask-after">
           <div className="ask-more">
             {found.found.max > 0 && <button type="button" onClick={() => explain(asked)}>See how it works</button>}
-            <button type="button" aria-expanded={detail === 'xray'} onClick={() => { setDetail(detail === 'xray' ? '' : 'xray'); tellDot({ note: 'opened' }); }}>Show the data</button>
+            <button type="button" aria-expanded={detail === 'xray'} onClick={() => { setDetail(detail === 'xray' ? '' : 'xray'); }}>Show the data</button>
             <Link href="/hire#time">Talk to me about it</Link>
           </div>
           {detail === 'xray' && <div className="ask-xray"><p>The answer arrives as this list of parts, in the shape of A2UI 0.9.1. The page decides how to draw each one, so an answer can’t run code.</p><pre tabIndex={0} aria-label="The messages behind this answer">{messages.map((m) => JSON.stringify(m)).join('\n')}</pre></div>}
@@ -205,7 +204,7 @@ function PartView({ part: p }: { part: Part }) {
   if (p.component === 'Text') return p.variant === 'title' ? <h2>{p.text}</h2> : <p className="muted">{p.text}</p>;
   if (p.component === 'Link') return <p><a className="btn" href={p.url}>{p.text}</a></p>;
   if (p.component === 'Bars') return <figure className="ask-bars" style={{ '--to': p.to / p.from } as React.CSSProperties}><div>{p.from}</div><div>{p.label ?? p.to}</div><figcaption>{p.unit}</figcaption></figure>;
-  if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.block}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url} onClick={() => tellDot({ note: 'opened' })}>{p.source}</Link></cite></blockquote>;
+  if (p.component === 'Passage') return <blockquote className="ask-passage" data-to={p.block}><p>{p.before && `${p.before} `}<mark>{p.quote}</mark></p><cite><Link href={p.url}>{p.source}</Link></cite></blockquote>;
   if (p.component === 'Need') return <div className="ask-need" data-n={p.id} data-how={p.how}><i aria-hidden="true" /><div><b>{p.need}</b><p><span>{{ found: 'Related work.', near: 'Maybe related.', none: p.quote ? 'Not yet.' : 'Not on my site.', ask: 'Ask me.' }[p.how]}</span>{p.note && ` ${p.note}`}</p>{p.quote && p.url && <p><Link href={p.url}>{p.quote}</Link></p>}</div></div>;
   return null;
 }

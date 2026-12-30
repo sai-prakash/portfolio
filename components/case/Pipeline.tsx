@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { PROBLEMS, STAGES, stateOf } from '@/lib/pipeline';
-import { tellDot } from '@/components/dot/bus';
 import './pipeline.css';
 
 const TWO = [{ id: 'a', value: '60 days', where: '4.3', text: 'The supplier keeps a delivery record for 60 days.', who: 'First model' }, { id: 'b', value: '30 days', where: '4.2', text: 'Payment falls due within 30 days of receipt of a valid invoice.', who: 'Second model' }];
@@ -15,7 +14,7 @@ export default function Pipeline() {
   return (
     <figure className="pipe">
       <div className="pipe-ask" role="group" aria-labelledby="pipe-ask"><p id="pipe-ask">Break something and see who notices:</p>
-        {PROBLEMS.map((p) => <button key={p.id} type="button" aria-pressed={id === p.id} onClick={() => { setId(id === p.id ? '' : p.id); setPick(''); tellDot({ note: 'tried' }); }}>{p.name}</button>)}
+        {PROBLEMS.map((p) => <button key={p.id} type="button" aria-pressed={id === p.id} onClick={() => { setId(id === p.id ? '' : p.id); setPick(''); }}>{p.name}</button>)}
       </div>
       <ol className="pipe-line">
         {STAGES.map((s) => { const state = stateOf(s.id, problem); return (

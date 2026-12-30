@@ -31,5 +31,5 @@ export default function ThemeToggle() {
   );
 }
 
-// Runs before paint so a saved theme doesn't flash.
-export const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}`;
+// Runs before paint. The floor is dark stone unless someone has chosen the light. Without JavaScript, their system decides.
+export const themeScript = `var d=document.documentElement;d.dataset.theme='dark';try{if(localStorage.getItem('theme')==='light')d.dataset.theme='light';}catch(e){}`;

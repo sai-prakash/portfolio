@@ -101,11 +101,12 @@
   @keyframes resolveValue { from { opacity: .3; transform: translateY(5px); } }
   @keyframes showPassage { from { background-size: 0% 100%; background-repeat: no-repeat; } to { background-size: 100% 100%; background-repeat: no-repeat; } }
 }
-.home-end { padding-block: clamp(2.8rem,6vw,5.5rem); max-width: 40rem; font-size: var(--fs-m); }
-.home-end h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; }
-.home-end .pick-time { margin-top: .8rem; }
-.home-end .row { margin-top: 1.4rem; }
 
 .engineer .sample .actions { gap: .35rem 1rem; }
 
 @media (max-width: 360px) { .engineer .outcomes { grid-template-columns: 1fr; gap: 0.7rem; } }
+
+/* The agreement is a document, so it is paper in both themes */
+.engineer .sample-page { background: var(--sheet); color: var(--sheet-ink); border-color: var(--sheet-line); }
+.engineer .sample-page > div { border-color: var(--sheet-line); }
+.engineer .sample-page :is(b, div) { color: var(--sheet-ink-2); }

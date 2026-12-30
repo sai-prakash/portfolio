@@ -9,7 +9,7 @@ import { arrange } from '../lib/ask/field.ts';
 import { makeLive, sentences } from '../lib/ask/find.ts';
 import { train } from '../lib/ask/tiny-model.ts';
 import { slots } from '../lib/times.ts';
-import { EMPTY, mood, radius, host, guess, nextStep } from '../lib/notice.ts';
+import { host, guess } from '../lib/who.ts';
 
 execFileSync('node', ['scripts/build-index.mjs']);
 const passages = JSON.parse(fs.readFileSync('public/search-index.json', 'utf8'));
@@ -70,11 +70,8 @@ test('call times fall on weekdays and in both working days', () => {
   }
   assert.ok(slots(now, () => 60).length === 3 && slots(now, () => 0).length === 3);
 });
-test('the dot reads behaviour, never identity', () => {
-  assert.equal(mood(EMPTY), 'new'); assert.equal(mood({ ...EMPTY, tried: 3 }), 'interested'); assert.equal(mood({ ...EMPTY, turns: 6, tried: 9 }), 'lost');
-  assert.ok(radius(0) === 8 && radius(3e5) > radius(6e4) && radius(9e9) <= 17);
+test('a guess about who someone is comes only from the site they left', () => {
   assert.equal(host('https://www.linkedin.com/in/someone?x=1', 'a.app'), 'linkedin.com'); assert.equal(host('https://a.app/work', 'a.app'), ''); assert.equal(guess('linkedin.com'), 'recruiter');
-  assert.equal(nextStep({ ...EMPTY, who: 'recruiter' }, '/').href, '/cv'); assert.equal(nextStep({ ...EMPTY, who: 'recruiter' }, '/cv').href, '/hire#time');
 });
 
 const lines = passages.flatMap((p) => sentences(p.text).map((t) => ({ len: t.length, place: placeOf(p), page: pageOf(p) })));

@@ -62,7 +62,7 @@ export function weave(rows: string[], random: () => number, change = 0.5, open =
 const recent: string[] = (() => { try { return JSON.parse(localStorage.getItem('kolam:recent') || '[]'); } catch { return []; } })();
 /** The form comes from what held them. Forms they have seen lately are passed over. */
 function choose(v: Visit | null, random: () => number): Form {
-  const held = new Map<string, number>(); v?.stops.forEach((s) => held.set(s.id, (held.get(s.id) ?? 0) + s.ms)); const most = Math.max(1, ...held.values());
+  const held = new Map<string, number>(); v?.stops.forEach((s) => { const id = s.kin ?? s.id; held.set(id, (held.get(id) ?? 0) + s.ms); }); const most = Math.max(1, ...held.values());
   const odds = FORMS.map((f) => { const best = Math.max(...f.for.map((id, i) => (held.get(id) ?? 0) / most * (i ? 0.6 : 1))), seen = recent.lastIndexOf(f.name); return (best ? 0.03 + best ** 2 : held.size ? 0 : 1) * (seen < 0 ? 1 : 0.02 + 0.1 * (recent.length - 1 - seen) / 8); });
   let at = random() * odds.reduce((a, b) => a + b, 0); const f = FORMS[odds.findIndex((o) => (at -= o) <= 0)] ?? FORMS[0]; recent.push(f.name); if (recent.length > 8) recent.shift(); try { localStorage.setItem('kolam:recent', JSON.stringify(recent)); } catch { /* it just forgets */ } return f;
 }

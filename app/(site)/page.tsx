@@ -2,15 +2,13 @@ import Link from 'next/link';
 import ReviewSample from '@/components/ReviewSample';
 import Sketch from '@/components/sketch/Sketch';
 import AskHome from '@/components/ask/AskHome';
-import PickTime from '@/components/ask/PickTime';
 import { sentences, type Passage } from '@/lib/ask/find';
 import { STARTS } from '@/lib/ask/starts';
 import { pageOf, placeOf } from '@/lib/ask/places';
 import index from '@/public/search-index.json';
 import MyStory from '@/components/story/MyStory';
-import YourKolam from '@/components/ground/YourKolam';
+import Closing from '@/components/ground/Closing';
 import { QUOTES } from '@/lib/quotes';
-import { site } from '@/lib/site';
 import './engineering.css';
 
 const passages = index as Passage[];
@@ -33,7 +31,7 @@ export default function Home() {
         <div>
           <h1>I design AI tools, and I write the code that runs them</h1>
           <p>I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the EU, UK or Dubai.</p>
-          <div className="actions"><a className="btn" href="#work">See my work</a><Link href="/hire#time">Suggest a call</Link></div>
+          <div className="actions"><a className="btn" href="#work">See my work</a></div>
         </div>
         <MyStory portrait />
       </section>
@@ -72,12 +70,7 @@ export default function Home() {
         <h2 className="ask-title" id="ask">Ask my work anything</h2>
         <p className="ask-role">It answers with my own sentences, or says it doesn’t know.</p>
       </>} />
-      <YourKolam />
-      <section className="home-end" aria-labelledby="talk">
-        <h2 id="talk">Shall we talk?</h2>
-        <PickTime />
-        <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download my CV</a></div>
-      </section>
+      <Closing />
     </div>
   );
 }

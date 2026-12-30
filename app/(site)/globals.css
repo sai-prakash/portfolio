@@ -1,16 +1,16 @@
-/* Tokens. Indigo marks what machines read; haldi marks what a person should notice; kumkum marks a failure. */
+/* Tokens. The site is a stone floor. Paper lies on it, a visitor leaves flour on it, and yellow marks evidence. */
 /* Takes the same space as Hanken Grotesk, so nothing moves when the real font arrives. */
 @font-face { font-family: 'Hanken Stand-in'; src: local('Arial'), local('Roboto'), local('Liberation Sans'); size-adjust: 100.7%; ascent-override: 99.3%; descent-override: 30.1%; line-gap-override: 0.0%; }
 :root {
-  --paper: #FFFFFF;
-  --paper-2: #F5F6F7;
-  --card: #FFFFFF;
+  --paper: #F3F2EE;
+  --paper-2: #EBE9E3;
+  --card: #FCFBF9;
   --ink: #17191E;
   --ink-2: #5A5F68;
-  --line: #D9DCE1;
-  --field: #C3C8D0;
+  --line: #D3D1CA;
+  --field: #BDBBB3;
   --indigo: #17191E;
-  --indigo-wash: #ECEEF1;
+  --indigo-wash: #E5E3DC;
   --haldi: #FFD84D;
   --haldi-wash: #FFE588;
   --kumkum: #B3261E;
@@ -21,6 +21,7 @@
 
   /* Sheets and dark panels keep their character in both themes */
   --night: #17191E;
+  --shade: #17191E;
   --on-night: #FFFFFF;
   --on-night-2: #C9CDD4;
   --night-line: #4A4F59;
@@ -35,6 +36,11 @@
   --sheet-mark: #FFE588;
   --sheet-fail: #B3261E;
   --sheet-fail-wash: #F9E3E1;
+  --m-stone: #33373F;
+  --m-paper: #E9E4D8;
+  --m-cloth: #33508A;
+  --m-brass: #BC9240;
+  --m-clay: #A9603F;
 
   --f-text: 'Hanken Grotesk Variable', 'Hanken Stand-in', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-display: var(--f-text);
@@ -62,41 +68,52 @@
 /* Dark theme: follows the system unless the visitor picks one (html[data-theme]). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #15171B;
-    --paper-2: #1B1E23;
-    --card: #1F2228;
+    --paper: #131518;
+    --paper-2: #1A1C1F;
+    --card: #1E2023;
     --ink: #F2F3F5;
     --ink-2: #A8ADB7;
-    --line: #383D46;
-    --field: #4A505B;
+    --line: #3A3D43;
+    --field: #4E525A;
     --indigo: #F2F3F5;
-    --indigo-wash: #2A2E36;
+    --indigo-wash: #2A2D32;
     --haldi-wash: #5A4A12;
     --kumkum: #FF9A90;
     --kumkum-wash: #4A2220;
     --pass: #74D3A2;
     --pass-wash: #1B3B2C;
     --building: #A8ADB7;
-    --night: #23262D;
+    --night: #202327;
+    --shade: #000000;
   }
 }
 :root[data-theme='dark'] {
-  --paper: #15171B;
-  --paper-2: #1B1E23;
-  --card: #1F2228;
+  --paper: #131518;
+  --paper-2: #1A1C1F;
+  --card: #1E2023;
   --ink: #F2F3F5;
   --ink-2: #A8ADB7;
-  --line: #383D46;
-  --field: #4A505B;
+  --line: #3A3D43;
+  --field: #4E525A;
   --indigo: #F2F3F5;
-  --indigo-wash: #2A2E36;
+  --indigo-wash: #2A2D32;
   --haldi-wash: #5A4A12;
   --kumkum: #FF9A90;
   --kumkum-wash: #4A2220;
   --pass: #74D3A2;
   --pass-wash: #1B3B2C;
   --building: #A8ADB7;
-  --night: #23262D;
+  --night: #202327;
+  --shade: #000000;
+}
+
+/* One lamp. --sx and --sy point away from it, so every shadow on the page agrees. Height is the only thing that differs. */
+:root, .lit, .btn, .sample, .surface, #gift, dialog { --sx: .35; --sy: .8; }
+:root, .lit, .surface, #gift, dialog {
+  --rim: inset 0 1px 0 color-mix(in srgb, var(--on-night) 9%, transparent);
+  --stand-1: calc(var(--sx) * 3px) calc(var(--sy) * 3px + 2px) 6px -1px color-mix(in srgb, var(--shade) 26%, transparent);
+  --stand-2: var(--rim), calc(var(--sx) * 4px) calc(var(--sy) * 3px + 3px) 5px -1px color-mix(in srgb, var(--shade) 20%, transparent), calc(var(--sx) * 24px) calc(var(--sy) * 18px + 14px) 36px -14px color-mix(in srgb, var(--shade) 42%, transparent);
+  --stand-3: var(--rim), calc(var(--sx) * 8px) calc(var(--sy) * 6px + 8px) 14px -4px color-mix(in srgb, var(--shade) 34%, transparent), calc(var(--sx) * 40px) calc(var(--sy) * 30px + 30px) 70px -18px color-mix(in srgb, var(--shade) 62%, transparent);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -270,7 +287,7 @@ figcaption { font-size: var(--fs-s); color: var(--ink-2); margin-top: 0.5rem; }
 .field textarea { min-height: 96px; resize: vertical; }
 
 /* Ask panel */
-.ask-panel { position: fixed; z-index: 60; right: clamp(0px, 2vw, 24px); bottom: clamp(0px, 2vw, 24px); width: min(440px, 100vw); max-height: min(720px, 100dvh); display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-card); box-shadow: 0 18px 50px color-mix(in srgb, var(--night) 28%, transparent); }
+.ask-panel { position: fixed; z-index: 60; right: clamp(0px, 2vw, 24px); bottom: clamp(0px, 2vw, 24px); width: min(440px, 100vw); max-height: min(720px, 100dvh); display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-card); box-shadow: 0 18px 50px color-mix(in srgb, var(--shade) 28%, transparent); }
 @media (max-width: 520px) { .ask-panel { border-radius: 0; right: 0; bottom: 0; height: 100dvh; max-height: none; } }
 .ask-head { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1rem; border-bottom: 1px solid var(--line); }
 .ask-head h2 { font-size: var(--fs-l); }
@@ -356,3 +373,9 @@ html[data-theme='dark'] { color-scheme: dark; }
 .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; margin-top: 2.5rem; align-items: start; }
 .hero-grid > * { min-width: 0; }
 @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+/* Sheets stand on the floor. They need no outline, because they throw a shadow. */
+main :is(.demo, .card, .scr, .film-stage, .trial, .canvas, .ask-passage), .engineer .eng-feature { box-shadow: var(--stand-2); }
+main :is(.demo, .card, .trial, .canvas, .ask-passage), .engineer .eng-feature { border-color: color-mix(in srgb, var(--line) 45%, transparent); }
+.swatches.heights { gap: 1.6rem; }
+.swatches.heights li > span:first-child { background: var(--card); border: 0; }

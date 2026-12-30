@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '@/lib/visits';
 import { FILMS, FRAME, drawAt, frameAt, scenesIn, type Cut } from './films';
-import { tellDot } from '@/components/dot/bus';
 import './film.css';
 
 /** A case study you can watch in 30 seconds, stop anywhere and drag through. */
@@ -49,7 +48,7 @@ export default function Film({ name }: { name: string }) {
   }, [voice, playing, canSpeak, shot.i, shot.say]);
   const hush = () => { hold.current = false; speaking.current = -1; if (canSpeak) speechSynthesis.cancel(); };
 
-  const play = () => { if (playing) { setPlaying(false); hush(); return; } tellDot({ note: 'tried' }); if (over || !started.current) setTime(0); if (!started.current) send('film_played', { film: name, seconds: cut }); started.current = true; speaking.current = -1; setPlaying(true); };
+  const play = () => { if (playing) { setPlaying(false); hush(); return; } if (over || !started.current) setTime(0); if (!started.current) send('film_played', { film: name, seconds: cut }); started.current = true; speaking.current = -1; setPlaying(true); };
   const jump = (t: number) => { hush(); started.current = true; setTime(t); };
   return (
     <figure className="film" data-playing={playing || undefined} ref={box} aria-label={`${film.title}, a ${cut}-second film`}>

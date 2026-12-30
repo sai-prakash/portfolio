@@ -1,5 +1,5 @@
 export const dynamic = 'force-static';
-import { colors, fixed, radius, rules, space, type } from '@/lib/tokens';
+import { colors, fixed, heights, jobs, radius, rules, space, type } from '@/lib/tokens';
 import { COMPONENTS } from '@/lib/playground';
 import { site } from '@/lib/site';
 

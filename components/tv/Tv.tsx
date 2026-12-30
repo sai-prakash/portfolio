@@ -21,7 +21,7 @@ export default function Tv() {
   const [pick, setPick] = useState(0);
   const [line, setLine] = useState('');
   const canvas = useRef<HTMLCanvasElement>(null), screen = useRef<HTMLDivElement>(null), marker = useRef<HTMLElement>(null), show = useRef<Show | null>(null);
-  const tune = useCallback((i: number) => { const c = CHANNELS[i]; tellDot({ note: 'tried' }); setPick(i); if (c.go) { document.querySelector(c.go)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; } setOn(i); }, []);
+  const tune = useCallback((i: number) => { const c = CHANNELS[i]; setPick(i); if (c.go) { document.querySelector(c.go)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; } setOn(i); }, []);
 
   useEffect(() => {
     if (on < 0) { show.current = null; tellDot({ visit: null }); return; }

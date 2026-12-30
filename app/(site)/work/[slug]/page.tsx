@@ -12,7 +12,7 @@ import { workFor } from '@/components/work/source';
 import Fold from '@/components/Fold';
 import Film from '@/components/film/Film';
 import { FILMS } from '@/components/film/films';
-import TrackLink from '@/components/TrackLink';
+import Closing from '@/components/ground/Closing';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
 
@@ -102,14 +102,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         </Fold>
         <Fold id="check-film" title="Watch the walkthrough" note="30 seconds"><Film name={c.slug} /></Fold>
       </> : <Mdx source={c.body} />}</div>
-      <section className="wrap case-talk" aria-labelledby="talk">
-        <h2 id="talk">Working on something similar?</h2>
-        <div className="row" style={{ marginTop: '1.25rem' }}>
-          <TrackLink className="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('A conversation about ' + c.title)}`} event="cta_email" data={{ where: c.slug }}>Email Sai</TrackLink>
-          <Link className="btn ghost" href="/hire#time">Suggest a call</Link>
-          <Link href="/cv">Read my CV</Link>
-        </div>
-      </section>
+      <div className="wrap"><Closing /></div>
       <div className="wrap"><nav className="case-next" aria-label="Next project">
         <p>Next</p>
         <Link href={`/work/${next.slug}`}>{next.summary}</Link>

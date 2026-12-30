@@ -1,50 +1,62 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { usePathname } from 'next/navigation';
-import { layGround, type Ground as Sheet } from './paper';
-import { drawTrace } from './trace';
-import { hear } from './hear';
+import type { Ground as Sheet } from './paper';
+import { dress } from './materials';
 import { HANDS, lamp } from './lamp';
 import './ground.css';
 
 let now: Sheet | null = null; const waiting = new Set<() => void>();
-/** Calls back with the paper under this page, now and whenever it is laid again. */
+/** Calls back with the floor under this page, now and whenever it is laid again. */
 export const onPaper = (f: (paper: Sheet | null) => void) => { const tell = () => f(now); waiting.add(tell); if (now) tell(); return () => { waiting.delete(tell); }; };
+const SURFACE = 'surface:open';
+/** Opens the tray of materials. The command menu uses this, so a keyboard finds what a held finger finds. */
+export const openSurface = () => dispatchEvent(new CustomEvent(SURFACE, { detail: { x: innerWidth / 2, y: innerHeight * 0.3 } }));
+/** Waits until the page is loaded and the browser has nothing better to do, so the floor never delays the words. */
+const later = (f: () => void) => { let id = 0, off = false; const idle = () => { if (!off) id = 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : (setTimeout(f, 200) as unknown as number); }; if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); return () => { off = true; removeEventListener('load', idle); 'cancelIdleCallback' in window ? cancelIdleCallback(id) : clearTimeout(id); }; };
 
-/** The paper under every page. It is decoration: without it the site is the same site. */
+const HEADS = 'main h1, main h2, .project h3, .home-quote blockquote', RAISED = '.demo, main .card, .scr, .film-stage, .eng-feature, .trial, .canvas, .wb-sheet, .ask-passage';
+
+/** The floor under every page. It is decoration: without it the site is the same site. */
 export default function Ground() {
-  const ref = useRef<HTMLCanvasElement>(null), path = usePathname();
-  useEffect(() => { const g = layGround(ref.current!, path); now = g; waiting.forEach((f) => f());
-    // One lamp for the page, in the visitor's hand. A thumb has none over the paper, and phones scroll better without it.
-    const light = lamp(), shine = (x: number, y: number, touch: boolean) => { if (!touch) g?.lamp(x + scrollX, y + scrollY); }; HANDS.add(shine);
-    light.hold('main h1, main h2, .project h3, .home-quote blockquote'); light.hold('main .btn, dialog .btn'); light.hold('.project-art', 13, 460); light.hold('.sample-frame', 3.2, 760); light.hold('.yours-board', 7, 900);
-    return () => { HANDS.delete(shine); light.end(); g?.end(); now = null; };
+  const ref = useRef<HTMLCanvasElement>(null), path = usePathname(), [tray, setTray] = useState<{ x: number; y: number } | null>(null), [Tray, setTrayUI] = useState<ComponentType<{ at: { x: number; y: number }; close: () => void }> | null>(null);
+  useEffect(() => {
+    let g: Sheet | null = null, light: ReturnType<typeof lamp> | null = null, gone = false; dress();
+    // One lamp for the page, in the visitor's hand. A thumb has none over the floor, and phones scroll better without it.
+    const shine = (x: number, y: number, touch: boolean) => { if (!touch) g?.lamp(x + scrollX, y + scrollY); };
+    const wait = later(() => {
+      light = lamp(); HANDS.add(shine); light.hold(HEADS); light.hold('main .btn, dialog .btn'); light.hold(RAISED); light.hold('.project-art, .case-sketch', 13, 460); light.hold('.sample-frame', 3.2, 760); light.hold('.yours-board', 7, 900);
+      import('./paper').then(({ layGround }) => { if (gone || !ref.current) return; g = layGround(ref.current, path); now = g; waiting.forEach((f) => f()); }).catch(() => { /* the plain page is the fallback */ });
+    });
+    const tone = new MutationObserver(dress); tone.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => { gone = true; wait(); tone.disconnect(); HANDS.delete(shine); light?.end(); g?.end(); now = null; };
   }, [path]);
-  return <canvas key={path} ref={ref} className="ground" aria-hidden="true" />;
+
+  /* Hold a finger on the bare floor, and it offers to become something else */
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>, ring: SVGSVGElement | null = null, frame = 0, start = { x: 0, y: 0 }; const stop = new AbortController(), listen = { signal: stop.signal, passive: true };
+    const drop = () => { clearTimeout(timer); cancelAnimationFrame(frame); ring?.remove(); ring = null; };
+    const open = (x: number, y: number) => { drop(); import('./Surface').then((m) => { setTrayUI(() => m.default); setTray({ x, y }); }).catch(() => {}); };
+    addEventListener('pointerdown', (e) => {
+      drop(); if (e.button || !e.isPrimary || !bare(e.target as Element, e.clientX, e.clientY)) return; const { clientX: x, clientY: y } = e; start = { x, y };
+      timer = setTimeout(() => {
+        ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ring.setAttribute('class', 'hold'); ring.setAttribute('viewBox', '0 0 84 84'); ring.setAttribute('aria-hidden', 'true'); ring.style.transform = `translate(${x}px, ${y}px)`; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', '42'); c.setAttribute('cy', '42'); c.setAttribute('r', '36'); ring.append(c); document.body.append(ring); const from = performance.now();
+        const grow = () => { const k = Math.min(1, (performance.now() - from) / 650); if (ring) { ring.style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`; ring.style.opacity = `${0.35 + k * 0.65}`; } if (k < 1) frame = requestAnimationFrame(grow); else { try { navigator.vibrate?.(14); } catch { /* not every phone */ } addEventListener('click', (q) => { q.preventDefault(); q.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(700) }); getSelection()?.removeAllRanges(); open(x, y); } }; grow();
+      }, 300);
+    }, listen);
+    addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 9) drop(); }, listen); for (const t of ['pointerup', 'pointercancel', 'scroll', 'blur']) addEventListener(t, drop, listen);
+    addEventListener(SURFACE, (e) => open((e as CustomEvent).detail.x, (e as CustomEvent).detail.y), listen);
+    // With sound on, keys answer in the voice of the material
+    addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('.btn, .cbtn, .head-btn')) return; import('./hear').then((m) => { if (m.sounding()) m.knock(e.clientX / innerWidth, 0.7); }).catch(() => {}); }, listen);
+    return () => { drop(); stop.abort(); };
+  }, []);
+  return <><canvas key={path} ref={ref} className="ground" aria-hidden="true" />{tray && Tray && <Tray at={tray} close={() => setTray(null)} />}</>;
 }
 
-/** At the foot of the page: the marks this visitor left, to see, hear or smooth away. */
-export function YourMarks() {
-  const canvas = useRef<HTMLCanvasElement>(null), player = useRef<ReturnType<typeof hear> | null>(null), [some, setSome] = useState(false), [playing, setPlaying] = useState(false), path = usePathname();
-  useEffect(() => {
-    if (path === '/') return; let off = () => {}, frame = 0, last = 0;
-    const paint = () => { frame = 0; const c = canvas.current; if (!now || !c) return; const s = now.sheet(); setSome(s.pts.length + s.prints.length * 5 > 12); const p = player.current; drawTrace(c, s, p ? { at: p.now(), beats: p.beats } : null); if (p) frame = requestAnimationFrame(paint); };
-    const ask = () => { const t = performance.now(); if (!frame && (player.current || t - last > 120)) { last = t; frame = requestAnimationFrame(paint); } };
-    const join = () => { off(); off = now?.onChange(ask) ?? (() => {}); last = 0; ask(); };
-    const theme = new MutationObserver(join), size = new ResizeObserver(join); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); if (canvas.current) size.observe(canvas.current);
-    waiting.add(join); join(); addEventListener('ground:play', ask);
-    return () => { off(); waiting.delete(join); theme.disconnect(); size.disconnect(); cancelAnimationFrame(frame); removeEventListener('ground:play', ask); player.current?.stop(); };
-  }, [path]);
-  if (path === '/') return null; // home ends with the kolam instead
-  const play = () => { if (player.current) return player.current.stop(); if (!now) return; player.current = hear(now.sheet(), () => { player.current = null; setPlaying(false); dispatchEvent(new Event('ground:play')); }); setPlaying(true); dispatchEvent(new Event('ground:play')); };
-  return (
-    <section className="marks" data-some={some || undefined} aria-labelledby="marks-name">
-      <div>
-        <h2 id="marks-name">This page keeps your marks</h2>
-        <p>The paper leaned where you moved. It keeps a fingerprint where you press, and yellow where you select words. Only this browser remembers.</p>
-        <div className="row"><button type="button" className="btn ghost" onClick={play} disabled={!some}>{playing ? 'Stop' : 'Hear your visit'}</button><button type="button" className="marks-smooth" disabled={!some} onClick={() => { player.current?.stop(); now?.smooth(); setSome(false); }}>Smooth the paper</button></div>
-      </div>
-      <canvas ref={canvas} role="img" aria-label="Your path through this page, drawn as one line from top to bottom" />
-    </section>
-  );
+/** Is this the floor itself, away from anything to press or read? */
+function bare(e: Element | null, x: number, y: number) {
+  if (!e || e.closest('a, button, input, textarea, select, label, summary, dialog, canvas, svg, img, video, [role=button], [tabindex]:not([tabindex="-1"])')) return false;
+  for (let n: Element | null = e; n && n !== document.body; n = n.parentElement) if (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(getComputedStyle(n).backgroundColor)) return false;
+  // Words are for selecting. Only the space around them counts.
+  for (const n of e.childNodes) { if (n.nodeType !== 3 || !n.textContent?.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) if (x > b.left - 6 && x < b.right + 6 && y > b.top - 4 && y < b.bottom + 4) return false; } return true;
 }

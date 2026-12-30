@@ -1,6 +1,6 @@
 import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
-import { colors, fixed, radius, rules, space, type } from '@/lib/tokens';
+import { colors, fixed, heights, jobs, radius, rules, space, type } from '@/lib/tokens';
 import { contrast } from '@/lib/contrast';
 import { SYSTEM_PROMPT } from '@/lib/playground';
 import Sketch from '@/components/sketch/Sketch';
@@ -19,6 +19,14 @@ export default function SystemPage() {
       <h1>What this site is made of</h1>
       <p>Every text size, corner and colour in the stylesheets comes from this system, and a test fails if one doesn’t. People read it here. AI tools get the same thing as a <Link href="/design-system.json">JSON file</Link> or a compact prompt.</p>
       <div className="row" style={{ marginTop: '1.2rem' }}><CopyButton text={SYSTEM_PROMPT} label="Copy the agent prompt" /><Link className="btn ghost small" href="/design-system.json">Open design-system.json</Link></div>
+
+      <section className="block" aria-labelledby="made-of">
+        <h2 id="made-of">One floor, one lamp</h2>
+        <p className="muted">Each material has one job. That’s how the page can have depth without competing with the words. The floor can be something else, too: hold a finger, or the mouse, on a bare part of it.</p>
+        <dl className="pairs">{jobs.map((j) => <div key={j.name}><dt>{j.name}</dt><dd>{j.rule}</dd></div>)}</dl>
+        <h3 style={{ marginTop: '2.5rem' }}>Four heights</h3>
+        <ul className="swatches heights">{heights.map((h) => <li key={h.name}><span className="lit" style={{ boxShadow: h.token === 'none' ? 'none' : `var(--${h.token})` }} aria-hidden="true" /><code>{h.name}</code><span className="small muted">{h.use}</span></li>)}</ul>
+      </section>
 
       <section className="block" aria-labelledby="lines">
         <h2 id="lines">Four things a line can mean</h2>

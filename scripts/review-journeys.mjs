@@ -82,20 +82,16 @@ try {
     await page.keyboard.press('Escape');
     await line.waitFor({ state: 'detached' });
     if (!phone) { await press('Draw one more'); await press('Back to a page'); }
-    assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
-    // The dot says in words what it does, shows what it noticed, and forgets on request.
-    const dot = page.locator('.dot');
-    // It keeps quiet on the first screen, where only the portrait's dot asks for attention.
-    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
-    assert.equal(await dot.evaluate((el) => getComputedStyle(el).opacity), '0', 'One yellow dot on the first screen');
-    await page.evaluate(() => scrollTo(0, innerHeight));
-    await page.getByRole('button', { name: /Your visit|Need a hand|Shall we talk/ }).press('Enter');
-    const said = page.getByRole('dialog', { name: 'This dot is you' });
-    assert.match(await said.innerText(), /You told me you’re a recruiter/);
-    await said.getByRole('button', { name: 'Forget my visit' }).press('Enter');
-    assert.doesNotMatch(await said.innerText(), /recruiter/);
-    await page.keyboard.press('Escape');
-    assert.ok(await dot.evaluate(el => el === document.activeElement), 'Focus returns to the dot');
+    // A page ends with one invitation, and the kolam always answers.
+    const end = page.locator('.yours');
+    assert.equal(await end.getByRole('link', { name: 'email me' }).count(), 1);
+    await end.scrollIntoViewIfNeeded(); await press('Draw my kolam');
+    await end.getByRole('heading', { name: /^Yours is/ }).waitFor();
+    await press('Send it to me');
+    const gift = page.locator('#gift');
+    assert.match(decodeURIComponent(await gift.getByRole('link', { name: 'Email it to me' }).getAttribute('href')), /●/);
+    await press('Suggest a call'); assert.equal(await gift.locator('#gift-times a').count(), 3);
+    await page.keyboard.press('Escape'); await gift.waitFor({ state: 'hidden' });
     await press('Check the source');
     assert.match(await sample.getByRole('status').innerText(), /Clause 4.3/);
     await press('Use clause 4.2');
@@ -116,14 +112,6 @@ try {
     await still.close();
 
     await visit('/work/liquidity-co-pilot');
-    // The floating button moves aside when it would sit on the film's slider.
-    const slider = page.getByRole('slider', { name: 'Move through the film' }).first();
-    await slider.evaluate(el => scrollTo(0, el.getBoundingClientRect().bottom + scrollY - innerHeight + 24));
-    await page.waitForTimeout(700);
-    assert.ok(await page.evaluate(() => {
-      const dot = document.querySelector('.dot'), a = dot.getBoundingClientRect(), b = document.querySelector('.film-scrub input').getBoundingClientRect();
-      return getComputedStyle(dot).opacity === '0' || a.left >= b.right || a.top >= b.bottom;
-    }), 'The floating button leaves the slider free');
     assert.equal(await page.locator('.tries del').count(), 2);
     await page.getByRole('checkbox', { name: /Amendment 1/ }).press('Space');
     await page.locator('.ct-value', { hasText: '15 business days' }).waitFor();

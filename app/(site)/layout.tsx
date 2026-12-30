@@ -13,7 +13,6 @@ import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';
 import Toast from '@/components/Toast';
 import AgentView from '@/components/AgentView';
-import Dot from '@/components/dot/Dot';
 import Turn from '@/components/Turn';
 import Ground from '@/components/ground/Ground';
 import Visits from '@/components/visits/Visits';
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.url }],
 };
 
-export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FFFFFF' }, { media: '(prefers-color-scheme: dark)', color: '#15171B' }] };
+export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F3F2EE' }, { media: '(prefers-color-scheme: dark)', color: '#131518' }] };
 
 const person = {
   '@context': 'https://schema.org',
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
-        <Dot />
         <Turn />
         <Visits />
         <AskSai />

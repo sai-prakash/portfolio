@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Passage } from '@/lib/ask/find';
 import type { Next } from '@/lib/ask/tiny-model';
-import { tellDot } from '@/components/dot/bus';
 import './ask.css';
 
 type Tiny = { next: (s: string, top?: number) => Next[]; words: number };
@@ -30,7 +29,7 @@ export default function Lesson() {
   const ended = /[.?!]$/.test(text) || (text !== '' && !!tiny && !options.length);
 
   async function begin(first: string) {
-    clearTimeout(timer.current); tellDot({ note: 'tried' });
+    clearTimeout(timer.current);
     try {
       if (!tiny) {
         const [pages, m] = await Promise.all([fetch('/search-index.json').then((r) => r.json() as Promise<Passage[]>), import('@/lib/ask/tiny-model')]);
@@ -72,7 +71,7 @@ export default function Lesson() {
             <p className="lesson-line">{LOOKUP.q}</p>
             {!looked ? <p>“About {LOOKUP.guess}.” <span className="muted">A guess, written for this example.</span></p>
               : <p><del>{LOOKUP.guess}</del> <mark>From 90 minutes to 20 per document.</mark> <Link href={LOOKUP.url}>See the page</Link></p>}
-            <div className="lesson-words"><button type="button" onClick={() => { setLooked(!looked); tellDot({ note: 'tried' }); }}>{looked ? 'Hide the page again' : 'Let it read my site'}</button></div>
+            <div className="lesson-words"><button type="button" onClick={() => { setLooked(!looked); }}>{looked ? 'Hide the page again' : 'Let it read my site'}</button></div>
           </div>
           <p className="small muted">This is called retrieval. The model still writes the answer, so a person still needs to see the source.</p>
         </li>
@@ -81,7 +80,7 @@ export default function Lesson() {
           <p>It picks a tool, reads what comes back and decides whether to go again.</p>
           <div className="lesson-box">
             <ol className="lesson-loop" aria-label="Steps so far">{LOOP.slice(0, step + 1).map((s, i) => <li key={i} aria-current={i === step ? 'step' : undefined}><b>{s.do}</b><span>{s.say}</span></li>)}</ol>
-            <div className="lesson-words"><button type="button" onClick={() => { setStep(step < LOOP.length - 1 ? step + 1 : 0); tellDot({ note: 'tried' }); }}>{step < LOOP.length - 1 ? 'Next step' : 'Start again'}</button></div>
+            <div className="lesson-words"><button type="button" onClick={() => { setStep(step < LOOP.length - 1 ? step + 1 : 0); }}>{step < LOOP.length - 1 ? 'Next step' : 'Start again'}</button></div>
           </div>
           <p className="small muted">The steps are written for this example. The risky part is step four: a poor agent stops too early.</p>
         </li>

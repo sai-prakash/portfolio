@@ -1,3 +1,4 @@
+import Closing from '@/components/ground/Closing';
 import { pageMetadata } from '@/lib/page-metadata';
 import Link from 'next/link';
 import { getWork } from '@/lib/content';
@@ -61,6 +62,7 @@ export default function WorkPage() {
           <div style={{ marginTop: '1.4rem' }}><ProjectRows work={items} /></div>
         </section>
       ))}
+      <Closing />
     </div>
   );
 }
