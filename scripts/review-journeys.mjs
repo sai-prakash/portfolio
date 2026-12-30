@@ -54,6 +54,23 @@ try {
       assert.equal(await seen(i), whole[i], part + ' is put right');
     }
     assert.equal(await page.locator('#main').evaluate(el => getComputedStyle(el).transform), 'none');
+    // The design check scores the example, fixes what it can, and shares counts without the code.
+    await visit('/check');
+    const ck = page.locator('.ck');
+    assert.match(await ck.locator('.ck-score').innerText(), /2 of 13/);
+    await ck.getByRole('button', { name: /^Field has no label/ }).press('Enter');
+    await ck.getByRole('button', { name: 'Show it in the code' }).press('Enter');
+    assert.match(await page.locator('#ck-box').evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), /^<input placeholder/);
+    await ck.getByRole('button', { name: /^Fix \d+ for me/ }).press('Enter');
+    assert.match(await page.locator('#ck-box').inputValue(), /<button type="button"/);
+    assert.ok(await ck.locator('.ck-score').evaluate(el => el === document.activeElement));
+    await page.locator('#ck-box').fill('nothing here');
+    await ck.getByText('I found nothing to check').waitFor();
+    await page.locator('#ck-box').fill('<img src="secret.png">');
+    await ck.getByText('Image has no description').waitFor();
+    await page.goto('/check#r=9-14.colour-2.label-3'); await page.reload();
+    await page.getByRole('button', { name: 'Check mine' }).press('Enter');
+    assert.equal(await page.locator('#ck-box').inputValue(), '');
     await visit('/catch');
     await page.locator('.catch').getByRole('button', { name: /Payment due/ }).press('Enter');
     await page.locator('.catch').getByText(/^You caught it in \d+ seconds?\.$|^You caught it\.$/).waitFor();
@@ -206,7 +223,7 @@ try {
     const phones = page.locator('.dl');
     await phones.getByRole('radio', { name: /Lab/ }).check();
     assert.match(await phones.getByRole('status').innerText(), /Waiting for the customer/);
-    for (const name of ['Pick up the customer’s phone', 'Report a problem', 'Pick up the driver’s phone', 'Send my answer', 'Pick up the carrier’s phone', 'Pass it to the depot', 'Pick up the depot’s phone', 'Ask the lab to test it', 'Pick up the lab’s phone', 'The fuel is not fine']) {
+    for (const name of ['Pick up the customer’s phone', 'Report a problem', 'Pick up the driver’s phone', 'Send my answer', 'Pick up the transporter’s phone', 'Pass it to the terminal', 'Pick up the terminal’s phone', 'Ask the lab to test it', 'Pick up the lab’s phone', 'The fuel is not fine']) {
       assert.match(await phones.innerText(), /Has to wait/);
       await press(name);
       if (name === 'Send my answer') { await press('Send that again'); assert.match(await phones.innerText(), /One copy arrived and changed nothing/); }

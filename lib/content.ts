@@ -89,7 +89,7 @@ export function getPost(slug: string) {
 const featuredOrder: Record<string, number> = {
   'golden-datasets': 1,
   'design-system-checks': 2,
-  'tyre-portal': 3,
+  'fuel-delivery': 3,
   'liquidity-co-pilot': 4,
 };
 

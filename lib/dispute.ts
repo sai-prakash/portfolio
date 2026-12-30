@@ -1,6 +1,6 @@
 /* One delivery, five people, one list of events. Nobody stores "whose turn is it": it is worked out
    from what has happened so far, so screens with the same events always agree. The delivery is made up. */
-export const PEOPLE = ['Customer', 'Driver', 'Carrier', 'Depot', 'Lab'] as const;
+export const PEOPLE = ['Customer', 'Driver', 'Transporter', 'Terminal', 'Lab'] as const;
 export type Person = (typeof PEOPLE)[number];
 export type Move = 'accept' | 'dispute' | 'answer' | 'forward' | 'release' | 'test' | 'pass' | 'fail';
 export type Event = { by: Person; move: Move };
@@ -12,8 +12,8 @@ export type StageName = 'arrived' | 'disputed' | 'answered' | 'forwarded' | 'tes
 export const STAGES: Record<StageName, Stage> = {
   arrived: { turn: 'Customer', held: true, moves: { accept: 'delivered', dispute: 'disputed' } },
   disputed: { turn: 'Driver', held: true, moves: { answer: 'answered' } },
-  answered: { turn: 'Carrier', held: true, moves: { forward: 'forwarded' } },
-  forwarded: { turn: 'Depot', held: true, moves: { release: 'delivered', test: 'testing' } },
+  answered: { turn: 'Transporter', held: true, moves: { forward: 'forwarded' } },
+  forwarded: { turn: 'Terminal', held: true, moves: { release: 'delivered', test: 'testing' } },
   testing: { turn: 'Lab', held: true, moves: { pass: 'delivered', fail: 'returned' } },
   delivered: { turn: null, held: false, moves: {} },
   returned: { turn: null, held: false, moves: {} },

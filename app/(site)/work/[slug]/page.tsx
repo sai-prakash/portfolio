@@ -40,12 +40,14 @@ const TRY: Record<string, string> = {
   'golden-datasets': 'Check the payment term',
   'design-system-checks': 'One screen, seen from four places',
   'tyre-portal': 'Find a tyre, twice',
+  'fuel-delivery': 'Settle one delivery from five phones',
   'price-dashboard': 'Find the missing drop',
 };
 
 /** Lead cases tell the problem and the result first. The engineering between these two headings opens on request. */
 const FOLDS: Record<string, { id: string; film: string; title: string; note: string; from: string; to?: string }> = {
   'golden-datasets': { id: 'pf-build', film: 'pf-film', title: 'How I built the review system', note: 'Workflow, prompt tests, engineering decisions and page retries', from: '## The path of one document', to: '## What changed for the teams' },
+  'fuel-delivery': { id: 'fuel-build', film: '', title: 'How I built the example', note: 'One list of events, the code, and what a real one would still need', from: '## How the example works', to: '## How far it got' },
   'design-system-checks': { id: 'check-build', film: 'check-film', title: 'How I built it', note: 'The fixer, what a score can’t see, three decisions and the tests', from: '## How a finding becomes a fix' },
 };
 function split(body: string, fold?: { from: string; to?: string }) {

@@ -17,7 +17,7 @@ const times = <T,>(n: number, f: (x: T) => T, x: T): T => (n ? times(n - 1, f, f
 const cited = (id: string) => passages.find((p) => p.id === id);
 const spots = Array.from({ length: 200 }, (_, i) => 137 + i * 499);
 
-const LONG: Event[] = [{ by: 'Customer', move: 'dispute' }, { by: 'Driver', move: 'answer' }, { by: 'Carrier', move: 'forward' }, { by: 'Depot', move: 'test' }, { by: 'Lab', move: 'fail' }];
+const LONG: Event[] = [{ by: 'Customer', move: 'dispute' }, { by: 'Driver', move: 'answer' }, { by: 'Transporter', move: 'forward' }, { by: 'Terminal', move: 'test' }, { by: 'Lab', move: 'fail' }];
 
 export const PROOFS: Record<string, Proof[]> = {
   review: [

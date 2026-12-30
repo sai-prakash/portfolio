@@ -1,0 +1,51 @@
+/* The free design check: code on one side, the result on the other. */
+.ck { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-top: 2rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.ck p { margin: 0; font-size: var(--fs-m); line-height: 1.5; }
+.ck-code { display: grid; grid-template-rows: auto 1fr; align-content: start; background: var(--paper-2); border-right: 1px solid var(--line); padding: .6rem clamp(.9rem, 2vw, 1.4rem) clamp(.9rem, 2vw, 1.4rem); }
+.ck-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ck-top label { font-size: var(--fs-m); font-weight: 600; }
+.ck-top .cbtn { padding-inline: 0; color: var(--ink); white-space: nowrap; }
+.ck-code textarea { box-sizing: border-box; width: 100%; min-height: 27rem; padding: 1rem 1.1rem; resize: vertical; font: 400 var(--fs-m)/1.75 var(--f-mono); font-variant-ligatures: none; tab-size: 2; color: var(--sheet-ink); background: var(--sheet); border: 1px solid var(--sheet-ink-2); border-radius: var(--r-inset); }
+.ck-code textarea::placeholder { color: var(--sheet-ink-2); opacity: 1; }
+.ck-code textarea::selection { background: var(--haldi); color: var(--sheet-ink); }
+.ck-result { min-width: 0; padding: clamp(1.1rem, 2.4vw, 1.7rem); display: flex; flex-direction: column; gap: 1rem; }
+.ck-score { font: 500 var(--fs-h)/1.2 var(--f-display); }
+.ck .ck-score, .ck-shared .ck-score { font-size: var(--fs-h); }
+.ck-score:focus { outline: 0; }
+.ck-score strong { font-size: var(--fs-3xl); font-weight: var(--w-title); letter-spacing: -.036em; font-variant-numeric: tabular-nums; margin-right: .1em; }
+.ck-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); max-height: 34rem; overflow-y: auto; }
+.ck-list li { border-top: 1px solid var(--line); }
+.ck-list li > button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .4rem .3rem; font: 400 var(--fs-m)/1.3 var(--f-text); color: var(--ink); text-align: left; background: none; border: 0; cursor: pointer; }
+.ck-list li > button:hover { background: var(--paper-2); }
+.ck-list button:focus-visible { outline-offset: -3px; }
+.ck-list b { font-weight: 600; }
+.ck-list li > button span { color: var(--ink-2); font-size: var(--fs-s); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ck-why { display: grid; gap: .6rem; padding: 0 .3rem 1rem; }
+.ck-why code { font: 400 var(--fs-s)/1.55 var(--f-mono); font-variant-ligatures: none; overflow-wrap: anywhere; background: none; padding: 0; border: 0; }
+.ck-why .ck-found { justify-self: start; color: var(--sheet-ink); background: var(--haldi); padding: .1rem .4rem; }
+.ck-why p > span { font-weight: 600; }
+.ck-show { justify-self: start; min-height: 44px; padding: 0; font: 600 var(--fs-m)/1.3 var(--f-text); color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.ck-do { gap: .6rem; }
+.ck-do .btn.small { min-height: 44px; border-radius: var(--r-inset); font-size: var(--fs-m); }
+.ck .ck-note { font-size: var(--fs-s); color: var(--ink-2); overflow-wrap: anywhere; }
+.ck-code .ck-note { margin-top: .6rem; }
+.ck-count { font-size: var(--fs-m); }
+.ck-count summary { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.ck-count ul { list-style: none; margin: .8rem 0 0; padding: 0; }
+.ck-count li { display: flex; justify-content: space-between; gap: 1.2rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: var(--fs-s); line-height: 1.45; }
+.ck-count li b { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-shared { margin-top: 1.8rem; padding: clamp(1.1rem, 2.6vw, 1.8rem); color: var(--sheet-ink); background: var(--stock); border: 1px solid var(--sheet-line); border-radius: var(--r-small); }
+.ck-shared p { margin: 0 0 .8rem; font-size: var(--fs-m); }
+.ck-shared .cbtn.solid { color: var(--stock); background: var(--sheet-ink); border-color: var(--sheet-ink); }
+.ck-about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem clamp(2rem, 6vw, 5rem); margin-top: clamp(3rem, 7vw, 5rem); }
+.ck-about ul { margin: 1rem 0; padding-left: 1.1rem; font-size: var(--fs-m); line-height: 1.5; }
+.ck-about li { margin-bottom: .45rem; }
+.ck-about p { font-size: var(--fs-m); }
+.ck-who { margin-top: clamp(3rem, 7vw, 5rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+.ck-who p { margin: .7rem 0 1.2rem; max-width: var(--measure); }
+@media (max-width: 860px) {
+  .ck, .ck-about { grid-template-columns: minmax(0, 1fr); }
+  .ck-code { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ck-code textarea { min-height: 17rem; height: 17rem; }
+  .ck-list { max-height: none; }
+}

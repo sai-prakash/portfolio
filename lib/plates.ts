@@ -2,7 +2,7 @@
 export const PLATES: Record<string, string> = {
   'golden-datasets': 'agreement',
   'design-system-checks': 'button',
-  'tyre-portal': 'tyre',
+  'fuel-delivery': 'tanker',
   'liquidity-co-pilot': 'amendments',
 };
 export const plateOf = (slug: string) => PLATES[slug] && `/plates/${PLATES[slug]}.webp`;

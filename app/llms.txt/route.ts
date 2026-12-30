@@ -19,6 +19,7 @@ ${about.facts.map((f) => `- ${f.topic}: ${f.text}`).join('\n')}
 ${work.map((w) => `- [${w.title}](${site.url}/work/${w.slug}): ${w.headline}`).join('\n')}
 
 ## Interactive evidence
+- [Check HTML, React or CSS for design problems](${site.url}/check)
 - [Test a payment form](${site.url}/playground)
 - [Inspect the control omission tests](${site.url}/playground#method)
 - [Read the CV](${site.url}/cv)

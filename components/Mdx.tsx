@@ -8,6 +8,8 @@ import Decision from './case/Decision';
 import Pipeline from './case/Pipeline';
 import Diagram from './case/Diagram';
 import SharedList from './case/SharedList';
+import Portal from './case/Portal';
+import Apps from './case/Apps';
 import Sketch from './sketch/Sketch';
 import Screen from './screens/Screen';
 import CodeFrom from './work/CodeFrom';
@@ -53,9 +55,12 @@ const components = {
     </figure>
   ),
   BeforeAfter,
+  Result: ({ children, label }: { children: ReactNode; label: string }) => <figure className="before-after"><p className="ba-words">{children}</p><figcaption className="ba-label">{label}</figcaption></figure>,
   Decision,
   Diagram,
   Pipeline,
+  Apps,
+  Portal,
   SharedList,
   Screen,
   CodeFrom,
