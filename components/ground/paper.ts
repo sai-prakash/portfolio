@@ -16,7 +16,7 @@ export type Mark = { x: number; y: number; w: number; h: number; t: number };
 export type Sheet = { pts: Point[]; prints: Print[]; marks: Mark[]; w: number; h: number };
 export type Ground = { sheet: () => Sheet; smooth: () => void; read: (x: number, y: number) => void; rest: (x: number, y: number, rx: number) => void; lamp: (x: number, y: number) => void; onChange: (f: () => void) => () => void; end: () => void };
 
-const PRINTS = 16, MAX_POINTS = 2400, REACH = 27;
+const PRINTS = 16, SHOWN = 5, MAX_POINTS = 2400, REACH = 27;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Lays the paper under the page. Returns null where WebGL 2 is missing: the plain page is the fallback. */
@@ -33,7 +33,8 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   let under: Material = mix(laid()), over = under; const wave = { x: 0, y: 0, r: 1e4, from: 0 };
   const unlay = onLay(() => { const next = mix(laid()); if (wave.r < 9000) { paint.settle(); under = over; } over = next; if (still.matches) { under = over; paint.move(top, over); everything(); return; } paint.spread(over); wave.x = from.x + scrollX; wave.y = from.y + scrollY; wave.r = 1; wave.from = performance.now(); wake(); });
   // The hand, and what it lets fall
-  const powder = flour((x, y) => { const i = Math.floor(x / cell), j = Math.floor(y / cell); return i < 0 || j < 0 || i >= cols || j >= rows ? 1 : nap[(j * cols + i) * 4 + 3]; }), t0 = performance.now(), clock = () => (performance.now() - t0) / 1000; let then = 0, down_ = false, loose = true, later: ReturnType<typeof setTimeout> | undefined;
+  const wordy = (x: number, y: number) => { const i = Math.floor(x / cell), j = Math.floor(y / cell); return i < 0 || j < 0 || i >= cols || j >= rows ? 1 : nap[(j * cols + i) * 4 + 3]; };
+  const powder = flour(wordy), t0 = performance.now(), clock = () => (performance.now() - t0) / 1000; let then = 0, down_ = false, loose = true, later: ReturnType<typeof setTimeout> | undefined;
   // Late frames, one after another, mean this device can't keep up. The floor then draws fewer pixels, and never asks for them back.
   let budget = 1, drawn = 0, slow = 0, ready = false;
   // The first time, it is laid in strips: what is on screen, then the rest, one each frame
@@ -136,9 +137,9 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
       if (over.nap > 0.01 || under.nap > 0.01 || !ready || laying || y1 - y0 > 300) { for (let j = y0; j <= y1; j++) for (let i = 0; i < cols; i++) { const n = j * cols + i, m = n * 4, k = 0.6 + Math.min(0.5, fresh[n] * 1.3); out[m] = nap[m] * k; out[m + 1] = nap[m + 1] * k; out[m + 2] = nap[m + 2]; out[m + 3] = nap[m + 3]; } if (y1 >= y0) paint!.patch(cols, y0, y1 - y0 + 1, out.subarray(y0 * cols * 4, (y1 + 1) * cols * 4)); }
       const px = (v: number) => Math.round(v * cell * dpr), sx = Math.max(0, px(x0 - 2)), ex = Math.min(canvas.width, px(x1 + 3)), sy = Math.max(0, Math.round(((y0 - 2) * cell - top) * dpr)), ey = Math.min(canvas.height, Math.round(((y1 + 3) * cell - top) * dpr));
       if (ex > sx && ey > sy) {
-        const near = prints.filter((p) => p.p >= 0 && p.y > top - 40 && p.y < top + tall + 40).slice(-PRINTS), flat = new Float32Array(PRINTS * 4), box: [number, number, number, number] = [sx, canvas.height - ey, ex - sx, ey - sy]; near.forEach((p, i) => flat.set([p.x, p.y, p.a, p.p], i * 4));
+        const near = prints.filter((p) => p.p >= 0 && p.y > top - 40 && p.y < top + tall + 40).slice(-SHOWN), flat = new Float32Array(PRINTS * 4), box: [number, number, number, number] = [sx, canvas.height - ey, ex - sx, ey - sy]; near.forEach((p, i) => flat.set([p.x, p.y, p.a, p.p], i * 4));
         if (stirred || !ready || laying || y1 - y0 > 100) paint!.grains(powder.data, powder.count, now, grip, box);
-        paint!.light({ cell, cols, rows, dark: isDark(), lamp: [glow.x, glow.y], wave: [wave.x, wave.y, wave.r], under, over, prints: flat, count: near.length }, box); paint!.mark(); ready = true;
+        paint!.light({ cell, cols, rows, dark: isDark(), lamp: [glow.x, glow.y], power: 1 - 0.78 * clamp(wordy(glow.x, glow.y) * 1.8, 0, 1), wave: [wave.x, wave.y, wave.r], under, over, prints: flat, count: near.length }, box); paint!.mark(); ready = true;
       }
     }
     if (strips.length) wake(); else canvas.dataset.laid = '';
@@ -164,10 +165,10 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   let first = { x: 0, y: 0 }, sideways = false;
   on(window, 'pointermove', (e: PointerEvent) => {
     // A thumb that brushes sideways draws. One that goes up or down is scrolling.
-    if (e.pointerType === 'touch') { const dx = Math.abs(e.pageX - first.x), dy = Math.abs(e.clientY - first.y); if (!sideways && (dx < 12 || dx < dy * 1.4)) return; if (!sideways) { sideways = true; powder.lift(); } }
+    if (e.pointerType === 'touch') { const dx = Math.abs(e.pageX - first.x), dy = Math.abs(e.clientY - first.y); if (!sideways && (dx < 12 || dx < dy * 1.4)) return; if (!sideways) { sideways = true; powder.lift(); powder.mean(); } send(e.pageX, e.pageY - 50, 260); }
     handAt = performance.now(); trip.long = coarse.matches ? trip.long : 0; touch(e.pageX, e.pageY); if (!still.matches) { powder.to(e.pageX, e.pageY); wake(); }
   });
-  on(window, 'pointerdown', (e: PointerEvent) => { down = performance.now(); first = { x: e.pageX, y: e.clientY }; sideways = false; if (e.pointerType === 'touch') { powder.lift(); send(e.pageX, e.pageY - 40, 520); } else down_ = e.button === 0; });
+  on(window, 'pointerdown', (e: PointerEvent) => { down = performance.now(); first = { x: e.pageX, y: e.clientY }; sideways = false; if (e.pointerType === 'touch') { powder.lift(); } else down_ = e.button === 0; });
   for (const t of ['pointerup', 'pointercancel', 'blur']) on(window, t, () => { down_ = false; if (sideways) powder.lift(); sideways = false; });
   on(document.documentElement, 'mouseleave', () => powder.lift());
   /** Bare paper takes a print. Links, controls and cards don't. */
@@ -191,8 +192,7 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   };
   on(document, 'pointerup', () => setTimeout(keepSelection, 0)); on(document, 'keyup', (e: KeyboardEvent) => { if (e.shiftKey || e.key === 'Shift') keepSelection(); });
   let fit: ReturnType<typeof setTimeout>; const refit = () => { clearTimeout(fit); fit = setTimeout(() => { if (live) cut(); }, 180); };
-  let paused: ReturnType<typeof setTimeout>; const rest = () => { clearTimeout(paused); paused = setTimeout(() => send(W * (0.5 + 0.3 * Math.sin(scrollY / 420)), scrollY + innerHeight * 0.3, 900), 160); };
-  on(window, 'scroll', () => { place(); powder.lift(); if (coarse.matches) rest(); }); on(window, 'resize', refit); on(window, 'pagehide', save);
+  on(window, 'scroll', () => { place(); powder.lift(); }); on(window, 'resize', refit); on(window, 'pagehide', save);
   on(canvas, 'webglcontextlost', () => { canvas.hidden = true; live = false; });
   on(night, 'change', everything); const theme = new MutationObserver(everything); theme.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   const length = new ResizeObserver(() => { if (Math.abs(document.body.getBoundingClientRect().height - H) > 2 && H) refit(); }); length.observe(document.body);
@@ -213,6 +213,6 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
     rest: (x, y, rx) => add({ x, y, rx, a: 0, p: -1, t: Date.now() }),
     lamp: (x, y) => { if (coarse.matches || !handAt || Math.hypot(x - glow.x, y - glow.y) < 1) return; trip.long = 0; shine(x, y); wake(); },
     onChange: (f) => { listeners.add(f); return () => { listeners.delete(f); }; },
-    end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); clearTimeout(later); clearTimeout(paused); paint.end(); },
+    end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); clearTimeout(later); paint.end(); },
   };
 }

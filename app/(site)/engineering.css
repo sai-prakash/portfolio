@@ -60,6 +60,7 @@
 .sample-top span:first-child { color: var(--ink); font-weight: 650; }
 .sample-value { justify-content: flex-start; margin: .1rem 0 .85rem; }
 .sample-value strong { font-size: var(--fs-2xl); font-weight: 550; letter-spacing: -.035em; }
+.grain { flex: none; align-self: center; width: 22px; height: 22px; fill: var(--haldi); overflow: visible; filter: drop-shadow(1px 2px 1px color-mix(in srgb, var(--shade) 55%, transparent)); }
 .sample-value del { color: var(--ink-2); }
 .sample-value span { margin-left: auto; font-variant-numeric: tabular-nums; }
 .sample-page { background: var(--card); border-radius: var(--r-inset); border: 1px solid var(--line); padding: clamp(.75rem,1.4vw,1.1rem); box-shadow: 0 3px 5px color-mix(in srgb, var(--ink) 7%, transparent), 0 7px 0 -3px var(--card), 0 8px 0 -3px var(--line); }
@@ -94,6 +95,8 @@
   .engineer .project-art { height: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .grain { animation: grain-falls .75s cubic-bezier(.3, .1, .3, 1) .15s backwards; }
+  @keyframes grain-falls { 0% { opacity: 0; transform: translateY(-46px) scale(.5); } 55% { opacity: 1; transform: translateY(0) scale(.72, .9); } 75% { transform: scale(1.12, .92); } 100% { transform: none; } }
   .sample[data-step="corrected"] .sample-value strong { animation: resolveValue .24s ease-out; }
   .sample[data-step="checking"] .sample-page mark { animation: showPassage .34s ease-out; }
   .engineer .project-art { transition: transform .22s ease-out; }

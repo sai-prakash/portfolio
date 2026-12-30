@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Grain from './Grain';
 import TrackLink from './TrackLink';
 import { site } from '@/lib/site';
 import { correct } from '@/lib/corrected';
@@ -10,7 +11,7 @@ import { advance, decisionRecord, passages, type ReviewStage } from '@/lib/revie
 const steps = {
   proposed: ['Check the source', 'Does the cited clause actually say when payment is due?'],
   checking: ['Use clause 4.2', 'Clause 4.3 is about keeping records. Clause 4.2 sets the payment term.'],
-  corrected: ['Reset example', 'Corrected to 30 days. The original suggestion stays in the review record.'],
+  corrected: ['Reset example', 'Corrected to 30 days. The first answer stays on record, and your correction leaves a grain of gold.'],
 };
 
 export default function ReviewSample() {
@@ -27,6 +28,7 @@ export default function ReviewSample() {
       </div>
       <div className="sample-value">
         <strong key={stage}>{value.days} days</strong>
+        {record.decision && <Grain />}
         {record.decision && <del>60 days</del>}
         <span>§ {citation?.clause}</span>
       </div>

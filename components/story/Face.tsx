@@ -9,7 +9,7 @@ export default function Face({ words, play }: { words: string; play: () => void 
   const slot = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = canvas.current!, box = slot.current!, t = touchPortrait(box, c, words), near = (v: number) => Math.max(-1, Math.min(1, v));
-    const hand = (x: number, y: number) => { const b = box.getBoundingClientRect(); if (b.bottom > 0) t.turn(near((x - b.left - b.width / 2) / 700), near((y - b.top - b.height / 2) / 600)); }; HANDS.add(hand);
+    const hand = (x: number, y: number) => { const b = box.getBoundingClientRect(); if (b.bottom <= 0) return; const dx = x - b.left - b.width / 2, dy = y - b.top - b.height / 2, k = Math.max(0, 1 - Math.hypot(Math.max(0, Math.abs(dx) - b.width / 2), Math.max(0, Math.abs(dy) - b.height / 2)) / 140); t.turn(near(dx / 700) * k, near(dy / 600) * k); }; HANDS.add(hand);
     const lend = () => { const o = c.getBoundingClientRect(), { pts, S } = t.points(); return pts.filter((_, i) => i % 9 === 0).map((p) => ({ x: o.left + p.x / 100 * S - 3, y: o.top + p.y / 100 * S - 2, w: 7, h: 4 })); }; LENDERS.add(lend);
     return () => { t.end(); HANDS.delete(hand); LENDERS.delete(lend); };
   }, [words]);

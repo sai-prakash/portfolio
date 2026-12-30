@@ -25,7 +25,7 @@ export default function Ground() {
     // One lamp for the page, in the visitor's hand. A thumb has none over the floor, and phones scroll better without it.
     const shine = (x: number, y: number, touch: boolean) => { if (!touch) g?.lamp(x + scrollX, y + scrollY); };
     const wait = later(() => {
-      light = lamp(); HANDS.add(shine); light.hold('main .btn, dialog .btn'); light.hold(RAISED); light.hold('.project-art, .case-sketch', 13, 460); light.hold('.sample-frame', 3.2, 760); light.hold('.yours-board', 7, 900);
+      light = lamp(); HANDS.add(shine); light.hold('main .btn, dialog .btn'); light.hold(RAISED); light.hold('.project-art, .case-sketch', 9); light.hold('.sample-frame', 2.2); light.hold('.yours-board', 6);
       import('./paper').then(async ({ layGround, warm }) => { if (gone || !ref.current) return; await warm(ref.current); if (gone || !ref.current) return; g = layGround(ref.current, path); now = g; waiting.forEach((f) => f()); }).catch(() => { /* the plain page is the fallback */ });
     });
     const tone = new MutationObserver(dress); tone.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

@@ -7,6 +7,7 @@ import { threading } from './threading';
 import { above, floor as lay, type Floor, type Pile } from './heap';
 import { HANDS } from './lamp';
 import { canFilm, film, FILM } from './film';
+import { corrected } from '@/lib/corrected';
 import { reading, type Place } from './reading';
 import { card, face as facing, shot, type Words } from './card';
 import type { Ground, Sheet } from './paper';
@@ -50,7 +51,9 @@ export function startVisit(paper: Ground, box: HTMLElement, gift: HTMLDialogElem
       g.fillStyle = 'rgba(241,238,230,.4)'; for (let r = 0; r < 11; r++) for (let c = 0; c < 11; c++) { g.beginPath(); g.arc(S * (0.1 + c * 0.08), S * (0.1 + r * 0.08), 1.7, 0, 7); g.fill(); }
       const s = paper.sheet(), X = (x: number) => S * (0.07 + 0.86 * x / s.w), Y = (y: number) => S * (0.07 + 0.86 * y / s.h); g.strokeStyle = flour; g.lineWidth = 1.8; g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 0.75;
       g.beginPath(); s.pts.forEach((p, i) => { i && s.pts[i - 1].s === p.s ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y)); }); g.stroke(); g.globalAlpha = 1;
-      g.fillStyle = gold; for (const p of s.prints) { g.beginPath(); g.arc(X(p.rx ?? p.x), Y(p.y), 6, 0, 7); g.fill(); }
+      // The answer they corrected is already here, waiting for its line
+      if (corrected()) { g.fillStyle = gold; for (let i = 0; i < 70; i++) { const t = i * 2.4, r = Math.sqrt(i / 70) * S * 0.021; g.globalAlpha = 0.75 + 0.25 * ((i * 7) % 5) / 4; g.beginPath(); g.arc(S / 2 + Math.cos(t) * r, S / 2 + Math.sin(t) * r, S * 0.0042, 0, 7); g.fill(); } g.globalAlpha = 1; }
+      g.fillStyle = flour; for (const p of s.prints) { g.beginPath(); g.arc(X(p.rx ?? p.x), Y(p.y), 4.5, 0, 7); g.fill(); }
       return;
     }
     if (at < 1) { const m = EDGE / wide * S; g.save(); g.translate(m, m); made!.plan.draw(g, S - m * 2, at, flour, gold); g.restore(); }

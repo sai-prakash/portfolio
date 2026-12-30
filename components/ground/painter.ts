@@ -37,13 +37,13 @@ precision highp float;
 layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform vec2 size; uniform float dpr, top, now, grip; out float seed;
 void main() {
   // It slides until friction stops it, then stays. Later most of it is carried off, and a faint line is left.
-  float t = max(0., now - b.x), life = now - b.w; vec2 p = a.xy + a.zw * (1. - exp(-grip * t)) / grip; float left = mix(1., .17, smoothstep(6., 16., life)), k = smoothstep(0., .1, left - b.z * .9) * min(1., .35 + life * 9.); seed = b.z;
+  float t = max(0., now - b.x), life = now - b.w; vec2 p = a.xy + a.zw * (1. - exp(-grip * t)) / grip; float left = mix(1., .08, smoothstep(3.5, 9., life)), k = smoothstep(0., .1, left - b.z * .9) * min(1., .35 + life * 9.); seed = b.z;
   gl_Position = k <= 0. ? vec4(3, 3, 0, 1) : vec4(p.x / size.x * 2. - 1., 1. - (p.y - top) / size.y * 2., 0, 1); gl_PointSize = b.y * k * 6.8 * dpr;
 }`;
 const GRAINF = `#version 300 es
 precision highp float;
 in float seed; out vec4 o; void main() { float d = length(gl_PointCoord * 2. - 1.) * 3.4; if (d > 3.4) discard; o = vec4(d < 1. ? sqrt(1. - d * d) * (.55 + .45 * seed) : 0., 0, 0, max(0., exp(-d * d * .38) - .012) * .12); }`;
-const LIGHT = `${HEAD}uniform sampler2D T, A, B, P; uniform vec2 size, res; uniform float cell, dpr, top; uniform bool dark; uniform vec2 lamp; uniform vec3 wave;
+const LIGHT = `${HEAD}uniform sampler2D T, A, B, P; uniform vec2 size, res; uniform float cell, dpr, top, power; uniform bool dark; uniform vec2 lamp; uniform vec3 wave;
 uniform vec3 baseA, baseB, madeA, madeB; uniform vec4 wovenA, wovenB; uniform vec4 prints[16]; uniform int count; out vec4 o;
 vec4 pw(vec2 u) { return textureLod(P, u, 0.); }
 float heap(vec4 v) { return min(v.a, 1.5) * 2.3 + v.r * 1.25; }
@@ -53,13 +53,13 @@ void main() {
   bool turning = wave.z < 9000.; float gone = turning ? length(p - wave.xy) + (vn(p * .03) - .5) * 60. : 0., k = turning ? 1. - smoothstep(wave.z - 90., wave.z, gone) : 1.;
   vec3 base = mix(baseA, baseB, k), made = mix(madeA, madeB, k); vec4 woven = mix(wovenA, wovenB, k), g = turning ? mix(texture(A, uv), texture(B, uv), k) : texture(B, uv);
   float words = smoothstep(.5, .9, c.w), calm = 1. - .92 * smoothstep(0., .62, c.w); vec2 slope = (g.xy - .5) / .7 * calm;
-  vec2 to = lamp - p; float d = length(to), near = smoothstep(440., 250., d), fall = pow(1. + d * d / 44000., -1.35) * near; vec2 roomy = vec2(-.53, -.848), dir = normalize(mix(roomy, to / (d + 1.), near));
+  vec2 to = lamp - p; float d = length(to), near = smoothstep(440., 250., d) * power, fall = pow(1. + d * d / 44000., -1.35) * near; vec2 roomy = vec2(-.53, -.848), dir = normalize(mix(roomy, to / (d + 1.), near));
   vec2 ex = vec2(dpr / res.x, 0), ey = vec2(0, dpr / res.y); vec4 v = pw(uv), vl = pw(uv - ex), vr = pw(uv + ex), vu = pw(uv + ey), vd = pw(uv - ey);
   float open = 1. - words; vec3 col;
   if (dark) {
     vec3 L = normalize(vec3(to, 135)), room = normalize(vec3(roomy, .9)), N = normalize(vec3(-slope, 1)), H = normalize(L + vec3(0, 0, 1)), warm = vec3(1., .9, .74);
     float amb = 1. + (dot(N, room) - room.z) * .95, dif = max(dot(N, L), 0.) * fall; vec3 skin = base * (1. + (g.z - .5) * 1.5 * calm);
-    col = skin * amb + (skin * 1.55 + .012) * warm * dif;
+    col = skin * amb + (skin * 1.15 + .009) * warm * dif;
     if (woven.x > .01) { // Fibres catch the light on the side they lean away from
       vec2 lean = c.xy + (vec2(vn(p / 210.), vn(p / 190. + 40.)) - .5) * .3, way = normalize(lean + vec2(.05, .16)); float l = min(1., length(lean)), fibre = 0.; for (int i = -2; i < 3; i++) fibre += vn((p + way * float(i) * 1.9) * .95) - .5; float s = dot(lean, dir);
       col += woven.x * calm * (s * .035 * (1. + fall) + fibre / 5. * (.03 + .05 * l)) * vec3(1., 1.02, 1.08);
@@ -91,7 +91,7 @@ void main() {
 const context = (c: HTMLCanvasElement) => c.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true }) as WebGL2RenderingContext | null, ready = new WeakMap<HTMLCanvasElement, WebGLProgram[]>();
 const start = (g: WebGL2RenderingContext, v: string, f: string) => { const p = g.createProgram()!; for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]] as const) { const x = g.createShader(t)!; g.shaderSource(x, s); g.compileShader(x); g.attachShader(p, x); } g.linkProgram(p); return p; };
 type Rect = [number, number, number, number];
-export type Scene = { cell: number; cols: number; rows: number; dark: boolean; lamp: [number, number]; wave: [number, number, number]; under: Material; over: Material; prints: Float32Array; count: number };
+export type Scene = { cell: number; cols: number; rows: number; dark: boolean; lamp: [number, number]; /** Dimmer while the lamp is over words. */ power: number; wave: [number, number, number]; under: Material; over: Material; prints: Float32Array; count: number };
 /** Compiles off the main thread where the browser can, so nobody waits for it. */
 export async function warm(canvas: HTMLCanvasElement) {
   const g = context(canvas), ext = g?.getExtension('KHR_parallel_shader_compile'); if (!g || !ext) return; const list = [[QUAD, BAKE], [GRAIN, GRAINF], [QUAD, LIGHT]].map(([v, f]) => start(g, v, f)); ready.set(canvas, list);
@@ -101,7 +101,7 @@ export function painter(canvas: HTMLCanvasElement) {
   const g = context(canvas); if (!g) return null; const fine = !!g.getExtension('EXT_color_buffer_float') || !!g.getExtension('EXT_color_buffer_half_float');
   const early = ready.get(canvas); ready.delete(canvas); const build = (v: string, f: string) => { const p = early?.shift() ?? start(g, v, f); if (g.getProgramParameter(p, g.LINK_STATUS)) return p; console.warn('ground', g.getProgramInfoLog(p), ...(g.getAttachedShaders(p) ?? []).map((x) => g.getShaderInfoLog(x))); return null; };
   const bake = build(QUAD, BAKE), drop = build(GRAIN, GRAINF), light = build(QUAD, LIGHT); if (!bake || !drop || !light) return null;
-  const at = (p: WebGLProgram, names: string) => Object.fromEntries(names.split(' ').map((n) => [n, g.getUniformLocation(p, n)])), ub = at(bake, 'dpr top height w fleck'), ud = at(drop, 'size dpr top now grip'), ul = at(light, 'T A B P size res cell dpr top dark lamp wave baseA baseB madeA madeB wovenA wovenB prints count');
+  const at = (p: WebGLProgram, names: string) => Object.fromEntries(names.split(' ').map((n) => [n, g.getUniformLocation(p, n)])), ub = at(bake, 'dpr top height w fleck'), ud = at(drop, 'size dpr top now grip'), ul = at(light, 'T A B P size res cell dpr top power dark lamp wave baseA baseB madeA madeB wovenA wovenB prints count');
   const tex = (filter: number) => { const t = g.createTexture()!; g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, filter], [g.TEXTURE_MAG_FILTER, filter], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
   const nap = tex(g.LINEAR), powder = tex(g.LINEAR); let skins = [tex(g.NEAREST), tex(g.NEAREST)]; const frame = g.createFramebuffer()!, empty = g.createVertexArray()!, vao = g.createVertexArray()!, buffer = g.createBuffer()!; let W = 1, H = 1, dpr = 1, top = 0, room = 0, spare = false, fence: WebGLSync | null = null;
   g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, buffer); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, F * 4, 0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 4, g.FLOAT, false, F * 4, 16); g.bindVertexArray(null);
@@ -128,7 +128,7 @@ export function painter(canvas: HTMLCanvasElement) {
     },
     light(s: Scene, [x, y, w, h]: Rect) {
       g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W, H); g.enable(g.SCISSOR_TEST); g.scissor(x, y, w, h); g.useProgram(light); g.bindVertexArray(empty); [nap, skins[0], skins[spare ? 1 : 0], powder].forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i([ul.T, ul.A, ul.B, ul.P][i], i); }); g.activeTexture(g.TEXTURE0);
-      g.uniform2f(ul.size, s.cols, s.rows); g.uniform2f(ul.res, W, H); g.uniform1f(ul.cell, s.cell); g.uniform1f(ul.dpr, dpr); g.uniform1f(ul.top, top); g.uniform1i(ul.dark, s.dark ? 1 : 0); g.uniform2f(ul.lamp, ...s.lamp); g.uniform3f(ul.wave, ...s.wave);
+      g.uniform2f(ul.size, s.cols, s.rows); g.uniform2f(ul.res, W, H); g.uniform1f(ul.cell, s.cell); g.uniform1f(ul.dpr, dpr); g.uniform1f(ul.top, top); g.uniform1f(ul.power, s.power); g.uniform1i(ul.dark, s.dark ? 1 : 0); g.uniform2f(ul.lamp, ...s.lamp); g.uniform3f(ul.wave, ...s.wave);
       for (const [m, b, q, n] of [[s.under, ul.baseA, ul.madeA, ul.wovenA], [s.over, ul.baseB, ul.madeB, ul.wovenB]] as const) { g.uniform3fv(b, s.dark ? m.night : m.day); g.uniform3f(q, m.fleck, m.shine, m.dust); g.uniform4f(n, m.nap, m.weave, m.rough, m.grain); }
       g.uniform4fv(ul.prints, s.prints); g.uniform1i(ul.count, s.count); g.drawArrays(g.TRIANGLES, 0, 3);
     },
@@ -141,6 +141,6 @@ export function specimens(list: { to: HTMLCanvasElement; m: Material }[], dark: 
   const c = document.createElement('canvas'), S = 56, d = 2, p = painter(c); if (!p) return; p.fit(S * d, S * d, d); p.sheet(2, 2); p.patch(2, 0, 2, new Float32Array(16));
   list.forEach(({ to, m }, n) => {
     p.move(n * 700, m); const count = Math.round(150 * m.dust), a = new Float32Array(Math.max(1, count) * F); for (let i = 0; i < count; i++) { const k = Math.random(); a.set([12 + k * 32 + (Math.random() - 0.5) * 3, n * 700 + 37 - Math.sin(k * 3.1) * 9 + (Math.random() - 0.5) * 3, 0, 0, 0, 0.8 + Math.random() * 0.5, Math.random(), 0], i * F); }
-    const all: Rect = [0, 0, S * d, S * d]; p.grains(a, count, 2, 9, all); p.light({ cell: 28, cols: 2, rows: 2, dark, lamp: [6, n * 700 - 20], wave: [0, 0, 1e4], under: m, over: m, prints: new Float32Array(64), count: 0 }, all); to.width = to.height = S * d; to.getContext('2d')!.drawImage(c, 0, 0);
+    const all: Rect = [0, 0, S * d, S * d]; p.grains(a, count, 2, 9, all); p.light({ cell: 28, cols: 2, rows: 2, dark, lamp: [6, n * 700 - 20], power: 1, wave: [0, 0, 1e4], under: m, over: m, prints: new Float32Array(64), count: 0 }, all); to.width = to.height = S * d; to.getContext('2d')!.drawImage(c, 0, 0);
   }); p.end();
 }

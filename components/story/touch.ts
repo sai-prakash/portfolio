@@ -4,7 +4,7 @@ import { palette } from '@/lib/palette';
 /* The portrait has a nap too. Its lines comb the way they are stroked, warm to turmeric under the finger, and stand up again slowly. */
 export function touchPortrait(box: HTMLElement, c: HTMLCanvasElement, words: string) {
   const x = c.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let S = 0, D = 1, u = 0, pts: Point[] = [], atlas: ReturnType<typeof letters>, lean = new Float32Array(0), goal = new Float32Array(0), warm = new Float32Array(0), frame = 0, t0 = -1, last: { x: number; y: number } | null = null, wave = 0; const eye = { x: 0, y: 0 };
+  let S = 0, D = 1, u = 0, pts: Point[] = [], atlas: ReturnType<typeof letters>, lean = new Float32Array(0), goal = new Float32Array(0), warm = new Float32Array(0), frame = 0, t0 = -1, last: { x: number; y: number } | null = null; const eye = { x: 0, y: 0 };
   const look = palette({ ink: 'ink', paper: 'paper', haldi: 'haldi' }, () => { pts = []; wake(); });
   const wake = () => { if (!frame && live) frame = requestAnimationFrame(draw); };
   const make = () => {
@@ -24,9 +24,6 @@ export function touchPortrait(box: HTMLElement, c: HTMLCanvasElement, words: str
   const draw = (now: number) => {
     frame = 0; if (!S) return; if (!pts.length) make(); if (t0 < 0) t0 = still ? -1e6 : now;
     const { sheet, at } = atlas, z = u / D, gold: number[] = []; let busy = now - t0 < 1500, shade = -1;
-    // Once the lines have arrived, one unseen hand passes over them
-    if (!still && wave < 1 && now - t0 > 1700) { const e = wave, y = S * (0.2 + 0.5 * e), n = Math.min(1, wave + 0.018); comb(S * (0.12 + 0.76 * e), y, S * 0.02, S * 0.006, 0.1, S * 0.15); wave = n; }
-    if (!still && wave < 1) busy = true;
     x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, S, S); x.fillStyle = look.now.ink;
     pts.forEach((p, i) => {
       const k = clamp((now - t0 - p.y * 7 - noise(i) * 160) / 520), e = 1 - (1 - k) ** 3; if (!e) return; const q = i * 2;
