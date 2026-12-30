@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import TrackLink from './TrackLink';
 import { site } from '@/lib/site';
+import { correct } from '@/lib/corrected';
 import { useWork } from './work/ShowWork';
 import { advance, decisionRecord, passages, type ReviewStage } from '@/lib/review-example';
 
@@ -37,7 +38,7 @@ export default function ReviewSample() {
       </div>
       <p role="status" aria-atomic="true">{message}</p>
       <div className="actions">
-        <button type="button" className={record.decision ? 'btn ghost' : 'btn'} onClick={() => setStage(advance)}>{action}</button>
+        <button type="button" className={record.decision ? 'btn ghost' : 'btn'} onClick={() => { if (stage === 'checking') correct(); setStage(advance); }}>{action}</button>
         {record.decision && <a href="/work/golden-datasets#reviewed">Inspect your correction in the PDF</a>}
         {record.decision && (
           <TrackLink href={`mailto:${site.email}?subject=Talking%20about%20golden%20datasets`} event="cta_email" data={{ where: 'review-complete' }}>Email Sai about this work</TrackLink>

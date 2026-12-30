@@ -6,7 +6,7 @@ import { FORMS, type Form } from './forms.ts';
    That always works, so any shape can end as a single unbroken line. */
 export type Turn = { at: number; c: number; r: number };
 export type Loop = { d: string; length: number; turns: Turn[] };
-export type Kolam = { dots: Set<string>; loop: Loop; rows: string[]; form: string; why: string; big: Set<string> };
+export type Kolam = { dots: Set<string>; loop: Loop; form: string; why: string; big: Set<string>; /** The answer they corrected, if they did. */ kept: string | null };
 export const SIZE = 11;
 const MID = (SIZE - 1) / 2, key = (c: number, r: number) => `${c},${r}`, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], AX = [1, -1, -1, 1], AY = [1, 1, -1, -1];
 /** The gap between two neighbours, named once whichever side it is reached from. */
@@ -74,6 +74,6 @@ export function kolamOf(v: Visit | null, seed = (Math.random() * 2 ** 32) >>> 0)
   const { dots, loop } = made!, all = [...dots], stops = Math.min(6, new Set(v?.stops.filter((s) => s.ms > 2500).map((s) => s.id)).size), big = new Set<string>();
   // One pair of larger dots for each real stop
   for (const id of shuffle([...all], random)) { if (big.size >= stops * 2) break; big.add(id); if (dots.has(flip(id))) big.add(flip(id)); }
-  const rows = Array.from({ length: SIZE }, (_, r) => Array.from({ length: SIZE }, (_, c) => (dots.has(key(c, r)) ? '●' : '·')).join(' ')).filter((r) => r.includes('●'));
-  return { dots, loop, rows, form: form.name, why: form.why, big };
+  const mid = (id: string) => { const [c, r] = id.split(',').map(Number); return Math.hypot(c - MID, r - MID); }, kept = v?.corrected ? all.sort((a, b) => mid(a) - mid(b))[0] : null;
+  return { dots, loop, form: form.name, why: form.why, big, kept };
 }

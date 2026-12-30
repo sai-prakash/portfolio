@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <h2 id="stays">What stays with you</h2>
         <p>Your questions and any job description you paste are read in your browser and never sent to me. If you say what you do, that’s kept until you close the tab.</p>
         <p>The trail you leave on the stone, where you moved, pressed and selected words, is saved in your browser and never sent to me. “Sweep it clean”, near the end of a page, deletes that page’s trail. If you change what the site is made of, or turn its sound on, your browser remembers that too.</p>
-        <p>Your browser also works out which parts you stopped at and for how long, to draw your kolam and describe your path. That lives in the open page and is gone when you leave. Your browser remembers the names of the last few forms, so you get a new one each time. The picture and the film are made on your device. I only see them if you send them. If you use “Email it to me”, the draft includes your kolam as dots and the parts you read. You can change or delete any of it before you send it.</p>
+        <p>Your browser also works out which parts you stopped at and for how long, to draw your kolam. If you correct the AI’s answer in an example, the open tab remembers that too, and it becomes the largest dot. That lives in the open page and is gone when you leave. Your browser remembers the names of the last few forms, so you get a new one each time. The picture and the film are made on your device. I only see them if you send them. If you use “Say hello”, the draft names your kolam’s form and nothing else about your visit.</p>
       </section>
       <section className="block" aria-labelledby="who">
         <h2 id="who">Who handles it</h2>

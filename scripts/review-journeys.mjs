@@ -89,7 +89,7 @@ try {
     await end.getByRole('heading', { name: /^Yours is/ }).waitFor();
     await press('Send it to me');
     const gift = page.locator('#gift');
-    assert.match(decodeURIComponent(await gift.getByRole('link', { name: 'Email it to me' }).getAttribute('href')), /●/);
+    assert.match(decodeURIComponent(await gift.getByRole('link', { name: 'Say hello' }).getAttribute('href')), /My kolam was/);
     await press('Suggest a call'); assert.equal(await gift.locator('#gift-times a').count(), 3);
     await page.keyboard.press('Escape'); await gift.waitFor({ state: 'hidden' });
     await press('Check the source');

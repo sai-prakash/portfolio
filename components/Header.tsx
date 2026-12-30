@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { site } from '@/lib/site';
 import { track } from '@/lib/visits';
 import ThemeToggle from './ThemeToggle';
+import { openSurface } from './ground/Ground';
 import TrackLink from './TrackLink';
 import { openPalette } from './CommandPalette';
 
@@ -41,6 +42,7 @@ export default function Header() {
             <TrackLink href={`mailto:${site.email}`} event="cta_email" data={{ where: 'menu' }}>Email</TrackLink>
             <TrackLink href={site.linkedin} event="cta_linkedin" data={{ where: 'menu' }}>LinkedIn</TrackLink>
             <Link href="/writing">Writing</Link>
+            <button type="button" onClick={() => { close(); openSurface(); }}>Change the surface</button>
             <button type="button" onClick={() => { close(); openPalette(); }}>Search</button>
           </p>
         </nav>

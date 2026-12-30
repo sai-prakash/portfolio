@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { knock, setSounding, sounding } from './hear';
 import { lay, laid, MATERIALS, NAMES, title, type Lay, type Name } from './materials';
+import { isDark } from './materials';
 import './surface.css';
 
 /** The tray of materials. It opens where a finger was held, or from the command menu, and lays one surface or works two together. */
@@ -15,6 +16,8 @@ export default function Surface({ at, close }: { at: { x: number; y: number }; c
     const out = (e: PointerEvent) => { if (!d.contains(e.target as Node)) close(); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     const later = setTimeout(() => addEventListener('pointerdown', out), 50); addEventListener('keydown', key); return () => { clearTimeout(later); removeEventListener('pointerdown', out); removeEventListener('keydown', key); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Real pieces, drawn by the same floor under the same light
+  useEffect(() => { const c = [...box.current!.querySelectorAll('canvas')]; void import('./painter').then(({ specimens }) => specimens(c.map((to, i) => ({ to, m: MATERIALS[NAMES[i]] })), isDark())).catch(() => { /* flat colours are left */ }); }, []);
   const use = (l: Lay, x = at.x, y = at.y) => { lay(l, x, y); setNow(l); if (sound) knock(0.35); };
   const press = (n: Name, e: React.MouseEvent) => {
     const x = e.clientX || at.x, y = e.clientY || at.y, { a, b } = now;
@@ -25,7 +28,7 @@ export default function Surface({ at, close }: { at: { x: number; y: number }; c
     <dialog className="surface" ref={box} aria-labelledby="surface-name">
       <h2 id="surface-name" aria-live="polite">{title(now)}</h2>
       <p>{now.b ? 'Two worked together. Slide to change how much of each.' : `${MATERIALS[now.a].says}. Press another to work it in.`}</p>
-      <div className="surface-row" role="group" aria-label="Materials. Choose one or two.">{NAMES.map((n) => <button key={n} type="button" data-m={n} aria-pressed={n === now.a || n === now.b} onClick={(e) => press(n, e)}><i aria-hidden="true" />{MATERIALS[n].label}</button>)}</div>
+      <div className="surface-row" role="group" aria-label="Materials. Choose one or two.">{NAMES.map((n) => <button key={n} type="button" data-m={n} aria-pressed={n === now.a || n === now.b} onClick={(e) => press(n, e)}><canvas aria-hidden="true" />{MATERIALS[n].label}</button>)}</div>
       {now.b && <label className="surface-mix"><span>{MATERIALS[now.a].label}</span><input type="range" min={0.15} max={0.85} step={0.05} value={now.k ?? 0.5} aria-label={`How much ${MATERIALS[now.b].label.toLowerCase()}`} onChange={(e) => use({ ...now, k: +e.target.value })} /><span>{MATERIALS[now.b].label}</span></label>}
       <div className="surface-end">
         <button type="button" onClick={surprise}>Make me one</button>

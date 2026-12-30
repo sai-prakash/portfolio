@@ -1,30 +1,34 @@
-.yours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem clamp(2rem, 6vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 8vw, 6.5rem); }
+.yours { display: grid; grid-template: 'name' 'art' 'say' / minmax(0, 1fr); gap: 1.2rem clamp(2rem, 6vw, 6rem); scroll-margin-top: 1rem; margin-top: clamp(3.5rem, 8vw, 6.5rem); }
 .yours[hidden] { display: none; }
-.yours h2 { font-size: var(--fs-3xl); letter-spacing: -.036em; line-height: 1.05; }
-.yours #yours-text { max-width: 28rem; margin: 1.1rem 0 1.5rem; color: var(--ink-2); font-size: var(--fs-h); line-height: 1.45; }
+.yours h2 { grid-area: name; font-size: var(--fs-3xl); letter-spacing: -.036em; line-height: 1.05; }
+.yours #yours-text { max-width: 28rem; margin: 0 0 1.4rem; color: var(--ink-2); font-size: var(--fs-h); line-height: 1.45; }
 .yours .row { gap: .8rem 1.4rem; }
 .yours .small { margin: 1.2rem 0 0; color: var(--ink-2); }
 .yours-board { display: block; width: min(100%, 35rem); aspect-ratio: 1; margin-inline: auto; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .yours-board:disabled { cursor: default; }
 .yours canvas { display: block; width: 100%; height: 100%; }
 .yours:not([data-state=done]) :is(#wrap, #again), .yours[data-state=done] #go, .yours[data-state=drawing] #smooth { display: none; }
-.yours-stage { position: relative; display: grid; justify-items: center; width: min(100%, 35rem); margin-inline: auto; }
+.yours-say { grid-area: say; }
+.yours-stage { grid-area: art; position: relative; display: grid; justify-items: center; width: min(100%, 35rem); margin-inline: auto; }
 .yours #smooth { margin-top: .9rem; font-size: var(--fs-s); font-weight: 500; color: var(--ink-2); }
 .yours #smooth[hidden] { visibility: hidden; display: block; }
 .yours .yours-plain { margin: 1.6rem 0 0; font-size: var(--fs-m); color: var(--ink-2); }
 .yours-plain a { color: var(--ink); font-weight: 600; }
 .yours[data-none] :is(.yours-stage, .row, #yours-text) { display: none; }
-/* Play, cut quietly into the corner of the stone */
-.kolam-play { position: absolute; right: 14px; top: calc(100% - 58px); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-control); background: color-mix(in srgb, var(--on-night) 9%, transparent); color: var(--on-night-2); cursor: pointer; transition: background .2s, color .2s; }
-.yours-stage .kolam-play { top: calc(min(100cqw, 35rem) - 58px); }
-.yours-stage { container-type: inline-size; }
+/* Play sits on the artwork and says that it makes a sound */
+.kolam-play { position: absolute; z-index: 1; left: 14px; bottom: 14px; min-height: 44px; display: flex; align-items: center; gap: .35rem; padding: 0 1rem 0 .6rem; border: 0; border-radius: var(--r-control); background: var(--haldi); color: var(--sheet-ink); font: 600 var(--fs-s) var(--f-text); cursor: pointer; }
 .kolam-play[hidden] { display: none; }
-.kolam-play:is(:hover, :focus-visible) { background: var(--haldi); color: var(--sheet-ink); }
-.kolam-play svg { width: 24px; height: 24px; fill: currentColor; }
+.kolam-play:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--haldi) 84%, var(--sheet)); }
+.kolam-play svg { width: 22px; height: 22px; fill: currentColor; }
 .kolam-play[data-on] .k-go, .kolam-play:not([data-on]) .k-stop { display: none; }
+.yours-art { position: relative; width: 100%; }
+/* On a phone it stands just under the drawing, so it never covers the line */
+@media (max-width: 859px) { .yours-art .kolam-play { left: 0; bottom: -58px; } }
 .slab { position: relative; }
-.slab .kolam-play { top: 14px; }
-@media (min-width: 860px) { .yours { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
+.slab .kolam-play { top: 14px; bottom: auto; width: 44px; padding: 0; justify-content: center; }
+.slab .kolam-play span { display: none; }
+@media (min-width: 860px) { .yours { grid-template: 'name art' 1fr 'say art' 1fr / minmax(0, .85fr) minmax(0, 1.15fr); } .yours h2 { align-self: end; } }
+@media (max-width: 859px) { .yours-stage { width: min(100%, 35rem, 56svh); margin-inline: 0; } }
 #gift { width: min(66rem, 100vw - 32px); max-width: none; max-height: calc(100dvh - 32px); padding: clamp(1.2rem, 3vw, 2.6rem); border: 0; border-radius: var(--r-card); background: var(--card); color: var(--ink); overflow: auto; box-shadow: var(--stand-3); }
 #gift::backdrop { background: color-mix(in srgb, var(--shade) 70%, transparent); }
 .gift-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem clamp(1.6rem, 4vw, 3.6rem); align-items: center; }
@@ -40,12 +44,10 @@
 @media (max-width: 640px) { #gift h2 { font-size: var(--fs-2xl); } .slab { width: min(100%, 17.5rem); } }
 @media (min-width: 780px) { .gift-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: no-preference) { #gift[open] { animation: gift-in .5s cubic-bezier(.2, .9, .2, 1); } #gift[open]::backdrop { animation: gift-fade .4s; } @keyframes gift-in { from { opacity: 0; transform: translateY(36px); } } @keyframes gift-fade { from { opacity: 0; } } }
-main :is(h1, h2, h3, blockquote).lit { text-shadow: calc(var(--sx) * .05em) calc(var(--sy) * .05em) .035em color-mix(in srgb, var(--ink) 13%, transparent); }
-/* Buttons are keys: they have sides, and they go down */
-:is(main, #gift) .btn { --deep: 4px; box-shadow: calc(var(--sx) * 1px) var(--deep) 0 color-mix(in srgb, var(--ink) 66%, var(--paper)), calc(var(--sx) * 9px) calc(var(--deep) + 5px + var(--sy) * 4px) 11px -3px color-mix(in srgb, var(--shade) 34%, transparent); transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s, background .2s; }
-:is(main, #gift) .btn.ghost { background: var(--card); box-shadow: calc(var(--sx) * 1px) var(--deep) 0 -.5px var(--ink), calc(var(--sx) * 9px) calc(var(--deep) + 5px + var(--sy) * 4px) 11px -3px color-mix(in srgb, var(--shade) 26%, transparent); }
-:is(main, #gift) .btn:active:not(:disabled) { --deep: 0px; transform: translateY(4px); transition-duration: 50ms; }
-:is(main, #gift) .btn:disabled { --deep: 1px; transform: translateY(3px); }
+/* Buttons are inlaid: flat, with one lit edge, and they settle when pressed */
+:is(main, #gift) .btn { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 28%, transparent), calc(var(--sx) * 2px) calc(var(--sy) * 1px + 1px) 3px -1px color-mix(in srgb, var(--shade) 40%, transparent); transition: transform .22s cubic-bezier(.2, .9, .3, 1), box-shadow .22s, background .2s; }
+:is(main, #gift) .btn.ghost { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+:is(main, #gift) .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--shade) 45%, transparent); transition-duration: 50ms; }
 #gift .row, .yours .row { row-gap: 1.1rem; }
 /* Sketches are bent wire, standing off the page */
 .engineer .project:is(:hover, :focus-visible) .project-art { --lift: 1.9; }
@@ -55,7 +57,9 @@ main :is(h1, h2, h3, blockquote).lit { text-shadow: calc(var(--sx) * .05em) calc
 .engineer .project:active .project-art { --lift: .35; }
 /* The agreement is loose sheets: the page lies above its folder */
 .engineer .sample-frame { perspective: 1300px; }
-.engineer .sample { transform-style: preserve-3d; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); box-shadow: calc(var(--sx, .35) * 16px) calc(var(--sy, .8) * 14px + 8px) 30px -12px color-mix(in srgb, var(--shade) 40%, transparent); }
+/* Only for a mouse. On a phone, a button that moves inside a 3D sheet loses its tap. */
+@media (hover: hover) and (pointer: fine) { .engineer .sample { transform-style: preserve-3d; } }
+.engineer .sample { transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); box-shadow: calc(var(--sx, .35) * 16px) calc(var(--sy, .8) * 14px + 8px) 30px -12px color-mix(in srgb, var(--shade) 40%, transparent); }
 .engineer .sample-frame .sample { --sx: inherit; --sy: inherit; }
 .engineer .sample-page { transform: translateZ(26px); box-shadow: calc(var(--sx, .35) * 9px) calc(var(--sy, .8) * 8px + 5px) 13px -3px color-mix(in srgb, var(--shade) 34%, transparent), 0 7px 0 -3px var(--sheet), 0 8px 0 -3px var(--sheet-line); }
 /* The floor is a slab of stone with an edge */
@@ -67,7 +71,6 @@ main :is(h1, h2, h3, blockquote).lit { text-shadow: calc(var(--sx) * .05em) calc
 #gift-film { font-variant-numeric: tabular-nums; }
 #gift-film[hidden] { display: none; }
 .slab > div { box-shadow: calc(var(--ry-n, .3) * 1px) 5px 0 color-mix(in srgb, var(--shade) 88%, var(--on-night)), 0 26px 44px -14px color-mix(in srgb, var(--shade) 60%, transparent); }
-@media (forced-colors: active) { main :is(h1, h2, h3, blockquote).lit { text-shadow: none; } }
 html[data-view='agent'] .yours { display: none; }
 @media print { .yours { display: none; } }
 #gift .small { margin: .3rem 0 0; color: var(--ink-2); max-width: 27rem; }

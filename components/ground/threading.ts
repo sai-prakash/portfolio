@@ -40,5 +40,5 @@ export function threading(s: Sheet, k: Kolam) {
     if (at > 0 && at < 1) { const p = spots[clamp(Math.round((front - REACH * 0.5) * COUNT), 0, COUNT)]; g.fillStyle = haldi; g.beginPath(); g.arc(p.x, p.y, 9 * Math.max(0.7, w), 0, 7); g.fill(); g.lineWidth = 2.5; g.stroke(); }
   };
   /** What the powder needs: the line and dots in a unit square, and when each part is laid. */
-  return { draw, line: line.map((p) => place(p.x, p.y, 1)), pace, dots: [...lit].map(([id, when]) => { const [c, r] = id.split(',').map(Number); return { ...place(c * 40, r * 40, 1), when, big: k.big.has(id) }; }), gap: 1 / (edge * 2) * 0.94, laid: (at: number) => at >= 1 ? 2 : at * (1 + REACH) - REACH };
+  return { draw, line: line.map((p) => place(p.x, p.y, 1)), pace, dots: [...lit].map(([id, when]) => { const [c, r] = id.split(',').map(Number); return { ...place(c * 40, r * 40, 1), when, big: k.big.has(id), kept: id === k.kept }; }), gap: 1 / (edge * 2) * 0.94, laid: (at: number) => at >= 1 ? 2 : at * (1 + REACH) - REACH };
 }

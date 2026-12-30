@@ -15,7 +15,7 @@ export const openSurface = () => dispatchEvent(new CustomEvent(SURFACE, { detail
 /** Waits until the page is loaded and the browser has nothing better to do, so the floor never delays the words. */
 const later = (f: () => void) => { let id = 0, off = false; const idle = () => { if (!off) id = 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : (setTimeout(f, 200) as unknown as number); }; if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); return () => { off = true; removeEventListener('load', idle); 'cancelIdleCallback' in window ? cancelIdleCallback(id) : clearTimeout(id); }; };
 
-const HEADS = 'main h1, main h2, .project h3, .home-quote blockquote', RAISED = '.demo, main .card, .scr, .film-stage, .eng-feature, .trial, .canvas, .wb-sheet, .ask-passage';
+const RAISED = '.demo, main .card, .scr, .film-stage, .eng-feature, .trial, .canvas, .wb-sheet, .ask-passage';
 
 /** The floor under every page. It is decoration: without it the site is the same site. */
 export default function Ground() {
@@ -25,8 +25,8 @@ export default function Ground() {
     // One lamp for the page, in the visitor's hand. A thumb has none over the floor, and phones scroll better without it.
     const shine = (x: number, y: number, touch: boolean) => { if (!touch) g?.lamp(x + scrollX, y + scrollY); };
     const wait = later(() => {
-      light = lamp(); HANDS.add(shine); light.hold(HEADS); light.hold('main .btn, dialog .btn'); light.hold(RAISED); light.hold('.project-art, .case-sketch', 13, 460); light.hold('.sample-frame', 3.2, 760); light.hold('.yours-board', 7, 900);
-      import('./paper').then(({ layGround }) => { if (gone || !ref.current) return; g = layGround(ref.current, path); now = g; waiting.forEach((f) => f()); }).catch(() => { /* the plain page is the fallback */ });
+      light = lamp(); HANDS.add(shine); light.hold('main .btn, dialog .btn'); light.hold(RAISED); light.hold('.project-art, .case-sketch', 13, 460); light.hold('.sample-frame', 3.2, 760); light.hold('.yours-board', 7, 900);
+      import('./paper').then(async ({ layGround, warm }) => { if (gone || !ref.current) return; await warm(ref.current); if (gone || !ref.current) return; g = layGround(ref.current, path); now = g; waiting.forEach((f) => f()); }).catch(() => { /* the plain page is the fallback */ });
     });
     const tone = new MutationObserver(dress); tone.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => { gone = true; wait(); tone.disconnect(); HANDS.delete(shine); light?.end(); g?.end(); now = null; };

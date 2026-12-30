@@ -1,11 +1,15 @@
 import { from, isDark, laid, mix, onLay, type Material } from './materials';
+import { flour } from './flour';
+import { painter } from './painter';
+export { warm } from './painter';
 
 /* The floor of the site. By default it is stone: a hand leaves a trail of flour, and the lamp picks out its grain.
    Other materials answer in their own way. Paper has a nap, like suede, that leans the way you move.
    Pressing leaves a turmeric fingerprint, and words you select stay marked.
    Under text the fibres are short, so the words always read first. Nothing runs while nobody moves. */
 
-export type Point = { x: number; y: number; s: number; t: number };
+/** A step of the path. q marks one made by reading, which is remembered but leaves nothing on the floor. */
+export type Point = { x: number; y: number; s: number; t: number; q?: number };
 /** A print. When p is below 0 it is a rest: the dot left in the margin where someone stopped to read, and rx is where they were. */
 export type Print = { x: number; y: number; a: number; p: number; t: number; rx?: number };
 export type Mark = { x: number; y: number; w: number; h: number; t: number };
@@ -15,94 +19,25 @@ export type Ground = { sheet: () => Sheet; smooth: () => void; read: (x: number,
 const PRINTS = 16, MAX_POINTS = 2400, REACH = 27;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-const FRAG = `#version 300 es
-precision highp float;
-uniform sampler2D T; uniform vec2 size; uniform float cell, dpr, top, height; uniform bool dark; uniform vec2 lamp; uniform vec3 wave;
-uniform vec3 baseA, baseB; uniform vec4 wovenA, wovenB; uniform vec3 madeA, madeB;
-uniform vec4 prints[${PRINTS}]; uniform int count; out vec4 o;
-float hash(vec2 p) { p = mod(p, 512.); p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
-// The height of the surface: stone is uneven, cloth goes over and under, brass is scratched one way
-float high(vec2 p, vec4 w) {
-  float h = 0.;
-  if (w.z > .01) h += w.z * (vn(p * .16) * 1.5 + vn(p * .55) * .7);
-  if (w.y > .01) { vec2 t = p * .7854, c = floor(p / 4.); float over = mod(c.x + c.y, 2.); h += w.y * (over < .5 ? abs(sin(t.x)) * (.75 + .5 * hash(vec2(c.x, 3.))) : abs(sin(t.y)) * (.75 + .5 * hash(vec2(7., c.y)))) * .8; }
-  if (w.w > .01) h += w.w * vn(vec2(p.x * .012, p.y * 1.15)) * .75;
-  return h;
-}
-void main() {
-  vec2 p = vec2(gl_FragCoord.x, height - gl_FragCoord.y) / dpr + vec2(0, top);
-  vec4 c = texture(T, p / cell / size);
-  // A new surface spreads from the finger, with a line of flour at its edge
-  float gone = length(p - wave.xy) + (vn(p * .03) - .5) * 60., k = 1. - smoothstep(wave.z - 26., wave.z, gone), rim = wave.z > 0. && wave.z < 9000. ? smoothstep(34., 0., abs(gone - wave.z + 12.)) : 0.;
-  vec3 base = mix(baseA, baseB, k), made = mix(madeA, madeB, k); vec4 woven = mix(wovenA, wovenB, k);
-  float words = c.w, open = 1. - .76 * words, nap = woven.x;
-  // One lamp in the hand, and the room further away
-  vec2 to = lamp - p; float close = exp(-dot(to, to) / 90000.); vec2 way = normalize(mix(vec2(-.62, -.78), to / (length(to) + 30.), close * .92));
-  float day = dark ? 0. : 1.; vec3 col = base;
-  if (nap > .01) {
-    // At rest the nap falls slightly unevenly, as paper does. Fibres are noise stretched along the way they lean.
-    vec2 lean = c.xy + (vec2(vn(p / 210.), vn(p / 190. + 40.)) - .5) * .3, dir = normalize(lean + vec2(.05, .16)); float l = min(1., length(lean)), fibre = 0.;
-    for (int i = -2; i < 3; i++) fibre += vn((p + dir * float(i) * 1.9) * .95) - .5; fibre /= 5.; float shade = dot(lean, way) * (1. + close * .85);
-    col += nap * open * (dark ? (shade * .05 + abs(shade) * .018 + fibre * (.035 + .05 * l)) * vec3(1., 1.02, 1.08) : ((shade > 0. ? shade * .028 : shade * .105) + fibre * (.05 + .075 * l)) * vec3(1., 1., .97));
-  }
-  // Relief: the slope of the surface, lit from the side
-  float h0 = high(p, woven); vec2 slope = vec2(high(p + vec2(1, 0), woven) - h0, high(p + vec2(0, 1), woven) - h0); float side = -dot(slope, way) * (.25 + .75 * smoothstep(20., 230., length(to)));
-  col += side * open * (dark ? base * (.2 + close * 1.25) + close * .03 : vec3(.026 + close * .05));
-  float fleck = hash(floor(p * 1.5)); col += made.x * open * (dark ? (fleck > .996 ? .03 + close * .17 : fleck < .02 ? -.012 : 0.) : (fleck > .994 ? -.06 : 0.));
-  col += made.x * (vn(p / 160.) - .5) * open * (dark ? .016 : -.016);
-  // Polish: a streak where the lamp meets it
-  float streak = woven.w > .1 ? exp(-pow(to.y / 260., 2.)) * (.55 + .45 * vn(vec2(p.x * .004, p.y * .5))) * exp(-abs(to.x) / 620.) : 0.;
-  col += made.y * open * (close * close + streak * .8) * (.6 + side) * (dark ? vec3(.085, .078, .062) : vec3(.022, .014, -.012));
-  col += dark ? close * vec3(.036, .031, .021) : close * vec3(.016, .008, -.012);
-  // Where the hand has been, it leaves flour: more where it is fresh
-  float been = min(1., length(c.xy)); if (made.z > .01) { float much = smoothstep(.04, .95, been) * made.z, drift = vn(p * .09) * .55 + vn(p * .31) * .45, body = much * smoothstep(.22, .85, drift + much * .25), g = hash(floor(p * 1.7) + 9.), on = body * step(1. - body * .62, g); vec3 flour = dark ? vec3(.86, .84, .79) : vec3(.63, .58, .49); col = mix(col, flour * (.8 + .3 * hash(floor(p * 1.7) + 2.)), (on * .5 + body * .13) * open * open); }
-  col = mix(col, dark ? vec3(.93, .91, .86) : vec3(.62, .57, .47), rim * step(.45, hash(floor(p) + 5.)) * open);
-  vec3 haldi = dark ? vec3(.29, .23, .045) : vec3(1., .847, .30), thumb = dark ? vec3(.86, .68, .18) : vec3(.95, .73, .12);
-  // Selected words: dry pigment, thin at the edges
-  float grain = vn(p * .8) * .6 + vn(p * vec2(.09, .5)) * .4;
-  float st = smoothstep(.18, .62, c.z * (.72 + .5 * grain)) * (dark ? .8 : .82);
-  float pr = 0.;
-  // Fingerprints: ridges around a slightly off-centre core
-  for (int i = 0; i < count; i++) {
-    vec2 d = p - prints[i].xy; if (abs(d.x) > 40. || abs(d.y) > 40.) continue;
-    if (prints[i].w < 0.) { pr = max(pr, (1. - smoothstep(3.6, 5.4, length(d) + (vn(p * .9) - .5) * 2.6)) * (.8 + .2 * vn(p * 1.7))); continue; }
-    float a = prints[i].z, q = prints[i].w; vec2 r = mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
-    float edge = length(r / vec2(14.5, 20.) / (.72 + .34 * q)) + (vn(d * .16 + a * 9.) - .5) * .28;
-    vec2 m = r - vec2(1.5, 4.); float rad = length(m * vec2(1., m.y > 0. ? .62 : .86)) + (vn(r * .09 + a * 5.) - .5) * 5.;
-    float ridge = smoothstep(-.35, .5, sin(rad * 1.62 + atan(m.y, m.x)));
-    pr = max(pr, (1. - smoothstep(.8, 1.02, edge)) * (.2 + .8 * ridge * (.55 + .6 * vn(d * .7 + 3.))) * (.55 + .45 * q) * (1. - .6 * words));
-  }
-  o = vec4(clamp(mix(mix(col, haldi * (.96 + .06 * grain), st), thumb, pr) + (hash(gl_FragCoord.xy) - .5) / 255., 0., 1.), 1);
-}`;
-
-const VERT = `#version 300 es
-void main() { gl_Position = vec4(gl_VertexID == 1 ? 3 : -1, gl_VertexID == 2 ? 3 : -1, 0, 1); }`;
-
 /** Lays the paper under the page. Returns null where WebGL 2 is missing: the plain page is the fallback. */
 export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
-  if (!gl) return null;
+  const paint = painter(canvas); if (!paint) return null;
   const still = matchMedia('(prefers-reduced-motion: reduce)'), night = matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement, store = `ground:${key}`, listeners = new Set<() => void>(), stop = new AbortController();
   const on = (t: EventTarget, type: string, f: (e: any) => void, passive = true) => t.addEventListener(type, f, { passive, signal: stop.signal });
-
-  const program = gl.createProgram()!;
-  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(program, s); }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.warn('ground', gl.getProgramInfoLog(program)); return null; }
-  gl.useProgram(program);
-  const at = Object.fromEntries(['size', 'cell', 'dpr', 'top', 'height', 'dark', 'lamp', 'wave', 'baseA', 'baseB', 'wovenA', 'wovenB', 'madeA', 'madeB', 'prints', 'count'].map((n) => [n, gl.getUniformLocation(program, n)]));
-  const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
   // The sheet covers the whole page at a coarse grain: lean x, lean y, pigment, words
   let W = 0, H = 0, cols = 1, rows = 1, cell = 5, nap = new Float32Array(4), fresh = new Float32Array(1), out = new Float32Array(4);
   const glow = { x: -9999, y: -9999 };
   // The surface now, the one before it, and how far the new one has spread
   let under: Material = mix(laid()), over = under; const wave = { x: 0, y: 0, r: 1e4, from: 0 };
-  const unlay = onLay(() => { under = over; over = mix(laid()); wave.x = from.x + scrollX; wave.y = from.y + scrollY; wave.r = still.matches ? 1e4 : 1; wave.from = performance.now(); if (still.matches) everything(); else wake(); });
-  const skin = (m: Material, at1: WebGLUniformLocation | null, at2: WebGLUniformLocation | null, at3: WebGLUniformLocation | null, dark: boolean) => { gl.uniform3fv(at1, dark ? m.night : m.day); gl.uniform4f(at2, m.nap, m.weave, m.rough, m.grain); gl.uniform3f(at3, m.fleck, m.shine, m.dust); };
+  const unlay = onLay(() => { const next = mix(laid()); if (wave.r < 9000) { paint.settle(); under = over; } over = next; if (still.matches) { under = over; paint.move(top, over); everything(); return; } paint.spread(over); wave.x = from.x + scrollX; wave.y = from.y + scrollY; wave.r = 1; wave.from = performance.now(); wake(); });
+  // The hand, and what it lets fall
+  const powder = flour((x, y) => { const i = Math.floor(x / cell), j = Math.floor(y / cell); return i < 0 || j < 0 || i >= cols || j >= rows ? 1 : nap[(j * cols + i) * 4 + 3]; }), t0 = performance.now(), clock = () => (performance.now() - t0) / 1000; let then = 0, down_ = false, loose = true, later: ReturnType<typeof setTimeout> | undefined;
+  // Late frames, one after another, mean this device can't keep up. The floor then draws fewer pixels, and never asks for them back.
+  let budget = 1, drawn = 0, slow = 0, ready = false;
+  // The first time, it is laid in strips: what is on screen, then the rest, one each frame
+  let strips: [number, number][] = [], laying = true, clean = true;
   let top = 0, tall = 0, dpr = 1, frame = 0, live = true;
   let pts: Point[] = [], prints: Print[] = [], marks: Mark[] = [];
   const none = () => ({ x0: 1e9, y0: 1e9, x1: -1, y1: -1 });
@@ -148,7 +83,13 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const n = j * cols + i; b[n] = (a[n] * 2 + a[j * cols + Math.max(0, i - 1)] + a[j * cols + Math.min(cols - 1, i + 1)]) / 4; }
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const n = j * cols + i; a[n] = (b[n] * 2 + b[Math.max(0, j - 1) * cols + i] + b[Math.min(rows - 1, j + 1) * cols + i]) / 4; }
     }
-    for (let n = 0; n < a.length; n++) nap[n * 4 + 3] = a[n];
+    // The upper half of the value is the words. The lower half is a wide, soft edge where the material calms down before it reaches them.
+    let far = Float32Array.from(a), to = new Float32Array(a.length); const R = 9;
+    for (let pass = 0; pass < 2; pass++) for (const across of [true, false]) {
+      const lines = across ? rows : cols, long = across ? cols : rows, step = across ? 1 : cols, skip = across ? cols : 1;
+      for (let q = 0; q < lines; q++) { let sum = 0; const at = (i: number) => far[q * skip + Math.min(long - 1, Math.max(0, i)) * step]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < long; i++) { to[q * skip + i * step] = sum / (R * 2 + 1); sum += at(i + R + 1) - at(i - R); } } [far, to] = [to, far];
+    }
+    for (let n = 0; n < a.length; n++) nap[n * 4 + 3] = a[n] * 0.5 + Math.min(1, Math.max(a[n], far[n] * 1.5)) * 0.5;
   }
 
   /** Cut the sheet to the page, then lay every saved mark back on it. */
@@ -160,65 +101,81 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
     }
     W = w; H = h; cell = Math.max(5, H / 3900); cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
     nap = new Float32Array(cols * rows * 4); out = new Float32Array(nap.length); fresh = new Float32Array(cols * rows); hot = none();
-    for (let i = 1; i < pts.length; i++) if (pts[i].s === pts[i - 1].s) sweep(pts[i - 1], pts[i], 0);
+    powder.clear(); for (let i = 1; i < pts.length; i++) if (pts[i].s === pts[i - 1].s) { sweep(pts[i - 1], pts[i], 0); if (!pts[i].q) powder.old(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, over.dust); }
     marks.forEach(stain); readWords();
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA16F, cols, rows, 0, gl!.RGBA, gl!.FLOAT, null);
-    dpr = Math.min(devicePixelRatio || 1, 1.5); tall = Math.min(H, Math.ceil(innerHeight * 2));
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(tall * dpr); canvas.style.width = `${W}px`; canvas.style.height = `${tall}px`;
-    top = -1; place(); everything();
+    paint!.sheet(cols, rows); size();
+  }
+  /** How many real pixels it is drawn with. The flour stays where it is. */
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 1.5) * budget; tall = Math.min(H, Math.ceil(innerHeight * 2));
+    paint!.fit(Math.round(W * dpr), Math.round(tall * dpr), dpr); wave.r = 1e4; under = over; canvas.style.width = `${W}px`; canvas.style.height = `${tall}px`;
+    top = -1; ready = false; loose = true; place(); everything();
   }
   /** The canvas scrolls with the page. It only moves when its edge comes near, so the grain never swims under the words. */
   function place() {
     const y = scrollY, near = innerHeight * 0.15;
     if (top >= 0 && (y - near >= top || top <= 0) && (y + innerHeight + near <= top + tall || top + tall >= H)) return;
-    top = Math.round(clamp(y - (tall - innerHeight) / 2, 0, Math.max(0, H - tall))); canvas.style.transform = `translateY(${top}px)`; everything();
+    top = Math.round(clamp(y - (tall - innerHeight) / 2, 0, Math.max(0, H - tall))); canvas.style.transform = `translateY(${top}px)`; if (wave.r < 9000) { wave.r = 1e4; under = over; paint!.settle(); } 
+    if (!laying) { paint!.move(top, over); everything(); return; }
+    const n = 12, h = Math.ceil(canvas.height / n), eye = (y + innerHeight * 0.4 - top) * dpr; strips = Array.from({ length: n }, (_, i): [number, number] => [i * h, Math.min(canvas.height, (i + 1) * h)]).filter(([a, b]) => b > a).sort((a, b) => Math.abs(a[0] + h / 2 - eye) - Math.abs(b[0] + h / 2 - eye)); clean = true; dirty = none(); wake();
   }
 
   function draw() {
-    frame = 0; if (!live) return; const g = gl!;
-    const spreading = wave.r < 9000; if (spreading) { const t = (performance.now() - wave.from) / 1100; wave.r = t >= 1 ? 1e4 : 30 + 2600 * t * t * (1.6 - .6 * t); if (t >= 1) { under = over; dirty = { x0: 0, y0: 0, x1: cols - 1, y1: rows - 1 }; } else grow(dirty, 0, Math.max(0, Math.floor(scrollY / cell)), cols - 1, Math.min(rows - 1, Math.ceil((scrollY + innerHeight) / cell))); }
-    // A fresh stroke stands out, then settles to a quieter one
+    frame = 0; if (!live) return; if (paint!.busy()) return wake();
+    // The second strip shows how fast this device is, before most of the work is done
+    if (laying && strips.length === 10 && budget === 1 && performance.now() - drawn > 45) { budget = 0.5; return size(); }
+    const now = clock(), dt = Math.min(0.05, now - then), grip = over.grip; then = now; const gap = performance.now() - drawn; drawn = performance.now(); if (strips.length) { const [a, b] = strips.shift()!; paint!.strip(top, over, a, b, clean); clean = false; dirty = none(); grow(dirty, 0, Math.max(0, Math.floor((top + a / dpr) / cell) - 1), cols - 1, Math.min(rows - 1, Math.ceil((top + b / dpr) / cell) + 1)); if (!strips.length) { laying = false; slow = 0; } } else if (gap < 400) { slow = gap > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 9 && budget > 0.5) { budget = Math.max(0.5, budget * 0.72); slow = 0; size(); } }
+    if (wave.r < 9000) { const t = (performance.now() - wave.from) / 1300; wave.r = t >= 1 ? 1e4 : 60 + 2700 * t * t * (1.6 - .6 * t); if (t >= 1) { under = over; paint!.settle(); dirty = { x0: 0, y0: 0, x1: cols - 1, y1: rows - 1 }; } else grow(dirty, 0, Math.max(0, Math.floor(scrollY / cell)), cols - 1, Math.min(rows - 1, Math.ceil((scrollY + innerHeight) / cell))); }
     if (hot.x1 >= hot.x0) {
       const next = none(), r = hot; grow(dirty, r.x0, r.y0, r.x1, r.y1);
-      for (let j = r.y0; j <= r.y1; j++) for (let i = r.x0; i <= r.x1; i++) { const n = j * cols + i; if (!fresh[n]) continue; fresh[n] = still.matches || fresh[n] < 0.012 ? 0 : fresh[n] * 0.965; if (fresh[n]) grow(next, i, j, i, j); }
-      hot = next;
+      for (let j = r.y0; j <= r.y1; j++) for (let i = r.x0; i <= r.x1; i++) { const n = j * cols + i; if (!fresh[n]) continue; fresh[n] = still.matches || fresh[n] < 0.012 ? 0 : fresh[n] * 0.965; if (fresh[n]) grow(next, i, j, i, j); } hot = next;
     }
+    const moving = !still.matches && powder.step(dt, now, over.dust, grip, down_), turn = glide(), stirred = powder.stir(now, loose); loose = false; if (stirred) grow(dirty, Math.floor(stirred.x0 / cell), Math.floor(stirred.y0 / cell), Math.ceil(stirred.x1 / cell), Math.ceil(stirred.y1 / cell));
     if (dirty.x1 >= dirty.x0) {
-      const { x0, x1 } = dirty, y0 = dirty.y0, y1 = Math.min(rows - 1, dirty.y1);
-      for (let j = y0; j <= y1; j++) for (let i = 0; i < cols; i++) { const n = j * cols + i, m = n * 4, k = 0.6 + Math.min(0.5, fresh[n] * 1.3); out[m] = nap[m] * k; out[m + 1] = nap[m + 1] * k; out[m + 2] = nap[m + 2]; out[m + 3] = nap[m + 3]; }
-      g.texSubImage2D(g.TEXTURE_2D, 0, 0, y0, cols, y1 - y0 + 1, g.RGBA, g.FLOAT, out.subarray(y0 * cols * 4, (y1 + 1) * cols * 4));
+      const x0 = Math.max(0, dirty.x0), x1 = Math.min(cols - 1, dirty.x1), y0 = Math.max(0, dirty.y0), y1 = Math.min(rows - 1, dirty.y1); dirty = none();
+      if (over.nap > 0.01 || under.nap > 0.01 || !ready || laying || y1 - y0 > 300) { for (let j = y0; j <= y1; j++) for (let i = 0; i < cols; i++) { const n = j * cols + i, m = n * 4, k = 0.6 + Math.min(0.5, fresh[n] * 1.3); out[m] = nap[m] * k; out[m + 1] = nap[m + 1] * k; out[m + 2] = nap[m + 2]; out[m + 3] = nap[m + 3]; } if (y1 >= y0) paint!.patch(cols, y0, y1 - y0 + 1, out.subarray(y0 * cols * 4, (y1 + 1) * cols * 4)); }
       const px = (v: number) => Math.round(v * cell * dpr), sx = Math.max(0, px(x0 - 2)), ex = Math.min(canvas.width, px(x1 + 3)), sy = Math.max(0, Math.round(((y0 - 2) * cell - top) * dpr)), ey = Math.min(canvas.height, Math.round(((y1 + 3) * cell - top) * dpr));
-      dirty = none();
       if (ex > sx && ey > sy) {
-        const near = prints.filter((p) => p.y > top - 40 && p.y < top + tall + 40).slice(-PRINTS), flat = new Float32Array(PRINTS * 4); near.forEach((p, i) => flat.set([p.x, p.y, p.a, p.p], i * 4));
-        g.viewport(0, 0, canvas.width, canvas.height); g.enable(g.SCISSOR_TEST); g.scissor(sx, canvas.height - ey, ex - sx, ey - sy);
-        g.uniform2f(at.size, cols, rows); g.uniform1f(at.cell, cell); g.uniform1f(at.dpr, dpr); g.uniform1f(at.top, top); g.uniform1f(at.height, canvas.height);
-        const dark = isDark(); g.uniform1i(at.dark, dark ? 1 : 0); g.uniform3f(at.wave, wave.x, wave.y, wave.r); skin(under, at.baseA, at.wovenA, at.madeA, dark); skin(over, at.baseB, at.wovenB, at.madeB, dark); g.uniform2f(at.lamp, glow.x, glow.y); g.uniform4fv(at.prints, flat); g.uniform1i(at.count, near.length);
-        g.drawArrays(g.TRIANGLES, 0, 3);
+        const near = prints.filter((p) => p.p >= 0 && p.y > top - 40 && p.y < top + tall + 40).slice(-PRINTS), flat = new Float32Array(PRINTS * 4), box: [number, number, number, number] = [sx, canvas.height - ey, ex - sx, ey - sy]; near.forEach((p, i) => flat.set([p.x, p.y, p.a, p.p], i * 4));
+        if (stirred || !ready || laying || y1 - y0 > 100) paint!.grains(powder.data, powder.count, now, grip, box);
+        paint!.light({ cell, cols, rows, dark: isDark(), lamp: [glow.x, glow.y], wave: [wave.x, wave.y, wave.r], under, over, prints: flat, count: near.length }, box); paint!.mark(); ready = true;
       }
     }
-    if (hot.x1 >= hot.x0 || wave.r < 9000) wake(); canvas.dataset.laid = '';
+    if (strips.length) wake(); else canvas.dataset.laid = '';
+    if (moving || turn || powder.sliding(now) || hot.x1 >= hot.x0 || wave.r < 9000) wake(); else if (powder.fading(now) && !later) later = setTimeout(() => { later = undefined; loose = true; wake(); }, 150);
   }
+  /* The lamp moves by itself only to arrive, or to follow a thumb. A hand on the page always wins. */
+  const coarse = matchMedia('(pointer: coarse)'), trip = { x: 0, y: 0, tx: 0, ty: 0, from: 0, long: 0 };
+  const shine = (x: number, y: number) => { const R = 445; for (const q of [{ ...glow }, { x, y }]) if (q.x > -R) grow(dirty, Math.max(0, Math.floor((q.x - R) / cell)), Math.max(0, Math.floor((q.y - R) / cell)), Math.min(cols - 1, Math.ceil((q.x + R) / cell)), Math.min(rows - 1, Math.ceil((q.y + R) / cell))); glow.x = x; glow.y = y; };
+  const send = (x: number, y: number, long: number) => { if (still.matches) { shine(x, y); wake(); return; } Object.assign(trip, { x: glow.x < -900 ? x - 700 : glow.x, y: glow.x < -900 ? y - 60 : glow.y, tx: x, ty: y, from: performance.now(), long }); wake(); };
+  const glide = () => { if (!trip.long) return false; const k = clamp((performance.now() - trip.from) / trip.long, 0, 1), e = 1 - (1 - k) ** 3; shine(trip.x + (trip.tx - trip.x) * e, trip.y + (trip.ty - trip.y) * e); if (k >= 1) trip.long = 0; return k < 1; };
 
   /* The hand */
   let last: Point | null = null, stroke = 0, saving: ReturnType<typeof setTimeout>, down = 0;
   const changed = () => { listeners.forEach((f) => f()); clearTimeout(saving); saving = setTimeout(save, 700); };
-  const save = () => { try { if (pts.length + prints.length + marks.length) localStorage.setItem(store, JSON.stringify({ w: W, h: H, pts: pts.map((p) => [Math.round(p.x), Math.round(p.y), p.s, Math.round(p.t)]), prints, marks })); else localStorage.removeItem(store); } catch { /* private mode: the paper just forgets */ } };
-  const touch = (x: number, y: number, rest = 320) => {
+  const save = () => { try { if (pts.length + prints.length + marks.length) localStorage.setItem(store, JSON.stringify({ w: W, h: H, pts: pts.map((p) => [Math.round(p.x), Math.round(p.y), p.s, Math.round(p.t), p.q ?? 0]), prints, marks })); else localStorage.removeItem(store); } catch { /* private mode: the paper just forgets */ } };
+  const touch = (x: number, y: number, rest = 320, quiet = false) => {
     const t = Date.now(); y = clamp(y, 0, H);
     if (!last || t - last.t > rest) { last = { x, y, s: ++stroke, t }; pts.push(last); return; }
     if (Math.hypot(x - last.x, y - last.y) < 9) return;
-    const p = { x, y, s: last.s, t }; sweep(last, p, 1); pts.push(p); last = p; if (pts.length > MAX_POINTS) pts.splice(0, 400); wake(); changed();
+    const p: Point = { x, y, s: last.s, t, ...(quiet ? { q: 1 } : {}) }; sweep(last, p, over.nap > 0.01 && !quiet ? 1 : 0); pts.push(p); last = p; if (pts.length > MAX_POINTS) pts.splice(0, 400); wake(); changed();
   };
   let handAt = 0; const add = (p: Print) => { prints.push(p); if (prints.length > 60) prints.shift(); const c = p.x / cell, r = p.y / cell; grow(dirty, Math.max(0, Math.floor(c - 9)), Math.max(0, Math.floor(r - 9)), Math.min(cols - 1, Math.ceil(c + 9)), Math.min(rows - 1, Math.ceil(r + 9))); wake(); changed(); };
-  on(window, 'pointermove', (e: PointerEvent) => { if (e.pointerType !== 'touch') { handAt = performance.now(); touch(e.pageX, e.pageY); } });
-  on(window, 'pointerdown', () => { down = performance.now(); });
+  let first = { x: 0, y: 0 }, sideways = false;
+  on(window, 'pointermove', (e: PointerEvent) => {
+    // A thumb that brushes sideways draws. One that goes up or down is scrolling.
+    if (e.pointerType === 'touch') { const dx = Math.abs(e.pageX - first.x), dy = Math.abs(e.clientY - first.y); if (!sideways && (dx < 12 || dx < dy * 1.4)) return; if (!sideways) { sideways = true; powder.lift(); } }
+    handAt = performance.now(); trip.long = coarse.matches ? trip.long : 0; touch(e.pageX, e.pageY); if (!still.matches) { powder.to(e.pageX, e.pageY); wake(); }
+  });
+  on(window, 'pointerdown', (e: PointerEvent) => { down = performance.now(); first = { x: e.pageX, y: e.clientY }; sideways = false; if (e.pointerType === 'touch') { powder.lift(); send(e.pageX, e.pageY - 40, 520); } else down_ = e.button === 0; });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) on(window, t, () => { down_ = false; if (sideways) powder.lift(); sideways = false; });
+  on(document.documentElement, 'mouseleave', () => powder.lift());
   /** Bare paper takes a print. Links, controls and cards don't. */
   const bare = (e: Element | null) => { if (!e || e.closest('a, button, input, textarea, select, label, summary, dialog, [role=button], [tabindex]:not([tabindex="-1"])')) return false; for (let n: Element | null = e; n && n !== document.body; n = n.parentElement) if (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(getComputedStyle(n).backgroundColor)) return false; return true; };
   on(document, 'click', (e: MouseEvent) => {
     if (e.button || e.defaultPrevented || !(getSelection()?.isCollapsed ?? true) || !bare(e.target as Element)) return;
     const p = { x: e.pageX, y: e.pageY, a: (Math.random() - 0.5) * 1.3, p: clamp((performance.now() - down) / 600, 0.15, 1), t: Date.now() };
-    add(p);
+    if (!still.matches) powder.press(p.x, p.y, clock(), over.grip); add(p);
     try { navigator.vibrate?.(8); } catch { /* not every phone */ }
   });
   /** Words someone selects stay marked, as a highlighter would leave them. */
@@ -234,32 +191,28 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   };
   on(document, 'pointerup', () => setTimeout(keepSelection, 0)); on(document, 'keyup', (e: KeyboardEvent) => { if (e.shiftKey || e.key === 'Shift') keepSelection(); });
   let fit: ReturnType<typeof setTimeout>; const refit = () => { clearTimeout(fit); fit = setTimeout(() => { if (live) cut(); }, 180); };
-  on(window, 'scroll', place); on(window, 'resize', refit); on(window, 'pagehide', save);
+  let paused: ReturnType<typeof setTimeout>; const rest = () => { clearTimeout(paused); paused = setTimeout(() => send(W * (0.5 + 0.3 * Math.sin(scrollY / 420)), scrollY + innerHeight * 0.3, 900), 160); };
+  on(window, 'scroll', () => { place(); powder.lift(); if (coarse.matches) rest(); }); on(window, 'resize', refit); on(window, 'pagehide', save);
   on(canvas, 'webglcontextlost', () => { canvas.hidden = true; live = false; });
   on(night, 'change', everything); const theme = new MutationObserver(everything); theme.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   const length = new ResizeObserver(() => { if (Math.abs(document.body.getBoundingClientRect().height - H) > 2 && H) refit(); }); length.observe(document.body);
 
   try {
     const d = JSON.parse(localStorage.getItem(store) || 'null');
-    if (d && Math.abs(d.w - root.clientWidth) < 3) { pts = d.pts.map(([x, y, s, t]: number[]) => ({ x, y, s, t })); prints = d.prints; marks = d.marks; stroke = pts.reduce((m, p) => Math.max(m, p.s), 0); }
+    if (d && Math.abs(d.w - root.clientWidth) < 3) { pts = d.pts.map(([x, y, s, t, q]: number[]) => ({ x, y, s, t, ...(q ? { q } : {}) })); prints = d.prints; marks = d.marks; stroke = pts.reduce((m, p) => Math.max(m, p.s), 0); }
   } catch { pts = []; prints = []; marks = []; }
   cut(); document.fonts?.ready.then(refit);
 
-  // On a clean sheet, one passing stroke shows what the paper does. It isn't counted as yours.
-  let hello = 0;
-  if (!pts.length && !still.matches) {
-    const from = performance.now() + 700, y = innerHeight * 0.86; let prev: { x: number; y: number } | null = null;
-    const pass = (now: number) => { if (!live || pts.length > 3) return; const k = clamp((now - from) / 1300, 0, 1), e = k * k * (3 - 2 * k), p = { x: -40 + (W + 80) * e, y: y + Math.sin(e * 5.4) * 42 }; if (k > 0) { if (prev) sweep(prev, p, 1); prev = p; wake(); } if (k < 1) hello = requestAnimationFrame(pass); };
-    hello = requestAnimationFrame(pass);
-  }
+  // It begins with the light coming in from the side
+  send(W * 0.42, scrollY + innerHeight * 0.3, 1700);
   return {
     sheet: () => ({ pts, prints, marks, w: W, h: H }),
     smooth: () => { pts = []; prints = []; marks = []; last = null; cut(); save(); listeners.forEach((f) => f()); },
     // Reading leaves a trail too, so a thumb or a keyboard draws as well as a mouse. A hand on the page always wins.
-    read: (x, y) => { if (performance.now() - handAt > 500) touch(x, y, 1400); },
+    read: (x, y) => { if (performance.now() - handAt > 500) touch(x, y, 1400, true); },
     rest: (x, y, rx) => add({ x, y, rx, a: 0, p: -1, t: Date.now() }),
-    lamp: (x, y) => { if (Math.hypot(x - glow.x, y - glow.y) < 4) return; const R = 560; for (const q of [{ ...glow }, { x, y }]) if (q.x > -R) grow(dirty, Math.max(0, Math.floor((q.x - R) / cell)), Math.max(0, Math.floor((q.y - R) / cell)), Math.min(cols - 1, Math.ceil((q.x + R) / cell)), Math.min(rows - 1, Math.ceil((q.y + R) / cell))); glow.x = x; glow.y = y; wake(); },
+    lamp: (x, y) => { if (coarse.matches || !handAt || Math.hypot(x - glow.x, y - glow.y) < 1) return; trip.long = 0; shine(x, y); wake(); },
     onChange: (f) => { listeners.add(f); return () => { listeners.delete(f); }; },
-    end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); cancelAnimationFrame(hello); gl.deleteTexture(texture); gl.deleteProgram(program); },
+    end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); clearTimeout(later); clearTimeout(paused); paint.end(); },
   };
 }

@@ -7,7 +7,7 @@ import { threading } from './threading';
 import { above, floor as lay, type Floor, type Pile } from './heap';
 import { HANDS } from './lamp';
 import { canFilm, film, FILM } from './film';
-import { reading, tell, type Place } from './reading';
+import { reading, type Place } from './reading';
 import { card, face as facing, shot, type Words } from './card';
 import type { Ground, Sheet } from './paper';
 
@@ -21,7 +21,7 @@ export function startVisit(paper: Ground, box: HTMLElement, gift: HTMLDialogElem
   const read = reading(paper, places, signal);
 
   type Made = { kolam: Kolam; plan: ReturnType<typeof threading>; pile: Pile; sheet: Sheet };
-  let S = 0, frame = 0, state: 'trail' | 'drawing' | 'done' = 'trail', player: ReturnType<typeof hear> | null = null, made: Made | null = null; const lean = { x: 0, y: 0 };
+  let S = 0, frame = 0, state: 'trail' | 'drawing' | 'done' = 'trail', player: Pick<ReturnType<typeof hear>, 'now' | 'length' | 'stop'> | null = null, made: Made | null = null; const lean = { x: 0, y: 0 };
   /* On a slow device the floor is drawn smaller while it moves, and sharp again once it settles */
   let fine = 1, before = 0, settle: ReturnType<typeof setTimeout>;
   const pace = (then: () => void) => {
@@ -58,17 +58,19 @@ export function startVisit(paper: Ground, box: HTMLElement, gift: HTMLDialogElem
   }
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), a = (t: string) => /^(an?|the|two|three) /i.test(t) || ['scales', 'steps'].includes(t) ? t.toLowerCase() : `${/^[aeiou]/i.test(t) ? 'an' : 'a'} ${t.toLowerCase()}`;
   const say = (title: string, text: string, label: string) => { $('#yours-name').textContent = title; $('#yours-text').textContent = text; go.textContent = label; };
-  /** Draws a new kolam, or plays the same one over in fresh flour. */
+  /** Drawing takes this long, in silence. */
+  const quietly = () => { const from = performance.now(); return { length: 5.5, now: () => (performance.now() - from) / 1000, stop() {} }; };
+  /** Draws a new kolam without a sound, or plays the same one over in fresh flour, with its sound. */
   function begin(again = false) {
     if (state === 'drawing') { player?.stop(); return finish(); }
     if (!lift()) return; swap(again && made ? { ...made, pile: floor.pour(made.plan) } : make());
-    state = 'drawing'; box.dataset.state = state; go.textContent = 'Skip to the end'; playing(replay, true); board.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
-    player?.stop(); const p = hear(made!.sheet, () => { if (player === p) player = null; }); player = p; if (still.matches) finish(); else ask();
+    state = 'drawing'; box.dataset.state = state; go.textContent = 'Skip to the end'; if (document.activeElement === go && again) replay.focus(); if (again) playing(replay, true); else replay.hidden = true; (innerWidth < 860 ? box : board).scrollIntoView({ block: innerWidth < 860 ? 'start' : 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+    player?.stop(); if (again) { const p = hear(made!.sheet, () => { if (player === p) player = null; }); player = p; } else player = quietly(); if (still.matches) finish(); else ask();
   }
   function finish() {
-    state = 'done'; box.dataset.state = state; playing(replay, false); ask(); try { navigator.vibrate?.([12, 60, 24]); } catch { /* not every phone */ } const n = made!.kolam.dots.size;
-    const { form, why } = made!.kolam; say(`Yours is ${a(form)}`, `${cap(why)}. ${n} dots and one line that never breaks. Across South India, where I live, people draw one at the door each morning to welcome whoever comes.`, 'Draw my kolam');
-    press.setAttribute('aria-label', `Your kolam: ${a(form)}, with ${n} dots and one unbroken line. Press to play it again.`);
+    state = 'done'; box.dataset.state = state; playing(replay, false); if (document.activeElement === go) replay.focus({ preventScroll: true }); ask(); try { navigator.vibrate?.([12, 60, 24]); } catch { /* not every phone */ } const n = made!.kolam.dots.size;
+    const { form, why, kept } = made!.kolam; say(`Yours is ${a(form)}`, `${cap(why)}. ${n} dots and one line that never breaks. ${kept ? 'The largest dot is the answer you corrected.' : 'Where I live, people draw one at the door each morning to welcome whoever comes.'}`, 'Draw my kolam');
+    press.setAttribute('aria-label', `Your kolam: ${a(form)}, with ${n} dots and one unbroken line. Press to play it with its sound.`);
   }
   const reset = () => { player?.stop(); player = null; state = 'trail'; swap(null); box.dataset.state = state; say('Shall we talk?', YOURS, 'Draw my kolam'); replay.hidden = true; press.setAttribute('aria-label', 'Your path through this page. Press to turn it into a kolam.'); ask(); };
   go.onclick = () => begin(); replay.onclick = () => begin(true); $<HTMLButtonElement>('#again').onclick = () => begin(); smooth.onclick = () => { paper.smooth(); read.forget(); reset(); };
@@ -83,41 +85,34 @@ export function startVisit(paper: Ground, box: HTMLElement, gift: HTMLDialogElem
   /* ---------- The gift ---------- */
   const face = $<HTMLCanvasElement>('#gift canvas'), slab = $('.slab'), note = $('#gift-note'), saveBtn = $<HTMLButtonElement>('#gift-save'), shareBtn = $<HTMLButtonElement>('#gift-share');
   const filmBtn = $<HTMLButtonElement>('#gift-film');
-  type Present = { m: Made; own: boolean; pile: Pile; words: Words; visit: ReturnType<typeof read.visit>; from: number; film?: Blob };
-  const KEPT = 'kolam:given'; let given = (() => { try { return !!sessionStorage.getItem(KEPT); } catch { return false; } })(), song: ReturnType<typeof hear> | null = null; const tune = $<HTMLButtonElement>('#gift-play'); let present: Present | null = null, filming: AbortController | null = null, thanks: ReturnType<typeof setTimeout>, tilt = { x: 0, y: 0 }, giftFrame = 0;
-  const ready = () => { const v = read.visit(); return enough() && v.ms > 12000 && new Set(v.stops.map((s) => s.id)).size > 1; };
+  type Present = { m: Made; own: boolean; pile: Pile; words: Words; from: number; film?: Blob };
+  let song: ReturnType<typeof hear> | null = null; const tune = $<HTMLButtonElement>('#gift-play'); let present: Present | null = null, filming: AbortController | null = null, thanks: ReturnType<typeof setTimeout>, tilt = { x: 0, y: 0 }, giftFrame = 0;
   const LAMP = [0.12, 0.98, 0.42], redraw = () => { if (!giftFrame) giftFrame = requestAnimationFrame(drawGift); };
-  function drawGift(now: number) { giftFrame = 0; if (!present || !gift.open || filming || floor.lost()) return; const k = song ? Math.min(1, Math.max(0, song.now() / song.length)) : still.matches ? 1 : Math.min(1, Math.max(0, (now - present.from) / 5200)), e = k >= 1 ? 2 : song ? present.m.plan.laid(k) : k * k * (3 - 2 * k); card(face, floor!, present.pile, e, present.words, present.visit, facing({ x: tilt.x * 0.6, y: tilt.y * 0.6 }), [LAMP[0] + tilt.x * 0.9, LAMP[1] + tilt.y * 0.9, LAMP[2]], 1, pace(redraw)); if (k < 1) redraw(); }
+  function drawGift(now: number) { giftFrame = 0; if (!present || !gift.open || filming || floor.lost()) return; const k = song ? Math.min(1, Math.max(0, song.now() / song.length)) : still.matches ? 1 : Math.min(1, Math.max(0, (now - present.from) / 5200)), e = k >= 1 ? 2 : song ? present.m.plan.laid(k) : k * k * (3 - 2 * k); card(face, floor!, present.pile, e, present.words, facing({ x: tilt.x * 0.6, y: tilt.y * 0.6 }), [LAMP[0] + tilt.x * 0.9, LAMP[1] + tilt.y * 0.9, LAMP[2]], 1, pace(redraw)); if (k < 1) redraw(); }
   const write = () => { $('#gift-name').textContent = present!.words.title; $('#gift-text').textContent = present!.words.text; $('#gift-form').textContent = present!.words.form; };
-  const formed = (k: Kolam) => `${cap(a(k.form))}, ${k.why}`;
+  const formed = (k: Kolam) => `${cap(k.why)}. ${k.dots.size} dots, one unbroken line.`;
   const tip = (t: string) => { note.textContent = t; clearTimeout(thanks); thanks = setTimeout(() => { note.textContent = ''; }, 5000); };
   const drop = () => { if (!present) return; floor.sweep(present.pile); if (present.own) floor.sweep(present.m.pile); present = null; };
-  /** The email carries the kolam as dots, and what they read, so the first line is already written. */
-  const mailTo = (k: Kolam, v: Present['visit']) => {
-    const read = [...new Set(v.stops.filter((q) => q.ms > 1500).map((q) => q.name))].slice(0, 4), mine = `This is ${a(k.form)}. I drew it on your site just by reading it:\n\n${k.rows.join('\n')}\n\n${read.length ? `I read ${read.join(', ').replace(/, ([^,]*)$/, ' and $1')}.\n` : ''}`;
-    $<HTMLAnchorElement>('#gift-send').href = `mailto:${site.email}?subject=${encodeURIComponent(`Hello Sai, I left ${a(k.form)} on your site`)}&body=${encodeURIComponent(`Hi Sai,\n\n\n\n${mine}`)}`;
+  /** Room for their own words. Nothing is said for them, except what their kolam was. */
+  const mailTo = (k: Kolam) => {
+    const mine = `P.S. My kolam was ${a(k.form)}.`;
+    $<HTMLAnchorElement>('#gift-send').href = `mailto:${site.email}?subject=${encodeURIComponent('Hello Sai, I made a kolam on your website')}&body=${encodeURIComponent(`Hi Sai,\n\nI came across your work and wanted to get in touch.\n\n\n\n${mine}`)}`;
     const list = $('#gift-times'), days = starts(); list.hidden = true; $('#gift-call').hidden = !days.length; $('#gift-call').setAttribute('aria-expanded', 'false');
     list.replaceChildren(...days.map((at) => { const li = document.createElement('li'), l = document.createElement('a'); l.href = callMail(at, mine); l.textContent = label(at); li.append(l); return li; }));
   };
-  function present_(m: Made, words: { title: string; text: string }, visit: Present['visit'], own: boolean) { drop(); present = { m, own, pile: floor.pour(m.plan), words: { ...words, form: formed(m.kolam) }, visit, from: performance.now() + 350 }; write(); mailTo(m.kolam, visit); filmBtn.textContent = 'Film'; redraw(); }
+  function present_(m: Made, words: { title: string; text: string }, own: boolean) { drop(); present = { m, own, pile: floor.pour(m.plan), words: { ...words, form: formed(m.kolam) }, from: performance.now() + 350 }; write(); mailTo(m.kolam); filmBtn.textContent = 'Film'; redraw(); }
   function give() {
-    if (gift.open || !lift()) return; given = true; try { sessionStorage.setItem(KEPT, '1'); } catch { /* it may be offered again */ } if (state === 'drawing') { player?.stop(); finish(); } const visit = read.visit();
-    present_(made ?? make(), tell(visit), visit, !made); note.textContent = ''; tune.hidden = false; playing(tune, false); gift.showModal(); $('#gift-name').focus({ preventScroll: true }); gift.scrollTop = 0; redraw();
+    if (gift.open || !lift()) return; if (state === 'drawing') { player?.stop(); finish(); }
+    const m = made ?? make(); present_(m, { title: `${cap(a(m.kolam.form))}, for you`, text: `Where I live, we draw a kolam at the door to welcome someone. This one grew from your visit.${m.kolam.kept ? ' Its largest dot is the answer you corrected.' : ''} If something here caught your attention, I’d love to hear from you.` }, !made); note.textContent = ''; tune.hidden = false; playing(tune, false); gift.showModal(); $('#gift-name').focus({ preventScroll: true }); gift.scrollTop = 0; redraw();
   }
   $('#gift-close').onclick = () => gift.close(); gift.addEventListener('click', (e) => { if (e.target === gift) gift.close(); }, { signal }); gift.addEventListener('close', () => { song?.stop(); filming?.abort(); drop(); if (state !== 'drawing') ask(); }, { signal });
   $<HTMLButtonElement>('#wrap').onclick = give;
-
-  /* Offered once in a visit: after a quiet half minute, on the way out, or on coming back to the tab. Never over something they are doing. */
-  const QUIET = 30000, busy = () => given || state === 'drawing' || document.documentElement.dataset.view === 'agent' || !!document.querySelector('dialog[open], .ask-panel, .visit-ask') || !!document.activeElement?.closest('input, textarea, select, [contenteditable]') || !(getSelection()?.isCollapsed ?? true);
-  const quietly = setInterval(() => { if (!document.hidden && !busy() && read.idle() > QUIET && ready()) give(); }, 1000);
-  document.documentElement.addEventListener('mouseleave', (e) => { if (e.clientY <= 0 && !busy() && ready()) give(); }, { signal });
-  let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (left && Date.now() - left > 4000 && !busy() && ready()) give(); }, { signal });
 
   /* It leans towards the hand, and the light slides over the flour */
   slab.addEventListener('pointermove', (e) => { if (still.matches) return; const b = slab.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5; slab.style.setProperty('--ry', `${x * 13}deg`); slab.style.setProperty('--rx', `${-y * 11}deg`); slab.style.setProperty('--lx', `${50 + x * 90}%`); slab.style.setProperty('--ly', `${50 + y * 90}%`); tilt = { x, y: -y }; redraw(); }, { signal });
   slab.addEventListener('pointerleave', () => { for (const p of ['--rx', '--ry']) slab.style.setProperty(p, '0deg'); tilt = { x: 0, y: 0 }; redraw(); }, { signal });
 
-  const picture = () => new Promise<Blob>((done) => { const c = document.createElement('canvas'); const p = present!; card(c, floor, p.pile, 2, p.words, p.visit, facing(), LAMP); p.from = -1e6; c.toBlob((b) => done(b!), 'image/png'); });
+  const picture = () => new Promise<Blob>((done) => { const c = document.createElement('canvas'); const p = present!; card(c, floor, p.pile, 2, p.words, facing(), LAMP); p.from = -1e6; c.toBlob((b) => done(b!), 'image/png'); });
   const keep = (data: Blob, filename: string, thank: string) => { const l = document.createElement('a'); l.href = URL.createObjectURL(data); l.download = filename; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); tip(thank); };
   saveBtn.onclick = async () => { filming?.abort(); keep(await picture(), 'my-kolam.png', 'It’s yours. Thank you for coming.'); };
 
@@ -128,7 +123,7 @@ export function startVisit(paper: Ground, box: HTMLElement, gift: HTMLDialogElem
     if (filming) { filming.abort(); return; } const p = present!; if (p.film) return keep(p.film, 'my-kolam.mp4', quiet ? 'Your film is saved. This browser can’t add its sound.' : 'Your film is saved, with its sound.');
     const mine = filming = new AbortController(), c = Object.assign(document.createElement('canvas'), { width: FILM.w, height: FILM.h }), reel = floor.pour(p.m.plan); note.textContent = '';
     try {
-      const out = await film(p.m.sheet, c, (t) => { const q = shot(t, p.m.plan.line); card(c, floor, reel, q.front, p.words, p.visit, q.cam, q.lamp, q.ink); }, (k) => { const n = `Stop (${Math.round(k * 100)}%)`; if (filmBtn.textContent !== n) filmBtn.textContent = n; const g = face.getContext('2d'); if (g && Math.round(k * FILM.fps * FILM.seconds) % 3 === 0) g.drawImage(c, 0, 0); }, mine.signal);
+      const out = await film(p.m.sheet, c, (t) => { const q = shot(t, p.m.plan.line); card(c, floor, reel, q.front, p.words, q.cam, q.lamp, q.ink); }, (k) => { const n = `Stop (${Math.round(k * 100)}%)`; if (filmBtn.textContent !== n) filmBtn.textContent = n; const g = face.getContext('2d'); if (g && Math.round(k * FILM.fps * FILM.seconds) % 3 === 0) g.drawImage(c, 0, 0); }, mine.signal);
       if (present !== p) return; p.film = out.data; quiet = !out.sound; filmBtn.textContent = 'Save the film'; tip(quiet ? 'Your film is ready. This browser can’t add its sound.' : 'Your film is ready, with its sound.');
     } catch (e) { if (present === p) { filmBtn.textContent = 'Film'; if ((e as Error)?.name !== 'AbortError') { tip('The film didn’t come out. The picture still works.'); console.warn('film', e); } } }
     finally { floor.sweep(reel); if (filming === mine) filming = null; if (present === p) { p.from = -1e6; redraw(); } }
@@ -148,5 +143,5 @@ export function startVisit(paper: Ground, box: HTMLElement, gift: HTMLDialogElem
     const c = (v: number) => Math.max(-1, Math.min(1, v)), b = press.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
     const nx = c((x - b.left - b.width / 2) / (b.width * 0.8)), ny = c(-(y - b.top - b.height / 2) / (b.height * 0.8)); if (Math.abs(nx - lean.x) + Math.abs(ny - lean.y) > 0.008) { lean.x = nx; lean.y = ny; if (state !== 'drawing') ask(); }
   }; HANDS.add(hand);
-  return () => { live = false; stop.abort(); filming?.abort(); if (gift.open) gift.close(); player?.stop(); off(); size.disconnect(); clearInterval(quietly); clearTimeout(settle); clearTimeout(thanks); cancelAnimationFrame(frame); cancelAnimationFrame(giftFrame); drop(); swap(null); HANDS.delete(hand); song?.stop(); eye.disconnect(); (floor as Floor | null)?.end(); };
+  return () => { live = false; stop.abort(); filming?.abort(); if (gift.open) gift.close(); player?.stop(); off(); size.disconnect(); clearTimeout(settle); clearTimeout(thanks); cancelAnimationFrame(frame); cancelAnimationFrame(giftFrame); drop(); swap(null); HANDS.delete(hand); song?.stop(); eye.disconnect(); (floor as Floor | null)?.end(); };
 }

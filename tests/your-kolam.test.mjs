@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { FORMS } from '../components/ground/forms.ts';
 import { chance, kolamOf, trace, weave } from '../components/ground/kolam.ts';
 
-const visit = { stops: [{ id: 'me', ms: 4000 }, { id: 'datasets', ms: 9000 }, { id: 'tyres', ms: 6000 }, { id: 'datasets', ms: 3000 }].map((s) => ({ ...s, name: s.id, short: s.id })), ms: 22000, checked: false, prints: 0, marks: 0 };
+const visit = { stops: [{ id: 'me', ms: 4000 }, { id: 'datasets', ms: 9000 }, { id: 'tyres', ms: 6000 }, { id: 'datasets', ms: 3000 }].map((s) => ({ ...s, name: s.id, short: s.id })), ms: 22000, corrected: false, prints: 0, marks: 0 };
 
 test('every form can be drawn as one unbroken line', () => {
   for (const f of FORMS) for (let seed = 0; seed < 12; seed++) {
@@ -19,4 +19,7 @@ test('a kolam always belongs to something they stopped at', () => {
 });
 test('any shape at all can be joined into one line', () => {
   for (let i = 0; i < 200; i++) { const r = chance(i); assert.ok(weave(Array.from({ length: 9 }, () => Array.from({ length: 11 }, () => (r() < 0.6 ? '#' : '.')).join('')), r)); }
+});
+test('a corrected answer is one dot of the kolam, and is never claimed otherwise', () => {
+  for (let i = 0; i < 40; i++) { const k = kolamOf({ ...visit, corrected: true }, i); assert.ok(k.dots.has(k.kept)); assert.equal(kolamOf(visit, i).kept, null); }
 });
