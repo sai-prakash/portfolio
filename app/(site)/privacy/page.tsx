@@ -26,7 +26,9 @@ export default function PrivacyPage() {
       </section>}
       <section className="block" aria-labelledby="stays">
         <h2 id="stays">What stays with you</h2>
-        <p>Your questions and any job description you paste are read in your browser and never sent to me. The yellow dot’s notes live in this tab. If you ask for a kolam, your browser draws it and I don’t receive the picture.</p>
+        <p>Your questions and any job description you paste are read in your browser and never sent to me. The yellow dot’s notes live in this tab.</p>
+        <p>The home page remembers the path you took through it, so it can become a kolam at the end. The path is saved in your browser and never sent to me. “Sweep it clean”, beside the kolam, deletes it.</p>
+        <p>Your browser also works out which parts you stopped at and for how long, to choose your kolam. If you check the AI’s answer in an example, the open tab remembers that too, and it becomes the largest dot. Your browser remembers the names of the last few forms, so you get a new one each time. The picture and the film are made on your device. I only see them if you send them. If you use “Say hello”, the draft names your kolam’s form and nothing else about your visit.</p>
       </section>
       <section className="block" aria-labelledby="who">
         <h2 id="who">Who handles it</h2>

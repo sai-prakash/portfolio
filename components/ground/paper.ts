@@ -154,7 +154,8 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   /* The hand */
   let last: Point | null = null, stroke = 0, saving: ReturnType<typeof setTimeout>, down = 0;
   const changed = () => { listeners.forEach((f) => f()); clearTimeout(saving); saving = setTimeout(save, 700); };
-  const save = () => { try { if (pts.length + prints.length + marks.length) localStorage.setItem(store, JSON.stringify({ w: W, h: H, pts: pts.map((p) => [Math.round(p.x), Math.round(p.y), p.s, Math.round(p.t), p.q ?? 0]), prints, marks })); else localStorage.removeItem(store); } catch { /* private mode: the paper just forgets */ } };
+  /* A page without a kolam has no use for a trail, so it keeps none */
+  let wanted = false; const save = () => { if (!wanted) return; try { if (pts.length + prints.length + marks.length) localStorage.setItem(store, JSON.stringify({ w: W, h: H, pts: pts.map((p) => [Math.round(p.x), Math.round(p.y), p.s, Math.round(p.t), p.q ?? 0]), prints, marks })); else localStorage.removeItem(store); } catch { /* private mode: the paper just forgets */ } };
   const touch = (x: number, y: number, rest = 320, quiet = false) => {
     const t = Date.now(); y = clamp(y, 0, H);
     if (!last || t - last.t > rest) { last = { x, y, s: ++stroke, t }; pts.push(last); return; }
@@ -166,7 +167,7 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
   let handAt = 0; const add = (p: Print) => { prints.push(p); if (prints.length > 60) prints.shift(); const c = p.x / cell, r = p.y / cell; grow(dirty, Math.max(0, Math.floor(c - 9)), Math.max(0, Math.floor(r - 9)), Math.min(cols - 1, Math.ceil(c + 9)), Math.min(rows - 1, Math.ceil(r + 9))); wake(); changed(); };
   let first = { x: 0, y: 0 }, sideways = false;
   on(window, 'pointermove', (e: PointerEvent) => {
-    if (!open(e)) { powder.lift(); handAt = performance.now(); return; }
+    if (!open(e)) { powder.lift(); if (e.pointerType !== 'touch') { handAt = performance.now(); touch(e.pageX, e.pageY); } return; }
     // A thumb that brushes sideways draws. One that goes up or down is scrolling.
     if (e.pointerType === 'touch') { const dx = Math.abs(e.pageX - first.x), dy = Math.abs(e.clientY - first.y); if (!sideways && (dx < 12 || dx < dy * 1.4)) return; if (!sideways) { sideways = true; powder.lift(); powder.mean(); } send(e.pageX, e.pageY - 50, 260); }
     handAt = performance.now(); trip.long = coarse.matches ? trip.long : 0; touch(e.pageX, e.pageY); if (!still.matches) { powder.to(e.pageX, e.pageY); wake(); }
@@ -215,7 +216,7 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
     read: (x, y) => { if (performance.now() - handAt > 500) touch(x, y, 1400, true); },
     rest: (x, y, rx) => add({ x, y, rx, a: 0, p: -1, t: Date.now() }),
     lamp: (x, y) => { if (coarse.matches || !handAt || Math.hypot(x - glow.x, y - glow.y) < 1) return; trip.long = 0; shine(x, y); wake(); },
-    onChange: (f) => { listeners.add(f); return () => { listeners.delete(f); }; },
+    onChange: (f) => { wanted = true; listeners.add(f); return () => { listeners.delete(f); }; },
     end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); clearTimeout(later); paint.end(); },
   };
 }

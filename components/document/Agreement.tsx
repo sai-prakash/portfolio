@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CLAUSES, SAYS, type Say } from '@/lib/agreement';
 import { HANDS } from '@/components/ground/lamp';
 import type { Doc } from './document';
+import { correct } from '@/lib/corrected';
 import { track } from '@/lib/visits';
 import './document.css';
 
@@ -25,7 +26,7 @@ export default function Agreement() {
     Promise.all([import('./document'), import('./sheets').then((m) => m.ready())]).then(([{ layDocument }]) => {
       if (gone || !canvas.current) return;
       const d = layDocument(canvas.current, el, {
-        say: (s) => { setSay(s); if (s === 'done') track('agreement_checked'); },
+        say: (s) => { setSay(s); if (s === 'done') { correct(); track('agreement_checked'); } },
         tags: (all) => all.forEach((t, i) => { const e = tags.current?.children[i] as HTMLElement | undefined; if (!e) return; e.style.opacity = `${t.show}`; e.style.transform = `translate(${t.x}px, ${t.y}px)`; }),
         press: () => { try { navigator.vibrate?.(18); } catch { /* not every phone */ } }, lost: () => setMade(false),
       });
@@ -52,6 +53,7 @@ export default function Agreement() {
   const check = () => {
     const b = stage.current!.getBoundingClientRect(); if (b.bottom > innerHeight) stage.current!.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (doc.current) doc.current.play(); else setSay((s) => ({ rest: 'wrong', wrong: 'right', right: 'done', done: 'rest' } as const)[s]);
+    if (!doc.current && say === 'wrong') correct();
   };
 
   return (

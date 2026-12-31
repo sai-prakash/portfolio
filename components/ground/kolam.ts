@@ -1,11 +1,12 @@
+import type { Visit } from './reading';
 import { FORMS, type Form } from './forms.ts';
 
-/* How a kolam is made. A form is chosen for the project someone picked. Chance varies its edge and its weave.
+/* How a kolam is made. A form is chosen for what held someone. Chance varies its edge and its weave.
    Then the loops are joined: where two different lines cross, turning them away from each other makes them one line.
    That always works, so any shape can end as a single unbroken line. */
 export type Turn = { at: number; c: number; r: number };
 export type Loop = { d: string; length: number; turns: Turn[] };
-export type Kolam = { dots: Set<string>; loop: Loop; form: string; why: string; big: Set<string> };
+export type Kolam = { dots: Set<string>; loop: Loop; form: string; why: string; big: Set<string>; /** The answer they corrected, if they did. */ kept: string | null };
 export const SIZE = 11;
 const MID = (SIZE - 1) / 2, key = (c: number, r: number) => `${c},${r}`, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], AX = [1, -1, -1, 1], AY = [1, 1, -1, -1];
 /** The gap between two neighbours, named once whichever side it is reached from. */
@@ -58,11 +59,21 @@ export function weave(rows: string[], random: () => number, change = 0.5, open =
   return null;
 }
 
-/** Each press gives a different form from the last one. Nothing is remembered once the page closes. */
-export function kolamOf(project: string, last = '', seed = (Math.random() * 2 ** 32) >>> 0): Kolam {
-  const random = chance(seed), forms = FORMS.filter((f) => f.for === project && f.name !== last), form = forms[Math.floor(random() * forms.length)]; let made: ReturnType<typeof weave> = null;
-  for (let i = 0; i < 12 && !(made && made.dots.size >= 13); i++) made = weave(form.rows, random, 0.3, 0.8);
-  const { dots, loop } = made!, big = new Set<string>();
-  for (const id of shuffle([...dots], random)) { if (big.size >= 6) break; big.add(id); if (dots.has(flip(id))) big.add(flip(id)); }
-  return { dots, loop, form: form.name, why: form.why, big };
+const recent: string[] = (() => { try { return JSON.parse(localStorage.getItem('kolam:recent') || '[]'); } catch { return []; } })();
+/** The form comes from what held them. Forms they have seen lately are passed over. */
+function choose(v: Visit | null, random: () => number): Form {
+  const held = new Map<string, number>(); v?.stops.forEach((s) => { const id = s.kin ?? s.id; held.set(id, (held.get(id) ?? 0) + s.ms); }); const most = Math.max(1, ...held.values());
+  const odds = FORMS.map((f) => { const best = Math.max(...f.for.map((id, i) => (held.get(id) ?? 0) / most * (i ? 0.6 : 1))), seen = recent.lastIndexOf(f.name); return (best ? 0.03 + best ** 2 : held.size ? 0 : 1) * (seen < 0 ? 1 : 0.02 + 0.1 * (recent.length - 1 - seen) / 8); });
+  let at = random() * odds.reduce((a, b) => a + b, 0); const f = FORMS[odds.findIndex((o) => (at -= o) <= 0)] ?? FORMS[0]; recent.push(f.name); if (recent.length > 8) recent.shift(); try { localStorage.setItem('kolam:recent', JSON.stringify(recent)); } catch { /* it just forgets */ } return f;
+}
+
+export function kolamOf(v: Visit | null, seed = (Math.random() * 2 ** 32) >>> 0): Kolam {
+  const random = chance(seed); const form = choose(v, random); let made: ReturnType<typeof weave> = null; const back = v ? v.stops.length - new Set(v.stops.map((s) => s.id)).size : 0;
+  // Going back and forth makes a looser weave
+  for (let i = 0; i < 12 && !(made && made.dots.size >= 13); i++) made = weave(form.rows, random, 1, Math.min(1.6, 0.6 + back * 0.25));
+  const { dots, loop } = made!, all = [...dots], stops = Math.min(6, new Set(v?.stops.filter((s) => s.ms > 2500).map((s) => s.id)).size), big = new Set<string>();
+  // One pair of larger dots for each real stop
+  for (const id of shuffle([...all], random)) { if (big.size >= stops * 2) break; big.add(id); if (dots.has(flip(id))) big.add(flip(id)); }
+  const mid = (id: string) => { const [c, r] = id.split(',').map(Number); return Math.hypot(c - MID, r - MID); }, kept = v?.corrected ? all.sort((a, b) => mid(a) - mid(b))[0] : null;
+  return { dots, loop, form: form.name, why: form.why, big, kept };
 }

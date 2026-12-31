@@ -38,10 +38,14 @@ const normal = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
 
 /** Straight above, with the floor filling the frame. lean moves the eye, so the heaps part as you look round them. */
 export const above = (x0: number, y0: number, w: number, h: number, lean: { x: number; y: number }): Cam => { const e = [x0 + w / 2 + lean.x, y0 + h / 2 + lean.y, 1.35]; return { eye: e, x: [w / 2, 0, 0], y: [0, h / 2, 0], z: [x0 + w / 2 - e[0], y0 + h / 2 - e[1], -e[2]] }; };
+/** A camera in the room. wide is the half-width seen at a distance of 1. */
+export function stand(eye: number[], at: number[], wide: number, ratio: number): Cam {
+  const unit = (v: number[]) => { const l = Math.hypot(...v); return v.map((n) => n / l); }, cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], z = unit(at.map((v, i) => v - eye[i])), x = unit(cross(z, [0, 0.02, 1])), y = cross(x, z); return { eye, x: x.map((v) => v * wide), y: y.map((v) => v * wide * ratio), z };
+}
 const inverse = (c: Cam) => { const [a, b, d] = [c.x, c.y, c.z], cr = (p: number[], q: number[]) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], r0 = cr(b, d), r1 = cr(d, a), r2 = cr(a, b), det = a[0] * r0[0] + a[1] * r0[1] + a[2] * r0[2]; return [r0[0], r1[0], r2[0], r0[1], r1[1], r2[1], r0[2], r1[2], r2[2]].map((v) => v / det); };
 
 export function floor() {
-  const canvas = document.createElement('canvas'), g = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true }); if (!g || !g.getExtension('EXT_color_buffer_float')) return null;
+  const canvas = document.createElement('canvas'), g = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true }); if (!g || !(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'))) return null;
   const build = (v: string, f: string) => { const p = g.createProgram()!; for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]] as const) { const x = g.createShader(t)!; g.shaderSource(x, s); g.compileShader(x); g.attachShader(p, x); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { console.warn('floor', g.getProgramInfoLog(p), ...(g.getAttachedShaders(p) ?? []).map((x) => g.getShaderInfoLog(x))); return null; } return p; };
   const splat = build(SPLAT, SPLATF), fall = build(FALL, FALLF), light = build(QUAD, LIGHT), empty = g.createVertexArray(); if (!splat || !fall || !light) return null;
   let lost = false, none: WebGLTexture | null = null; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
@@ -53,7 +57,7 @@ export function floor() {
       const each = 14, thick = gap * 0.105, L = (line.length - 1) * each, per = 260, count = L + dots.length * per, a = new Float32Array(count * F), rows: number[][] = [];
       for (let j = 0; j < line.length - 1; j++) { const p = line[j], q = line[j + 1], l = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l, slow = 1 - pace[j], w = thick * (0.72 + slow * 0.5), high = gap * (0.1 + slow * 0.07);
         for (let e = 0; e < each; e++) { const f = Math.random(), stray = Math.random() < 0.07, o = normal() * w * (stray ? 2.3 : 0.92), r = 0.0013 + Math.random() * 0.0012; rows.push([p.x + (q.x - p.x) * f + nx * o, 1 - (p.y + (q.y - p.y) * f + ny * o), stray ? 0.0008 : high * Math.exp(-1.7 * (o / w) ** 2) * (0.82 + Math.random() * 0.18), r, 0, (j + f) / (line.length - 1)]); } }
-      for (const d of dots) for (let e = 0; e < per; e++) { const t = Math.random() * 6.283, R = gap * (d.big ? 0.2 : 0.135), f = Math.sqrt(Math.random()) * (Math.random() < 0.05 ? 1.35 : 1), r = 0.0013 + Math.random() * 0.0013; rows.push([d.x + Math.cos(t) * R * f, 1 - (d.y + Math.sin(t) * R * f), R * 1.15 * Math.max(0.02, 1 - f) * (0.85 + Math.random() * 0.15), r, 1, d.when + 0.012 + Math.random() * 0.012]); }
+      for (const d of dots) for (let e = 0; e < per; e++) { const t = Math.random() * 6.283, R = gap * (d.kept ? 0.29 : d.big ? 0.2 : 0.135), f = Math.sqrt(Math.random()) * (Math.random() < 0.05 ? 1.35 : 1), r = 0.0013 + Math.random() * 0.0013; rows.push([d.x + Math.cos(t) * R * f, 1 - (d.y + Math.sin(t) * R * f), R * 1.15 * Math.max(0.02, 1 - f) * (0.85 + Math.random() * 0.15), r, 1, d.when + 0.012 + Math.random() * 0.012]); }
       rows.sort((p, q) => p[5] - q[5]).forEach((r, i) => a.set(r, i * F));
       const tex = g.createTexture()!, frame = g.createFramebuffer()!, buffer = g.createBuffer()!, vao = g.createVertexArray()!;
       g.bindTexture(g.TEXTURE_2D, tex); g.texStorage2D(g.TEXTURE_2D, 6, g.RGBA16F, MAP, MAP); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);

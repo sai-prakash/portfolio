@@ -39,12 +39,15 @@ try {
     assert.equal(await page.locator('.jc-sheet li[data-how=none]').count(), 2);
     await press('Check another ad');
     assert.equal(await page.locator('.home-end .pick-time li a').count(), 3);
-    // The goodbye draws nothing until it is asked, then gives a reason to write.
-    const bye = page.locator('.farewell'); assert.equal(await bye.locator('.farewell-art').count(), 0);
-    await bye.getByRole('button', { name: 'Fuel delivery' }).press('Enter');
-    assert.match(decodeURIComponent(await bye.getByRole('link', { name: 'Tell me why' }).getAttribute('href')), /Fuel delivery/);
-    await bye.getByText(/one line that never breaks/).waitFor();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The kolam overflows');
+    // The page ends with one invitation, and the kolam always answers. The gift opens only when it is asked for.
+    const end = page.locator('.yours'), gift = page.locator('#gift');
+    assert.equal(await end.getByRole('link', { name: 'email me' }).count(), 1);
+    await end.scrollIntoViewIfNeeded(); await press('Draw my kolam');
+    await end.getByRole('heading', { name: /^Yours is/ }).waitFor(); assert.ok(!(await gift.isVisible()));
+    await press('Send it to me');
+    assert.match(decodeURIComponent(await gift.getByRole('link', { name: 'Say hello' }).getAttribute('href')), /My kolam was/);
+    await gift.getByRole('button', { name: 'Suggest a call' }).press('Enter'); assert.equal(await gift.locator('#gift-times a').count(), 3);
+    await page.keyboard.press('Escape'); await gift.waitFor({ state: 'hidden' });
 
     await visit('/break');
     // The visitor breaks the real page. It is measured, and it puts itself right.

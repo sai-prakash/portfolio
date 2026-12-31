@@ -4,11 +4,10 @@ import MoveNote from '@/components/MoveNote';
 import Agreement from '@/components/document/Agreement';
 import Plate from '@/components/Plate';
 import { QUOTES } from '@/lib/quotes';
-import { site } from '@/lib/site';
 import '@/app/(site)/engineering.css';
 import './catch.css';
 import JobCheck from './JobCheck';
-import Farewell from './Farewell';
+import Closing from '@/components/ground/Closing';
 
 const projects = [
   { slug: 'golden-datasets', task: 'Catch the wrong answer', name: 'Golden datasets for AI', where: 'JPMorgan Chase', result: 'From 90 minutes to 20 per document', say: 'People check the AI’s answer against the page before anyone relies on it. I designed the tool and wrote most of its code.' },
@@ -52,13 +51,12 @@ export default function Home() {
       </section>
       <JobCheck />
       <figure className="quote home-quote"><blockquote>“{QUOTES[0].text}”</blockquote><figcaption>{QUOTES[0].who}. <Link href="/about#said">What others say</Link></figcaption></figure>
-      <section className="home-end" aria-labelledby="talk">
-        <h2 id="talk">Shall we talk?</h2>
+      <Closing />
+      <section className="home-end" aria-label="Pick a time to talk">
         <p className="talk-facts"><MoveNote /></p>
         <PickTime />
-        <div className="row"><a className="btn" href={`mailto:${site.email}`}>Email me</a><a className="btn ghost" href="/Sai-Prakash-CV.pdf" download>Download my CV</a><Link href="/ask">Ask my work a question</Link></div>
+        <p className="home-ask"><Link href="/ask">Ask my work a question</Link></p>
       </section>
-      <Farewell />
     </div>
   );
 }
