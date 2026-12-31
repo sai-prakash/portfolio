@@ -81,12 +81,19 @@ export function makeAnswerer(passages: Passage[]) {
 
 /** What this site says about one line of a job. It never says that a requirement is met: a person reads the sentence and decides. */
 export type Checked = { how: 'found' | 'near' | 'none' | 'ask'; note: string; evidence: Evidence | null };
-const GAP = new RegExp(`${TOPICS[0].test.source}|\\b(arabic|rtl|kafka|tailwind|monorepos?|multiplayer|webflow|framer|sass|b2b saas|storybook|snowflake|salesforce|healthcare|crypto|blockchain)\\b`, 'gi');
+const GAP = new RegExp(`${TOPICS[0].test.source}|\\b(arabic|rtl|kafka|tailwind|monorepos?|multiplayer|webflow|framer|sass|b2b saas|storybook|snowflake|salesforce|healthcare|crypto|blockchain|(millions|thousands) of (daily |active |monthly )*users|consumer products?)\\b`, 'gi');
 const PERMIT = /\b(sponsor\w*|visas?|work permits?|right to work|(authori[sz]ed|eligible|allowed|legally able) to work|citizen\w*|security clearance)\b/i;
 const YEARS = /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\+?( ?(-|–|to) ?\d+)?\+? years?\b/i;
 const PLACE = /\b(on-?site|hybrid|in[- ]office|in the office|days (a|per) week|relocat\w*|based in)\b/i;
 const MANAGE = /\b(managed?|managing|leading|led|lead|run|hire|hiring)\s+(and \w+ )?(a |an |the )?([\w-]+ ){0,3}(teams?|people|(direct )?reports|designers|engineers)\b/i;
 const SOFT = /\b(ambigu\w*|communicat\w*|self[- ]?(starter|motivated)|passion\w*|team player|fast[- ]paced|attention to detail|curious|humou?r|proactive|ownership|initiative|eye for|english|presentation skills)\b/i;
+
+/** A tool the ad names has to be in the sentence I show for it. If it isn't, the answer says so. */
+const NAMED = /\b(react|typescript|javascript|next\.?js|node(?:\.?js)?|html|css|python|fastapi|postgres(?:ql)?|figma|mcp|d3|cursor|claude|codex)\b/gi;
+const plain = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace('postgresql', 'postgres');
+const unnamed = (line: string, quote: string) => [...new Map((line.match(NAMED) ?? []).map((w) => [plain(w), w])).entries()].filter(([w]) => !plain(quote).includes(w)).map(([, w]) => w);
+/** My counts are of everyone who has used a thing, which is weaker than daily use. */
+const DAILY = /\b(use\w*|users?)\b.*\b(every ?day|daily)\b|\b(every ?day|daily)\b.*\b(use\w*|users?)\b/i;
 
 /** Proof for each kind of requirement, picked by hand. The most exact kinds come first, so a line about Figma plugins never gets a sentence about workshops. */
 const JP = 'JPMorgan Chase', SAP = 'SAP Labs India', ME = 'About Sai', DATA = 'Golden datasets for AI';
@@ -110,12 +117,12 @@ const PROOF: { test: RegExp; picks: Pick[]; near?: true }[] = [
   { test: /\b(offline|tablet|mobile|ios|android)\b/i, picks: [[SAP, 'Led design through beta'], [ME, 'It reads web, iOS and Android code']] },
   { test: /\b(data ?vi[sz]\w*|visuali[sz]ation|charts?|d3|dashboards?|real[- ]time|performance|performant)\b/i, picks: [[SAP, 'Built real-time dashboards'], [SAP, 'Redesigned the dealer portal']] },
   { test: /\b(back[- ]?end|python|fastapi|postgres\w*|databases?|full[- ]?stack|node(\.js)?|architecture decisions)\b/i, picks: [[JP, 'After large scans stalled'], [JP, 'React, TypeScript, Next.js']] },
-  { test: /\b(react|typescript|javascript|next\.?js|html|css|front[- ]?end)\b/i, picks: [[JP, 'Designed a golden dataset tool'], [JP, 'React, TypeScript, Next.js'], [SAP, 'Designed a platform for sharing']] },
+  { test: /\b(react|typescript|javascript|next\.?js|html|css|front[- ]?end)\b/i, picks: [[JP, 'React, TypeScript, Next.js'], [JP, 'Designed a golden dataset tool'], [SAP, 'Designed a platform for sharing']] },
   { test: /\b(prototyp\w*|0[- ]?(to|-)[- ]?1|zero to one)\b/i, picks: [[JP, 'Built an SDK, API and playground'], [SAP, 'Built working AR and VR']] },
-  { test: /\b(llms?|gen ?ai|generative|ai[- ]powered|ai (products?|experiences?|systems?|workflows?|features?)|rag|prompts?|intelligent)\b/i, picks: [[JP, 'Designed a golden dataset tool'], [JP, 'Used vector search and a second model'], [ME, 'I led research and interaction design for Liquidity']] },
+  { test: /\b(llms?|gen ?ai|generative|ai[- ]powered|ai (products?|experiences?|systems?|workflows?|features?)|rag|prompts?|intelligent)\b/i, picks: [[ME, 'The tool extracts answers'], [JP, 'Used vector search and a second model'], [ME, 'I led research and interaction design for Liquidity']] },
   { test: /\b(strateg\w*|influenc\w*|vision|roadmap)\b/i, picks: [[JP, 'Set the strategy'], ['Story library', 'There was a leaderboard']] },
   { test: /\b(collaborat\w*|cross[- ]functional|partner|stakeholders?|work (closely )?with|product managers?)\b/i, picks: [[SAP, 'Worked as the link'], [JP, 'Led research and interaction design']] },
-  { test: /\b(production|shipp?(ed|ing)?|launch\w*|end[- ]to[- ]end|from concept|high-impact)\b/i, picks: [[JP, 'Designed a golden dataset tool'], [SAP, 'Live in four weeks'], [JP, 'Average time from intake']] },
+  { test: /\b(production|shipp?(ed|ing)?|launch\w*|end[- ]to[- ]end|from concept|high-impact)\b/i, picks: [[DATA, '15+ GenAI projects use the tool'], [SAP, 'Live in four weeks'], [JP, 'Average time from intake']] },
   { test: /\b(cod(e|ed|ing)|program\w*|software|technical (skills?|lead\w*|depth))\b/i, picks: [[JP, 'Designed a golden dataset tool'], [ME, 'I built its PDF viewer']] },
   { test: /\b(ar|vr|xr|augmented|virtual reality)\b/i, picks: [[SAP, 'Built working AR and VR']] },
 ];
@@ -131,11 +138,13 @@ export function makeChecker({ pick }: ReturnType<typeof makeAnswerer>) {
     const kinds = PROOF.filter((k) => k.test.test(rest)), exact = kinds.length && PROOF.indexOf(kinds[0]) < 16;
     if (MANAGE.test(line)) return { how: 'ask', note: 'My site shows mentoring. Ask me about leading a team.', evidence: pick([JP, 'Mentored two engineers']) };
     if (SOFT.test(line) && !exact) return { how: 'ask', note: 'One sentence can’t show this. Judge it when we talk.', evidence: null };
-    const all = kinds.slice(0, 2).flatMap((k) => k.picks.map(pick)).filter((e) => e !== null), one = all.find((e) => !used.get(e.quote)) ?? [...all].sort((x, y) => used.get(x.quote)! - used.get(y.quote)!)[0];
+    const all = kinds.slice(0, 2).flatMap((k) => k.picks.map(pick)).filter((e) => e !== null).sort((x, y) => unnamed(line, x.quote).length - unnamed(line, y.quote).length);
+    const fewest = all.length ? unnamed(line, all[0].quote).length : 0, fits = all.filter((e) => unnamed(line, e.quote).length === fewest), one = fits.find((e) => !used.get(e.quote)) ?? [...fits].sort((x, y) => used.get(x.quote)! - used.get(y.quote)!)[0];
     /* A named thing I don't have is a gap, unless the line also asks for something I can show. */
     if (!one || (missing.length && !/,|\band\b|\bor\b/i.test(line))) return { how: 'none', note: nothing || 'Nothing here about this.', evidence: null };
     used.set(one.quote, (used.get(one.quote) ?? 0) + 1);
-    return { how: missing.length ? 'near' : 'found', note: nothing, evidence: one };
+    const silent = unnamed(line, one.quote), notes = [nothing, silent.length && `This doesn’t mention ${silent.join(' or ')}.`, DAILY.test(line) && 'I can’t show daily use.'].filter(Boolean);
+    return { how: notes.length ? 'near' : 'found', note: notes.join(' '), evidence: one };
   };
 }
 

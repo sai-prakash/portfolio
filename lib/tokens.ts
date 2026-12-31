@@ -24,6 +24,7 @@ export const colors = [
 export const fixed = [
   { name: 'stock', light: '#FFFAF0', dark: '#FFFAF0', use: 'Engraved paper' },
   { name: 'night', light: '#151410', dark: '#2A2924', use: 'Panels that stay dark' },
+  { name: 'shade', light: '#151410', dark: '#000000', use: 'What a shadow is made of' },
   { name: 'on-night', light: '#FFFFFF', dark: '#FFFFFF', use: 'Text on night' },
   { name: 'on-night-2', light: '#CFCABE', dark: '#CFCABE', use: 'Secondary text on night' },
   { name: 'night-line', light: '#504D44', dark: '#504D44', use: 'Borders on night' },

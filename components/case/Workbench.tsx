@@ -1,6 +1,7 @@
 'use client';
 import EvidencePage from './EvidencePage';
 import { send } from '@/lib/visits';
+import { correct } from '@/lib/corrected';
 import { useEffect, useRef, useState } from 'react';
 
 /* A reviewer's workbench on a fictional agreement. One suggestion cites the wrong clause,
@@ -112,7 +113,7 @@ export default function Workbench() {
             <p key={i}>{para.map((part, j) => typeof part === 'string' ? part : part.id === cite && !(part.id === 'keep60' && active !== 'term')
               ? <mark key={j}>{part.text}</mark>
               : part.value && active === 'term' && !decision
-                ? <button key={j} type="button" className="wb-pick" onClick={() => decide({ kind: 'corrected', value: part.value! }, 'Corrected to 30 days, now linked to clause 4.2. The model’s 60 days stays on record beside it.')}>{part.text}</button>
+                ? <button key={j} type="button" className="wb-pick" onClick={() => { correct(); decide({ kind: 'corrected', value: part.value! }, 'Corrected to 30 days, now linked to clause 4.2. The model’s 60 days stays on record beside it.'); }}>{part.text}</button>
                 : <span key={j}>{part.text}</span>)}</p>
           ))}
         </div></>}

@@ -10,6 +10,7 @@ import './home.css';
 import '@/components/calm.css';
 import "./portfolio.css";
 import "./edition.css";
+import Ground from '@/components/ground/Ground';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AskSai from '@/components/AskSai';
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.url }],
 };
 
-export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FFFFFF' }, { media: '(prefers-color-scheme: dark)', color: '#15171B' }] };
+export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FAF6EE' }, { media: '(prefers-color-scheme: dark)', color: '#191916' }] };
 
 const person = {
   '@context': 'https://schema.org',
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <Ground />
         <Header />
         <main id="main">{children}</main>
         <Footer />
