@@ -36,10 +36,10 @@ export default function DrawingHero() {
   useEffect(() => { stone.current?.redraw(); }, [thread, step]);
 
   useEffect(() => {
-    const el = stage.current!, seen = notes.current = watch('drawing', el); let gone = false, off = () => {};
+    const el = stage.current!, seen = notes.current = watch('drawing', el.parentElement!); let gone = false, off = () => {};
     Promise.all([import('./drawing'), document.fonts.ready]).then(([{ cutDrawing }]) => {
       if (gone || !canvas.current) return;
-      const d = cutDrawing(canvas.current, tool.current!, { whole: () => { setWhole(true); seen.done(); }, lost: () => { setMade(false); setWhole(true); } });
+      const d = cutDrawing(canvas.current, tool.current!, { whole: () => { setWhole(true); seen.mark('shown'); }, lost: () => { setMade(false); setWhole(true); } });
       if (!d) { setWhole(true); return; } stone.current = d; setMade(true); if (process.env.NODE_ENV === 'development') Object.assign(window, { lab: d });
       const lamp = (x: number, y: number) => d.lamp(x, y); HANDS.add(lamp); off = () => { HANDS.delete(lamp); d.end(); stone.current = null; };
     }).catch((e) => { console.warn('drawing', e); setWhole(true); });
@@ -56,7 +56,7 @@ export default function DrawingHero() {
     return () => stop.abort();
   }, []);
 
-  const pick = (n: string) => setStep(n === '4.2' ? 'right' : 'doubt');
+  const pick = (n: string) => { notes.current?.mark('source'); if (n === '4.2') notes.current?.mark('corrected'); setStep(n === '4.2' ? 'right' : 'doubt'); };
   const again = () => { setStep('open'); setWhole(false); stone.current?.again(); };
   return (
     <div className="lab-object" data-made={made || undefined} data-whole={whole || undefined}>
@@ -74,7 +74,7 @@ export default function DrawingHero() {
           </div>
           <svg className="tool-thread" aria-hidden="true" data-cut="thread"><path d={thread} /></svg>
           <div className="tool-do">
-            <button type="button" className="btn" data-cut="solid" aria-disabled={step === 'saved'} onClick={() => step !== 'saved' && setStep(decision ? 'saved' : 'doubt')}>{step === 'saved' ? 'Saved' : decision ? 'Save 30 days' : 'Approve 60 days'}</button>
+            <button type="button" className="btn" data-cut="solid" aria-disabled={step === 'saved'} onClick={() => { if (step === 'saved') return; if (decision) notes.current?.mark('saved'); setStep(decision ? 'saved' : 'doubt'); }}>{step === 'saved' ? 'Saved' : decision ? 'Save 30 days' : 'Approve 60 days'}</button>
             <p role="status">{SAYS[step]}</p>
           </div>
         </section>
@@ -83,7 +83,7 @@ export default function DrawingHero() {
       <div className="lab-say">
         <p>{whole ? 'That was a drawing. Now it’s software, and it works. I do both halves of that job.' : 'A drawing of a tool that checks AI’s answers.'}</p>
         <div className="actions">
-          {whole ? <><Link className="btn" href="/work/golden-datasets#reviewed">Explore the workbench</Link>{made && <button type="button" className="lab-again" onClick={again}>Draw it again</button>}</>
+          {whole ? <>{/* The workbench says "your correction", so it is only told about one that was made */}<Link className="btn" href={decision ? '/work/golden-datasets#reviewed' : '/work/golden-datasets'} onClick={() => notes.current?.mark('workbench')}>Explore the workbench</Link>{made && <button type="button" className="lab-again" onClick={again}>Draw it again</button>}</>
             : <button type="button" className="btn ghost" onClick={() => stone.current?.all()}>Make it real</button>}
         </div>
       </div>

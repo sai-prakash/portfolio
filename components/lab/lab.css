@@ -87,5 +87,6 @@
 .lab-start { padding-block: clamp(1rem, 4vw, 3rem) 5rem; }
 .lab-start > p { max-width: var(--measure); margin-top: 1rem; }
 .lab-start h2 { margin-top: 2.6rem; }
-.lab-start table { width: 100%; max-width: 44rem; margin: 1rem 0; border-collapse: collapse; font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
+.lab-table { overflow-x: auto; }
+.lab-start table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
 .lab-start :is(th, td) { padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }

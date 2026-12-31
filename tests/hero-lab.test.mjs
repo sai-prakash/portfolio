@@ -23,3 +23,11 @@ test('the words match the made-up agreement', () => {
 test('neither opening is offered to search engines yet', () => {
   for (const f of ['page', 'document/page', 'drawing/page']) assert.match(fs.readFileSync(`app/(site)/lab/${f}.tsx`, 'utf8'), /index: false/); assert.doesNotMatch(fs.readFileSync('app/sitemap.ts', 'utf8'), /\/lab/);
 });
+test('the chart still shows what its data does', async () => {
+  const { landscape, ROWS, COLUMNS } = await import('../lib/landscape.ts'), { lowest } = await import('../lib/series.ts'), l = landscape();
+  assert.equal(l.rows.length, ROWS); assert.equal(l.thin.length, COLUMNS); assert.equal(lowest(l.thin).toFixed(1), '83.1'); assert.equal(lowest(l.whole), 61); assert.equal(l.whole.length, 2000); assert.equal(l.close.filter((p) => p === 61).length, 3);
+  assert.ok(Math.min(...l.rows.flatMap((r) => [...r])) > 80, 'averaging hides the fall in every row');
+});
+test('the workbench is only told about a correction someone made', () => {
+  assert.doesNotMatch(fs.readFileSync('components/lab/DocumentHero.tsx', 'utf8'), /#reviewed/); assert.match(fs.readFileSync('components/lab/DrawingHero.tsx', 'utf8'), /decision \? '\/work\/golden-datasets#reviewed'/);
+});

@@ -17,11 +17,11 @@ export default function DocumentHero() {
   const checked = say === 'right' || say === 'done';
 
   useEffect(() => {
-    const el = stage.current!, seen = notes.current = watch('document', el); let gone = false, off = () => {};
+    const el = stage.current!, seen = notes.current = watch('document', el.parentElement!); let gone = false, off = () => {};
     Promise.all([import('./document'), import('./sheets').then((m) => m.ready())]).then(([{ layDocument }]) => {
       if (gone || !canvas.current) return;
       const d = layDocument(canvas.current, el, {
-        say: (s) => { setSay(s); if (s === 'done') { seen.done(); } },
+        say: setSay,
         tags: (all) => all.forEach((t, i) => { const e = tags.current?.children[i] as HTMLElement | undefined; if (!e) return; e.style.opacity = `${t.show}`; e.style.transform = `translate(${t.x}px, ${t.y}px)`; }),
         press: () => { try { navigator.vibrate?.(18); } catch { /* not every phone */ } }, lost: () => setMade(false),
       });
@@ -45,6 +45,7 @@ export default function DocumentHero() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Without WebGL the words still change, one press at a time. */
+  useEffect(() => { if (say === 'wrong') notes.current?.mark('source'); if (say === 'done') notes.current?.mark('shown'); }, [say]);
   const check = () => { if (doc.current) doc.current.play(); else setSay((s) => ({ rest: 'wrong', wrong: 'right', right: 'done', done: 'rest' } as const)[s]); };
 
   return (
@@ -62,7 +63,7 @@ export default function DocumentHero() {
       <div className="lab-say">
         <p role="status">{SAYS[say]}</p>
         <div className="actions">
-          {say === 'done' ? <><Link className="btn" href="/work/golden-datasets#reviewed">Explore the workbench</Link><button type="button" className="lab-again" onClick={check}>See it again</button></>
+          {say === 'done' ? <><Link className="btn" href="/work/golden-datasets" onClick={() => notes.current?.mark('workbench')}>Explore the workbench</Link><button type="button" className="lab-again" onClick={check}>See it again</button></>
             : <button type="button" className="btn ghost" onClick={check}>{say === 'rest' ? 'Check the source' : 'Skip ahead'}</button>}
         </div>
       </div>

@@ -247,7 +247,7 @@ export function layGround(canvas: HTMLCanvasElement, key: string): Ground | null
 
   // On a clean sheet, one passing stroke shows what the paper does. It isn't counted as yours.
   let hello = 0;
-  if (!pts.length && !still.matches) {
+  if (!pts.length && !still.matches && !document.querySelector('[data-quiet]')) {
     const from = performance.now() + 700, y = innerHeight * 0.86; let prev: { x: number; y: number } | null = null;
     const pass = (now: number) => { if (!live || pts.length > 3) return; const k = clamp((now - from) / 1300, 0, 1), e = k * k * (3 - 2 * k), p = { x: -40 + (W + 80) * e, y: y + Math.sin(e * 5.4) * 42 }; if (k > 0) { if (prev) sweep(prev, p, 1); prev = p; wake(); } if (k < 1) hello = requestAnimationFrame(pass); };
     hello = requestAnimationFrame(pass);
