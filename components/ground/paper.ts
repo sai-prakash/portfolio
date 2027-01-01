@@ -7,7 +7,7 @@ export { warm } from './painter';
 
 /* The floor of the site. By default it is stone: a hand leaves a trail of flour, and the lamp picks out its grain.
    Other materials answer in their own way. Paper has a nap, like suede, that leans the way you move.
-   Pressing leaves a turmeric fingerprint, and words you select stay marked.
+   Pressing with a mouse leaves a turmeric fingerprint. A tap lets a pinch of flour fall. Words you select stay marked.
    Under text the fibres are short, so the words always read first. Nothing runs while nobody moves. */
 
 /** A step of the path. q marks one made by reading, which is remembered but leaves nothing on the floor. */
@@ -157,22 +157,21 @@ export async function layGround(canvas: HTMLCanvasElement, key: string): Promise
     const t = Date.now(); y = clamp(y, 0, H);
     if (!last || t - last.t > rest) { last = { x, y, s: ++stroke, t }; pts.push(last); return; }
     if (Math.hypot(x - last.x, y - last.y) < 9) return;
-    const p: Point = { x, y, s: last.s, t, ...(quiet ? { q: 1 } : {}) }; sweep(last, p, over.nap > 0.01 && !quiet ? 1 : 0); pts.push(p); last = p; if (pts.length > MAX_POINTS) pts.splice(0, 400); wake(); changed();
+    const p: Point = { x, y, s: last.s, t, ...(quiet ? { q: 1 } : {}) }; if (!quiet || over.nap > 0.01) sweep(last, p, over.nap > 0.01 && !quiet ? 1 : 0); pts.push(p); last = p; if (pts.length > MAX_POINTS) pts.splice(0, 400); if (!quiet || over.nap > 0.01) wake(); changed();
   };
   let handAt = 0; const add = (p: Print) => { prints.push(p); if (prints.length > 60) prints.shift(); const c = p.x / cell, r = p.y / cell; grow(dirty, Math.max(0, Math.floor(c - 9)), Math.max(0, Math.floor(r - 9)), Math.min(cols - 1, Math.ceil(c + 9)), Math.min(rows - 1, Math.ceil(r + 9))); wake(); changed(); };
-  let first = { x: 0, y: 0 }, sideways = false;
   on(window, 'pointermove', (e: PointerEvent) => {
-    // A thumb that brushes sideways draws. One that goes up or down is scrolling.
-    if (e.pointerType === 'touch') { const dx = Math.abs(e.pageX - first.x), dy = Math.abs(e.clientY - first.y); if (!sideways && (dx < 12 || dx < dy * 1.4)) return; if (!sideways) { sideways = true; powder.lift(); powder.mean(); } send(e.pageX, e.pageY - 50, 260); }
+    if (e.pointerType === 'touch') return; // a thumb that moves is scrolling, whichever way it curves
     handAt = performance.now(); trip.long = coarse.matches ? trip.long : 0; touch(e.pageX, e.pageY); if (!still.matches) { powder.to(e.pageX, e.pageY); wake(); }
   });
-  on(window, 'pointerdown', (e: PointerEvent) => { down = performance.now(); first = { x: e.pageX, y: e.clientY }; sideways = false; if (e.pointerType === 'touch') { powder.lift(); } else down_ = e.button === 0; });
-  for (const t of ['pointerup', 'pointercancel', 'blur']) on(window, t, () => { down_ = false; if (sideways) powder.lift(); sideways = false; });
+  on(window, 'pointerdown', (e: PointerEvent) => { down = performance.now(); if (e.pointerType === 'touch') powder.lift(); else down_ = e.button === 0; });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) on(window, t, () => { down_ = false; });
   on(document.documentElement, 'mouseleave', () => powder.lift());
   /** Bare paper takes a print. Links, controls and cards don't. */
   const bare = (e: Element | null) => { if (!e || e.closest('a, button, input, textarea, select, label, summary, dialog, [role=button], [tabindex]:not([tabindex="-1"])')) return false; for (let n: Element | null = e; n && n !== document.body; n = n.parentElement) if (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(getComputedStyle(n).backgroundColor)) return false; return true; };
   on(document, 'click', (e: MouseEvent) => {
     if (e.button || e.defaultPrevented || !(getSelection()?.isCollapsed ?? true) || !bare(e.target as Element)) return;
+    if ((e as PointerEvent).pointerType === 'touch') { if (!still.matches && wordy(e.pageX, e.pageY) < 0.3) { powder.pinch(e.pageX, e.pageY, clock(), over.dust, over.grip); send(e.pageX + 70, e.pageY - 90, 420); } return; }
     const p = { x: e.pageX, y: e.pageY, a: (Math.random() - 0.5) * 1.3, p: clamp((performance.now() - down) / 600, 0.15, 1), t: Date.now() };
     if (!still.matches) powder.press(p.x, p.y, clock(), over.grip); add(p);
     try { navigator.vibrate?.(8); } catch { /* not every phone */ }
@@ -190,7 +189,11 @@ export async function layGround(canvas: HTMLCanvasElement, key: string): Promise
   };
   on(document, 'pointerup', () => setTimeout(keepSelection, 0)); on(document, 'keyup', (e: KeyboardEvent) => { if (e.shiftKey || e.key === 'Shift') keepSelection(); });
   let fit: ReturnType<typeof setTimeout>; const refit = () => { clearTimeout(fit); fit = setTimeout(() => { if (!live) return; if (open) cut(); else refit(); }, 180); };
-  on(window, 'scroll', () => { place(); powder.lift(); }); on(window, 'resize', refit); on(window, 'pagehide', save);
+  // Under a thumb nothing is drawn while the page moves. The still picture of the stone is there until it rests.
+  let rest: ReturnType<typeof setTimeout>; const plain = () => { const l = laid(); return coarse.matches && l.a === 'stone' && !l.b; };
+  on(window, 'scroll', () => { powder.lift(); if (!plain()) return place(); clearTimeout(rest); rest = setTimeout(() => { if (live) place(); }, 130); });
+  // A phone's address bar comes and goes as people scroll. The floor is taller than the screen, so that changes nothing.
+  on(window, 'resize', () => { if (open && root.clientWidth === W && tall >= Math.min(H, innerHeight * 1.5) && Math.abs(document.body.getBoundingClientRect().height - H) < 3) place(); else refit(); }); on(window, 'pagehide', save);
   on(canvas, 'webglcontextlost', () => { canvas.hidden = true; live = false; });
   on(night, 'change', everything); const theme = new MutationObserver(everything); theme.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   const length = new ResizeObserver(() => { if (Math.abs(document.body.getBoundingClientRect().height - H) > 2 && H) refit(); }); length.observe(document.body);
@@ -212,6 +215,6 @@ export async function layGround(canvas: HTMLCanvasElement, key: string): Promise
     rest: (x, y, rx) => add({ x, y, rx, a: 0, p: -1, t: Date.now() }),
     lamp: (x, y) => { if (coarse.matches || !handAt || Math.hypot(x - glow.x, y - glow.y) < 1) return; trip.long = 0; shine(x, y); wake(); },
     onChange: (f) => { listeners.add(f); return () => { listeners.delete(f); }; },
-    end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); cancelAnimationFrame(frame); clearTimeout(later); clearTimeout(ahead); paint.end(); },
+    end: () => { save(); unlay(); live = false; stop.abort(); theme.disconnect(); length.disconnect(); clearTimeout(saving); clearTimeout(fit); clearTimeout(rest); cancelAnimationFrame(frame); clearTimeout(later); clearTimeout(ahead); paint.end(); },
   };
 }

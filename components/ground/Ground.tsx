@@ -11,7 +11,7 @@ let now: Sheet | null = null; const waiting = new Set<() => void>();
 /** Calls back with the floor under this page, now and whenever it is laid again. */
 export const onPaper = (f: (paper: Sheet | null) => void) => { const tell = () => f(now); waiting.add(tell); if (now) tell(); return () => { waiting.delete(tell); }; };
 const SURFACE = 'surface:open';
-/** Opens the tray of materials. The command menu uses this, so a keyboard finds what a held finger finds. */
+/** Opens the tray of materials. The command menu uses this, so a keyboard and a thumb find what a held mouse finds. */
 export const openSurface = () => dispatchEvent(new CustomEvent(SURFACE, { detail: { x: innerWidth / 2, y: innerHeight * 0.3 } }));
 /** Waits for the first quiet moment after the words are up. It doesn't wait for everything else to load. */
 const later = (f: () => void) => { let id = 0, off = false; const idle = 'requestIdleCallback' in window, first = requestAnimationFrame(() => { if (!off) id = idle ? requestIdleCallback(f, { timeout: 600 }) : (setTimeout(f, 60) as unknown as number); }); return () => { off = true; cancelAnimationFrame(first); idle ? cancelIdleCallback(id) : clearTimeout(id); }; };
@@ -33,13 +33,13 @@ export default function Ground() {
     return () => { gone = true; wait(); tone.disconnect(); HANDS.delete(shine); light?.end(); g?.end(); now = null; };
   }, [path]);
 
-  /* Hold a finger on the bare floor, and it offers to become something else */
+  /* Hold the mouse on the bare floor, and it offers to become something else */
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>, ring: SVGSVGElement | null = null, frame = 0, start = { x: 0, y: 0 }; const stop = new AbortController(), listen = { signal: stop.signal, passive: true };
     const drop = () => { clearTimeout(timer); cancelAnimationFrame(frame); ring?.remove(); ring = null; };
     const open = (x: number, y: number) => { drop(); import('./Surface').then((m) => { setTrayUI(() => m.default); setTray({ x, y }); }).catch(() => {}); };
     addEventListener('pointerdown', (e) => {
-      drop(); if (e.button || !e.isPrimary || !bare(e.target as Element, e.clientX, e.clientY)) return; const { clientX: x, clientY: y } = e; start = { x, y };
+      drop(); if (e.pointerType === 'touch' || e.button || !e.isPrimary || !bare(e.target as Element, e.clientX, e.clientY)) return; const { clientX: x, clientY: y } = e; start = { x, y };
       timer = setTimeout(() => {
         ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ring.setAttribute('class', 'hold'); ring.setAttribute('viewBox', '0 0 84 84'); ring.setAttribute('aria-hidden', 'true'); ring.style.transform = `translate(${x}px, ${y}px)`; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', '42'); c.setAttribute('cy', '42'); c.setAttribute('r', '36'); ring.append(c); document.body.append(ring); const from = performance.now();
         const grow = () => { const k = Math.min(1, (performance.now() - from) / 650); if (ring) { ring.style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`; ring.style.opacity = `${0.35 + k * 0.65}`; } if (k < 1) frame = requestAnimationFrame(grow); else { try { navigator.vibrate?.(14); } catch { /* not every phone */ } addEventListener('click', (q) => { q.preventDefault(); q.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(700) }); getSelection()?.removeAllRanges(); open(x, y); } }; grow();

@@ -25,8 +25,6 @@ export function flour(words: (x: number, y: number) => number) {
     get count() { return count; }, data: a,
     /** Where the pointer is. The hand follows it with a little weight, which is what makes the line smooth. */
     to(x: number, y: number) { if (!hand.there || Math.hypot(x - hand.x, y - hand.y) > 420) { hand.x = x; hand.y = y; hand.vx = hand.vy = 0; hand.there = true; from.x = x; from.y = y; } goal.x = x; goal.y = y; },
-    /** A thumb going sideways has already said what it wants. */
-    mean() { going = 220; eager = true; },
     lift() { hand.there = false; going = 0; eager = false; },
     /** One moment of the hand. dust is how much the surface takes, and down is a finger pressed on it. */
     step(dt: number, now: number, dust: number, grip: number, down: boolean) {
@@ -45,6 +43,8 @@ export function flour(words: (x: number, y: number) => number) {
     },
     /** A press sends what is under it outwards, all round. */
     press(x: number, y: number, now: number, grip: number) { for (let i = 0; i < count * F; i += F) { const [px, py] = where(i, now, grip), dx = px - x, dy = py - y, d = Math.hypot(dx, dy); if (d > 34) continue; const k = (1 - d / 34) * (90 + Math.random() * 90); a[i] = px; a[i + 1] = py; a[i + 2] = dx / (d || 1) * k; a[i + 3] = dy / (d || 1) * k; a[i + 4] = now; } grow(busy, x, y, 60); until = Math.max(until, now + 5 / grip); },
+    /** A pinch let go over one spot, like the dot a kolam starts from. It opens out a little as it lands. */
+    pinch(x: number, y: number, now: number, dust: number, grip: number) { if (dust < 0.02) return; const was = eager; eager = true; for (let i = 0, n = Math.round(190 * dust); i < n; i++) { const t = Math.random() * 6.283, out = i < n * 0.93 ? Math.sqrt(Math.random()) * 7.5 : 7.5 + Math.random() * 9, k = 0.35 + Math.random() * 0.2; put(x + Math.cos(t) * out * k, y + Math.sin(t) * out * k, Math.cos(t) * out * (1 - k) * grip, Math.sin(t) * out * (1 - k) * grip, now, 0.9 + Math.random() * 0.55); } eager = was; for (const b of [busy, young]) grow(b, x, y, 30); until = Math.max(until, now + 5 / grip); fade = now + 9.5; },
     /** An old trail, as it looks after it has settled. */
     old(x0: number, y0: number, x1: number, y1: number, dust: number) { const n = Math.hypot(x1 - x0, y1 - y0) * 0.34 * dust; for (let i = 0; i < n; i++) { const k = Math.random(); put(x0 + (x1 - x0) * k + bell() * 1.6, y0 + (y1 - y0) * k + bell() * 1.6, 0, 0, -99, 0.75 + Math.random() * 0.5, -99); a[((next - 1 + MOST) % MOST) * F + 6] *= 0.12; } },
     /** What has to be drawn again, if anything: grains that are sliding, or a trail that is being carried off. */

@@ -22,7 +22,7 @@ export default function SystemPage() {
 
       <section className="block" aria-labelledby="made-of">
         <h2 id="made-of">One floor, one lamp</h2>
-        <p className="muted">Each material has one job. That’s how the page can have depth without competing with the words. The floor can be something else, too: hold a finger, or the mouse, on a bare part of it.</p>
+        <p className="muted">Each material has one job. That’s how the page can have depth without competing with the words. The floor can be something else, too: hold the mouse on a bare part of it, or choose “Change the surface” in the menu.</p>
         <dl className="pairs">{jobs.map((j) => <div key={j.name}><dt>{j.name}</dt><dd>{j.rule}</dd></div>)}</dl>
         <h3 style={{ marginTop: '2.5rem' }}>Four heights</h3>
         <ul className="swatches heights">{heights.map((h) => <li key={h.name}><span className="lit" style={{ boxShadow: h.token === 'none' ? 'none' : `var(--${h.token})` }} aria-hidden="true" /><code>{h.name}</code><span className="small muted">{h.use}</span></li>)}</ul>
