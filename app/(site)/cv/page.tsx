@@ -61,7 +61,7 @@ export default function CV() {
         <div className="cv-job">
           <h3>Solution Advisor Specialist <span>APJ Presales &amp; Innovation · Oct 2018–2022</span></h3>
           <ul>
-            <li>Redesigned <a href="/work/tyre-portal">the dealer portal</a> for a major tyre manufacturer after tracing slow pages to how they loaded data. At the start 2–3% of orders came through it. After the redesign, dealers placed 3–5% of orders by phone.</li>
+            <li>Redesigned <a href="/work/tyre-portal">the dealer portal</a> for a major tyre manufacturer after tracing slow pages to how they loaded data. At the start, only 2–3% of orders came through the portal. After the redesign, only 3–5% still came by phone.</li>
             <li>Built a code-based living style guide and design system that automated design handoff across more than 50 mobile apps. Engineering rejections fell from 40% to under 5%.</li>
             <li>Designed <a href="/work/story-library">a platform for sharing customer stories</a> and coded its front end. Live in four weeks with two other developers, then used by presales teams in Asia Pacific, EMEA and North America.</li>
             <li>Architected a COVID certificate validation system connected to SAP SuccessFactors and launched in India and Asia. Used micro-frontends to meet an urgent deadline.</li>

@@ -20,7 +20,7 @@ const groups = passages.map((p) => ({ place: placeOf(p), page: pageOf(p) }));
 
 const cases = [
   { slug: 'design-system-checks', art: 'linter', name: 'Design system compliance', title: 'Designers and developers had different lists. Now they share one.', result: 'Over 1,000 designers have used the Figma plugin.' },
-  { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', title: 'They asked for a new look. The page needed less data.', result: 'Phone orders went from almost all to 3–5%.' },
+  { slug: 'tyre-portal', art: 'tyres', name: 'SAP dealer portal', title: 'They asked for a new look. The page needed less data.', result: 'No request finished in under 30 seconds. I found out why.' },
   { slug: 'liquidity-co-pilot', art: 'short', name: 'Liquidity Co-Pilot', title: 'Which amendment changes the answer?', result: 'One loan facility went from 218 minutes to 37.' },
 ];
 
@@ -29,7 +29,7 @@ export default function Home() {
     <div className="wrap engineer">
       <section className="hero" aria-label="Who I am">
         <div>
-          <h1>I design AI tools, and I write the code that runs them</h1>
+          <h1>I build AI tools people can check, and I design how they work</h1>
           <p>I’m Sai Prakash, a Staff Design Engineer at JPMorgan Chase. I’m open to moving to the EU, UK or Dubai.</p>
           <div className="actions"><a className="btn" href="#work">See my work</a></div>
         </div>
