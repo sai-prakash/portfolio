@@ -250,7 +250,7 @@ try {
     await visit('/work');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Menu' });
-    assert.equal(await menu.getByRole('link').count(), 8);
+    assert.equal(await menu.getByRole('link').count(), 9);
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Menu', 'Focus goes back to the menu button');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();

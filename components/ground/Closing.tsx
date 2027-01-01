@@ -7,7 +7,7 @@ import { onPaper } from './Ground';
 import type { Place } from './reading';
 import './yours.css';
 
-const HOME: [string, string, string, string][] = [
+export const HOME: [string, string, string, string][] = [
   ['.hero', 'me', 'the introduction', 'Hello'], ['.eng-feature', 'datasets', 'the golden datasets story', 'Datasets'], ['.home-quote', 'quote', 'the quote', 'Quote'],
   ['.more-builds li:nth-child(1)', 'checks', 'the design system checks', 'Checks'], ['.more-builds li:nth-child(2)', 'tyres', 'the tyre dealers’ page', 'Tyres'], ['.more-builds li:nth-child(3)', 'loans', 'the loan amendments', 'Loans'],
   ['section.ask', 'ask', 'the questions', 'Ask'],

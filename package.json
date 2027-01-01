@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/build-index.mjs",
+    "prebuild": "node scripts/build-index.mjs && node scripts/copy-eyes.mjs",
     "build": "next build",
     "start": "next start",
     "index": "node scripts/build-index.mjs",
@@ -21,6 +21,7 @@
     "@fontsource/eczar": "^5.3.0",
     "@keystatic/core": "^0.6.9",
     "@keystatic/next": "^5.0.5",
+    "@mediapipe/tasks-vision": "0.10.21",
     "@mlc-ai/web-llm": "^0.2.88",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",

@@ -16,6 +16,7 @@ import Toast from '@/components/Toast';
 import AgentView from '@/components/AgentView';
 import Turn from '@/components/Turn';
 import Ground from '@/components/ground/Ground';
+import EyesSlot from '@/components/eyes/EyesSlot';
 import Visits from '@/components/visits/Visits';
 import JsonLd from '@/components/JsonLd';
 import { site } from '@/lib/site';
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Turn />
         <Visits />
+        <EyesSlot />
         <AskSai />
         <Toast />
         <AgentView />

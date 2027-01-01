@@ -42,6 +42,7 @@ export default function Header() {
             <TrackLink href={`mailto:${site.email}`} event="cta_email" data={{ where: 'menu' }}>Email</TrackLink>
             <TrackLink href={site.linkedin} event="cta_linkedin" data={{ where: 'menu' }}>LinkedIn</TrackLink>
             <Link href="/writing">Writing</Link>
+            <Link href="/eyes">Eye experiment</Link>
             <button type="button" onClick={() => { close(); openSurface(); }}>Change the surface</button>
             <button type="button" onClick={() => { close(); openPalette(); }}>Search</button>
           </p>

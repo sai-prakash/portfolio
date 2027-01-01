@@ -35,6 +35,7 @@ export default function CommandPalette({ cases, hasPosts }: Props) {
       go('cv', 'CV', '/cv'),
       go('playground', 'Playground', '/playground'),
       go('system', 'Design system', '/system'),
+      go('eyes', 'Eye experiment', '/eyes'),
       go('accessibility', 'Accessibility', '/accessibility'),
     ];
     if (hasPosts) list.push(go('writing', 'Writing', '/writing'));

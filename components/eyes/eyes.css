@@ -1,0 +1,25 @@
+/* The eye experiment. Calm and plain, because a camera is on. */
+.eyes { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 1.2rem; border: 0; background: var(--paper); color: var(--ink); }
+.eyes[open] { display: grid; place-items: center; }
+.eyes-card { width: min(100%, 30rem); }
+.eyes-card h2 { margin: 0 0 0.8rem; }
+.eyes-view { overflow: hidden; width: min(100%, 18rem); aspect-ratio: 4 / 3; margin: 0 0 1rem; border-radius: var(--r-card); background: var(--paper-2); }
+.eyes-view video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.eyes .btn[disabled] { opacity: 0.45; cursor: default; }
+.eyes-tip { position: absolute; left: 50%; top: 27%; width: min(20rem, 80vw); margin: 0; translate: -50% 0; text-align: center; color: var(--ink-2); }
+.eyes-out { position: absolute; left: 50%; bottom: 20%; translate: -50% 0; white-space: nowrap; }
+.eyes-dot { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; translate: -50% -50%; border: 2px solid var(--ink-2); border-radius: var(--r-control); }
+.eyes-dot::after { content: ''; grid-area: 1 / 1; width: 6px; height: 6px; border-radius: var(--r-control); background: var(--ink); }
+.eyes-dot i { grid-area: 1 / 1; width: 36px; height: 36px; border-radius: var(--r-control); background: var(--haldi); scale: 0.15; }
+.eyes-dot[data-hold] i { animation: eyes-fill 1.5s linear forwards; }
+@keyframes eyes-fill { to { scale: 1; } }
+.eyes-list { display: grid; gap: 0.7rem; margin: 1rem 0; padding: 0; list-style: none; }
+.eyes-list li { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; }
+.eyes-list li span::first-letter { text-transform: uppercase; }
+.eyes-list i { grid-column: 1 / -1; height: 6px; border-radius: var(--r-small); background: var(--haldi); }
+.eyes-pill { position: fixed; z-index: 60; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.7rem; width: max-content; max-width: calc(100vw - 24px); padding: 0.3rem 0.5rem 0.3rem 1.1rem; translate: -50% 0; border: 1px solid var(--night-line); border-radius: var(--r-control); background: var(--night); color: var(--on-night); font-size: var(--fs-s); }
+.eyes-pill > i { flex: none; width: 9px; height: 9px; border-radius: var(--r-control); background: var(--haldi); }
+.eyes-pill button { min-height: 44px; padding: 0 0.9rem; border: 0; background: none; color: inherit; font: 600 var(--fs-s) var(--f-text); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.eyes-map { position: absolute; z-index: 30; top: 0; left: 0; color: var(--dot-warm); pointer-events: none; }
+body:has(.eyes-pill) .dot { display: none; }
+@media print { .eyes-pill, .eyes-map { display: none; } }
